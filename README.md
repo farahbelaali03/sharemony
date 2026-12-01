@@ -1,144 +1,58 @@
-# Sharemony
+<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-Application web de location d'objets entre particuliers.
-Projet « Programmation Web Avancée », ENSA Tétouan, Pr. M. Al Achhab.
+<p align="center">
+<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+</p>
 
-## Équipe
+## About Laravel
 
-| Membre | GitHub | Rôle | Modules |
-| --- | --- | --- | --- |
-| Farah | @farahbelaali03 | Cheffe de projet | annonces, espace partenaire, premium ; relit et fusionne les pull requests |
-| Amal | @amalmnahaj06-cell | Back-end | socle MVC, base de données, comptes, 2FA, réservations, emails |
-| Souraya | @Lazaar200 | Front-end | gabarit, accueil, recherche, carte |
-| Chaimaa | @sheymaa2 | Tests et sécurité | données de test, messagerie, avis, notifications, cron |
+Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
 
-## Outils (imposés par l'énoncé)
+- [Simple, fast routing engine](https://laravel.com/docs/routing).
+- [Powerful dependency injection container](https://laravel.com/docs/container).
+- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
+- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
+- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
+- [Robust background job processing](https://laravel.com/docs/queues).
+- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
 
-| Besoin | Outil |
-| --- | --- |
-| Code | GitHub (ce dépôt) |
-| Tâches | Trello |
-| Communication | Slack |
-| Maquettes | Balsamiq Mockups |
+Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
-## Les branches
+## Learning Laravel
 
-On suit le modèle utilisé en entreprise (Git Flow simplifié) : **personne ne pousse directement sur `main` ni sur `develop`**. Tout passe par une branche de travail puis une pull request.
+Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
 
-```
-main ──────────────●────────────────────●──────────►  versions remises au prof (alpha, beta, finale)
-                   ▲                    ▲
-develop ──●────●───┴──●─────●───────────┴──────────►  intégration : le travail de toute l'équipe
-          ▲    ▲      ▲     ▲
-feature/… ┘    ┘      ┘     ┘                         une branche par module, une personne
-```
+In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
 
-| Branche | Rôle | Qui y écrit |
-| --- | --- | --- |
-| `main` | version stable, celle qu'on remet au prof ; jamais de push direct | Farah, par pull request depuis `develop` avant chaque remise |
-| `develop` | branche d'intégration, point de départ de toutes les branches de travail | tout le monde, uniquement par pull request |
-| `feature/<module>` | le travail d'une personne sur un module | sa responsable |
-| `fix/<sujet>` | correction d'un bug signalé dans #bugs | la responsable du module |
-| `docs/conception` | diagrammes UML et exports des maquettes Balsamiq | toute l'équipe (chacune ses fichiers) |
+You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
 
-### Branches de l'alpha
+## Agentic Development
 
-| Branche | Responsable | Contenu |
-| --- | --- | --- |
-| `feature/socle-mvc` | Amal | framework du prof adapté : `index.php`, `.htaccess`, `Models/Model.php`, `Controllers/Controller.php`, `config/config.example.php` |
-| `feature/base-de-donnees` | Amal | `sql/schema.sql` |
-| `feature/comptes` | Amal | inscription, connexion, déconnexion, jeton CSRF |
-| `feature/reservations` | Amal | réserver, accepter, refuser |
-| `feature/gabarit` | Souraya | `Views/layout/`, `public/css/style.css`, menu selon le rôle |
-| `feature/recherche` | Souraya | accueil, recherche ville + dates + catégorie, liste, fiche annonce |
-| `feature/annonces` | Farah | ajouter, modifier, archiver une annonce, photos, « Mes annonces » |
-| `feature/donnees-test` | Chaimaa | `sql/donnees_test.sql`, plan de tests, checklist sécurité |
-| `feature/messagerie` | Chaimaa | messagerie client ↔ partenaire |
-
-Les branches de la beta (`feature/premium`, `feature/2fa`, `feature/carte`, `feature/avis`, `feature/notifications`, `feature/cron`) seront créées après l'alpha, depuis `develop`.
-
-## Comment travailler
-
-### Une seule fois
+Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
 
 ```bash
-cd C:\xampp\htdocs
-git clone https://github.com/farahbelaali03/sharemony.git
-cd sharemony
+composer require laravel/boost --dev
+
+php artisan boost:install
 ```
 
-### Chaque fois que tu commences une tâche
+Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
 
-```bash
-git checkout develop
-git pull origin develop                 # récupérer le travail des autres
-git checkout feature/annonces           # ta branche (ou: git checkout -b feature/nouveau-module)
-git merge develop                       # mettre ta branche à jour
-```
+## Contributing
 
-### Pendant que tu codes
+Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
 
-```bash
-git add .
-git commit -m "feat: formulaire d'ajout d'annonce"
-git push origin feature/annonces
-```
+## Code of Conduct
 
-Fais des petits commits souvent (au moins un par jour de travail).
+In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
 
-### Quand la tâche est finie
+## Security Vulnerabilities
 
-1. Sur GitHub : **Compare & pull request**, base **`develop`** (jamais `main`).
-2. Titre = le nom de la carte Trello ; dans la description : ce qui a été fait, comment le tester, le lien de la carte.
-3. Déplace la carte Trello dans **En revue** et préviens dans #dev sur Slack.
-4. Farah (ou une autre membre) relit, puis fusionne. On ne fusionne jamais sa propre pull request.
-5. Après la fusion, la carte passe dans **Terminé**.
+If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
-### En cas de conflit
+## License
 
-`git merge develop` sur ta branche, ouvre les fichiers marqués `<<<<<<<`, garde le bon code, puis `git add`, `git commit`, `git push`. Si le fichier n'est pas le tien, demande à sa responsable dans #dev avant de toucher.
-
-## Conventions
-
-| Quoi | Règle | Exemple |
-| --- | --- | --- |
-| Commits | `type: ce que ça fait`, en français ; types : `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore` | `fix: prix total faux sur une seule journée` |
-| Fichiers | chacune ne modifie que les fichiers de son module ; `index.php`, `Model.php`, `Controller.php` et `schema.sql` passent par Amal | |
-| Classes | PascalCase, une classe par fichier, même nom que le fichier | `Reservation.php` → `class Reservation` |
-| Méthodes et variables | camelCase, verbes en français | `trouverParVille()`, `$dateDebut` |
-| Tables et colonnes | minuscules, singulier, `snake_case` | `reservation`, `date_debut` |
-| Termes | uniquement ceux de l'énoncé : Objet, Catégorie, Annonce, Client, Partenaire, Agent, Administrateur | |
-| Sécurité | requêtes préparées PDO, `htmlspecialchars` à l'affichage, `password_hash`, jeton CSRF sur chaque formulaire | |
-| Secrets | jamais de mot de passe ni de `config/config.php` dans un commit | |
-
-## Structure prévue du projet
-
-```
-index.php            routeur (Amal)
-.htaccess
-config/              config.example.php (modèle) ; config.php reste sur ton PC
-Controllers/         un contrôleur par module
-Models/              une classe par table
-Views/               une vue par écran ; Views/layout/ = en-tête et pied communs
-public/              css/, js/, uploads/ (photos, jamais sur GitHub)
-sql/                 schema.sql, donnees_test.sql
-docs/                conception/ (UML), maquettes/ (Balsamiq), tests/
-```
-
-## Installer en local (XAMPP)
-
-1. Cloner le dépôt dans `C:\xampp\htdocs\`
-2. Créer la base `sharemony` dans phpMyAdmin
-3. Importer `sql/schema.sql` puis `sql/donnees_test.sql`
-4. Copier `config/config.example.php` en `config/config.php` et le remplir
-5. Ouvrir http://localhost/sharemony/
-
-## Dates
-
-| Jalon | Date |
-| --- | --- |
-| Diagrammes et maquettes | mardi 1er décembre 2026 |
-| Alpha | vendredi 4 décembre 2026 |
-| Beta | vendredi 11 décembre 2026 |
-| Version finale, rapport, lien d'hébergement | mercredi 16 décembre 2026 |
-| Présentation | vendredi 18 décembre 2026 |
+The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
