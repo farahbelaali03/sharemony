@@ -5,11 +5,17 @@ use App\Http\Controllers\RechercheController;
 use App\Http\Controllers\ReservationsController;
 use App\Http\Controllers\UtilisateursController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ClientsController;
 
 // --- Consultation et recherche (Souraya) ---
 Route::get('/', [AccueilController::class, 'index'])->name('accueil');
 Route::get('/Recherche', [RechercheController::class, 'index'])->name('recherche');
 Route::get('/Recherche/filtrer', [RechercheController::class, 'filtrer'])->name('recherche.filtrer');
+Route::get('/Annonces/{objet}', [RechercheController::class, 'voir'])->name('annonces.voir');
+
+Route::middleware(['auth', 'role:partenaire'])->group(function () {
+    Route::get('/Clients/{utilisateur}', [ClientsController::class, 'fiche'])->name('clients.fiche');
+});
 
 // --- Comptes (Amal) ---
 Route::middleware('guest')->group(function () {

@@ -9,6 +9,9 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
+use App\Models\Avis;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class RechercheController extends Controller
 {
@@ -42,6 +45,41 @@ class RechercheController extends Controller
             'total' => $resultats->total(),
             'dernierePage' => $resultats->lastPage(),
         ]);
+    }
+
+        /**
+     * Fiche annonce (EF-16) : photos, prix, caution, disponibilité, propriétaire et avis publiés.
+     */
+    public function voir(Request $request, Objet $objet)
+    {
+        // RG-11 : une annonce archivée ou retirée n'est plus consultable.
+        abort_unless($objet->statut === 'active', 404);
+
+        $objet = Objet::query()
+            ->avecNotes()
+            ->with(['photos', 'categorie', 'partenaire'])
+            ->findOrFail($objet->id);
+
+        // Période venue de la recherche : conservée pour pré-remplir la réservation.
+        $validateur = Validator::make($request->query(), [
+            'debut' => ['nullable', 'date_format:Y-m-d'],
+            'fin' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:debut'],
+        ]);
+        $periode = $validateur->passes() ? array_filter($validateur->validated()) : [];
+
+        $jours = $this->nombreJours($periode['debut'] ?? null, $periode['fin'] ?? null);
+
+        // Avis publiés des clients sur cet objet (RG-09).
+        $avis = Avis::query()
+            ->where('publie', true)
+            ->where('type', 'client_vers_partenaire')
+            ->whereHas('reservation', fn ($requete) => $requete->where('id_objet', $objet->id))
+            ->with('auteur')
+            ->latest('date_avis')
+            ->limit(10)
+            ->get();
+
+        return view('recherche.voir', compact('objet', 'periode', 'jours', 'avis'));
     }
 
     private function chercher(array $filtres): LengthAwarePaginator

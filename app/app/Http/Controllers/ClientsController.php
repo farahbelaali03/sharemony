@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Avis;
+use App\Models\Utilisateur;
+use Illuminate\Support\Facades\DB;
+
+class ClientsController extends Controller
+{
+    /**
+     * Fiche client vue par un partenaire (EF-11, RG-06) :
+     * surnom, note, nombre d'avis, nombre d'objets loués. Nom, téléphone et adresse restent cachés.
+     */
+    public function fiche(Utilisateur $utilisateur)
+    {
+        abort_unless($utilisateur->role === 'client', 404);
+
+        // Avis publiés reçus par ce client (donnés par des partenaires) : RG-09, RG-10.
+        $avisRecus = Avis::query()
+            ->where('publie', true)
+            ->where('type', 'partenaire_vers_client')
+            ->whereHas('reservation', fn ($requete) => $requete->where('id_client', $utilisateur->id));
+
+        $nombreAvis = (clone $avisRecus)->count();
+        $note = $nombreAvis > 0 ? (float) (clone $avisRecus)->avg('note_sympathie') : null;
+
+        $objetsLoues = DB::table('reservation')
+            ->where('id_client', $utilisateur->id)
+            ->where('statut', 'terminee')
+            ->count();
+
+        $avis = (clone $avisRecus)->with('auteur')->latest('date_avis')->limit(10)->get();
+
+        return view('clients.fiche', [
+            'client' => $utilisateur,
+            'note' => $note,
+            'nombreAvis' => $nombreAvis,
+            'objetsLoues' => $objetsLoues,
+            'avis' => $avis,
+        ]);
+    }
+}
