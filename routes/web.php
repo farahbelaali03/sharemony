@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ReservationsController;
 use App\Http\Controllers\UtilisateursController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,3 +22,18 @@ Route::middleware('guest')->group(function () {
 Route::post('/Utilisateurs/deconnexion', [UtilisateursController::class, 'deconnexion'])
     ->middleware('auth')
     ->name('logout');
+// --- Réservations (Amal) ---
+Route::middleware(['auth', 'role:client'])->group(function () {
+    Route::get('/Reservations/reserver/{objet}', [ReservationsController::class, 'afficherReservation'])
+        ->name('reservations.reserver');
+    Route::post('/Reservations/reserver/{objet}', [ReservationsController::class, 'reserver']);
+    Route::get('/Reservations/mesReservations', [ReservationsController::class, 'mesReservations'])
+        ->name('reservations.mes');
+});
+
+Route::middleware(['auth', 'role:partenaire'])->group(function () {
+    Route::get('/Reservations/demandes', [ReservationsController::class, 'demandes'])
+        ->name('reservations.demandes');
+    Route::post('/Reservations/accepter/{reservation}', [ReservationsController::class, 'accepter']);
+    Route::post('/Reservations/refuser/{reservation}', [ReservationsController::class, 'refuser']);
+});
