@@ -1,0 +1,116 @@
+/* Écrans du partenaire : publier une annonce, mes annonces, premium (maquettes 13, 14, 15) */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap');
+
+.page-annonce {
+    --encre: #2A2724; --bordure: #CFC7BA; --ligne: #E2DCD2; --pierre: #EFEBE4; --gris: #6B645A; --or: #85653A;
+    max-width: 1200px; margin: 0 auto; padding: 56px 24px 88px;
+    font-family: 'Inter', 'Segoe UI', sans-serif; font-size: 16px; color: var(--encre);
+}
+.page-annonce h1 { font: 600 40px/1.12 'Fraunces', Georgia, serif; letter-spacing: -.02em; margin: 0 0 36px; }
+.page-annonce h2 { font: 600 27px/1.2 'Fraunces', Georgia, serif; letter-spacing: -.01em; margin: 0; }
+.page-annonce section { display: flex; flex-direction: column; gap: 16px; }
+
+.deux-colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.colonne { display: flex; flex-direction: column; gap: 32px; }
+.ligne-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.ligne-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.aligne-bas { align-items: end; }
+
+/* champs comme sur la maquette : 48 px de haut, coins arrondis */
+.page-annonce .champ { margin: 0; gap: 0; }
+.page-annonce .champ label { display: block; font-weight: 600; font-size: 14px; color: var(--encre); margin-bottom: 6px; }
+.page-annonce .champ input, .page-annonce .champ select, .page-annonce .champ textarea {
+    height: 48px; padding: 0 14px; border: 1px solid var(--bordure); border-radius: 10px;
+    background: #fff; font: 400 15px 'Inter', 'Segoe UI', sans-serif; color: var(--encre);
+}
+.page-annonce .champ textarea { height: 174px; padding: 12px 14px; resize: vertical; }
+.page-annonce .champ-erreur input, .page-annonce .champ-erreur select, .page-annonce .champ-erreur textarea { border-color: #A8452F; }
+.page-annonce .message-erreur { color: #A8452F; font-size: 13px; margin-top: 6px; }
+.muet { color: var(--gris); }
+
+/* « DH » affiché à droite dans le champ */
+.avec-unite { position: relative; }
+.avec-unite input { padding-right: 48px !important; }
+.avec-unite span { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--gris); font-size: 15px; pointer-events: none; }
+.avec-unite input::-webkit-outer-spin-button, .avec-unite input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.avec-unite input[type=number] { -moz-appearance: textfield; }
+
+/* photos : 5 cases, la case + ouvre le choix des fichiers */
+.titre-photos { display: flex; justify-content: space-between; align-items: baseline; }
+.titre-photos span { font-size: 14px; }
+.grille-photos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.case-photo { height: 152px; border-radius: 14px; overflow: hidden; background: var(--pierre); }
+.case-photo img { width: 100%; height: 100%; object-fit: cover; }
+.case-ajout { display: grid; place-items: center; background: #fff; border: 1.5px dashed var(--bordure); color: var(--gris); font-size: 26px; font-weight: 300; cursor: pointer; }
+
+/* livraison : case à cocher présentée comme un interrupteur */
+.interrupteur { display: flex; justify-content: space-between; align-items: center; height: 48px; padding: 0 14px; border: 1px solid var(--bordure); border-radius: 10px; background: #fff; font-weight: 600; font-size: 15px; cursor: pointer; }
+.interrupteur input { appearance: none; width: 46px; height: 26px; border-radius: 999px; background: var(--bordure); position: relative; cursor: pointer; transition: background .2s; margin: 0; }
+.interrupteur input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; }
+.interrupteur input:checked { background: var(--encre); }
+.interrupteur input:checked::after { left: 23px; }
+
+/* carte (en couleurs) */
+.carte { height: 190px; border-radius: 16px; overflow: hidden; border: 1px solid var(--ligne); background: var(--pierre); z-index: 0; }
+
+.bas-formulaire { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--ligne); margin-top: 40px; padding-top: 24px; }
+.lien-souligne { font-weight: 600; font-size: 14px; color: var(--encre); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--bordure); }
+.bouton-noir { height: 48px; padding: 0 24px; border-radius: 999px; background: var(--encre); color: #fff; border: 1px solid var(--encre); font: 600 15px 'Inter', 'Segoe UI', sans-serif; cursor: pointer; }
+
+.page-annonce .champ input:focus, .page-annonce .champ select:focus, .page-annonce .champ textarea:focus { outline: none; border-color: var(--encre); }
+
+/* point sur la carte : rond noir bordé de blanc, comme la maquette */
+.point-carte { width: 26px; height: 26px; border-radius: 50%; background: var(--encre); border: 5px solid #fff; box-shadow: 0 2px 10px rgba(42, 39, 36, .35); }
+
+/* Mes annonces (maquette 14) */
+.entete-page { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 36px; gap: 16px; flex-wrap: wrap; }
+.entete-page h1 { margin: 0; }
+.entete-actions { display: flex; align-items: center; gap: 16px; }
+.onglets { display: flex; gap: 8px; }
+.onglet { height: 40px; padding: 0 18px; border: 1px solid var(--bordure); border-radius: 999px; background: #fff; color: var(--encre); font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; white-space: nowrap; text-decoration: none; }
+.onglet.actif { background: var(--encre); border-color: var(--encre); color: #fff; }
+
+.btn { height: 48px; padding: 0 24px; border-radius: 999px; background: var(--encre); color: #fff; border: 1px solid var(--encre); font: 600 15px 'Inter', 'Segoe UI', sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; text-decoration: none; cursor: pointer; }
+.btn-petit { height: 40px; padding: 0 18px; font-size: 14px; }
+.btn-or { background: var(--or); border-color: var(--or); }
+.btn-blanc { background: #fff; color: var(--encre); border-color: var(--bordure); }
+.icone { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+.grille-annonces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.carte-annonce { background: #fff; border: 1px solid var(--ligne); border-radius: 16px; overflow: hidden; }
+.carte-annonce .photo { height: 470px; background: var(--pierre); }
+.carte-annonce .photo img { width: 100%; height: 100%; object-fit: cover; filter: sepia(.1) brightness(1.02); }
+.carte-annonce .infos { padding: 24px; display: flex; flex-direction: column; gap: 8px; }
+.carte-annonce p { margin: 0; }
+.ligne-titre { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.carte-annonce h3 { font: 600 17px/1.35 'Inter', 'Segoe UI', sans-serif; margin: 0; }
+.note { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.etoile { color: #A07E52; }
+.ligne-premium { min-height: 24px; }
+.texte-premium { color: var(--or); font-weight: 600; font-size: 14px; }
+.petit { font-size: 14px; }
+.boutons { display: flex; gap: 8px; margin-top: 8px; }
+.boutons form { margin: 0; }
+
+/* Premium (maquette 15) */
+.retour { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: var(--encre); margin: -20px 0 36px; text-decoration: none; }
+.page-premium { display: grid; grid-template-columns: 492px 1fr; gap: 72px; align-items: center; }
+.page-premium .photo { height: 600px; border-radius: 20px; overflow: hidden; background: var(--pierre); }
+.page-premium .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; filter: sepia(.1) brightness(1.02); }
+.choix-premium { display: flex; flex-direction: column; gap: 24px; }
+.choix-premium p, .choix-premium form { margin: 0; }
+.choix-premium h1 { font-size: 44px; max-width: 440px; margin: 0; text-wrap: balance; }
+.sous-titre { font-size: 18px; color: var(--gris); }
+.durees { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+.duree { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 32px 12px; background: #fff; border: 1px solid var(--bordure); border-radius: 14px; text-align: center; cursor: pointer; }
+.duree:has(input:checked) { border: 2px solid var(--encre); padding: 31px 11px; }
+.duree-jours { font: 600 34px/1.1 'Fraunces', Georgia, serif; white-space: nowrap; }
+/* bouton radio rond comme la maquette */
+.duree input { appearance: none; width: 20px; height: 20px; margin: 0; border-radius: 50%; border: 1.5px solid var(--bordure); cursor: pointer; }
+.duree input:checked { border: 6px solid var(--encre); }
+.btn-large { width: 100%; }
+label.case-photo { cursor: pointer; }
+@media (max-width: 900px) {
+    .deux-colonnes, .page-premium, .grille-annonces { grid-template-columns: 1fr; }
+    .grille-photos { grid-template-columns: repeat(3, 1fr); }
+}

@@ -1,0 +1,180 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Categorie;
+use App\Models\Objet;
+use App\Models\Utilisateur;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class ObjetTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function creerUtilisateur(string $role): Utilisateur
+    {
+        return Utilisateur::create([
+            'email' => $role.rand(1, 99999).'@test.ma',
+            'mot_de_passe' => 'motdepasse123',
+            'role' => $role,
+            'surnom' => 'test_'.$role,
+            'ville' => 'Tétouan',
+        ]);
+    }
+
+    private function donneesAnnonce(int $nbPhotos = 2): array
+    {
+        $photos = [];
+        for ($i = 1; $i <= $nbPhotos; $i++) {
+            $photos[] = UploadedFile::fake()->image('photo'.$i.'.jpg');
+        }
+
+        return [
+            'titre' => 'Guitare acoustique Yamaha',
+            'id_categorie' => Categorie::firstOrCreate(['nom' => 'Cordes'])->id,
+            'marque' => 'Yamaha',
+            'etat' => 'tres_bon',
+            'prix_jour' => 50,
+            'caution' => 300,
+            'description' => 'Guitare avec housse.',
+            'photos' => $photos,
+            'date_debut_dispo' => today()->format('Y-m-d'),
+            'date_fin_dispo' => today()->addMonth()->format('Y-m-d'),
+            'ville' => 'Tétouan',
+        ];
+    }
+
+    public function test_partenaire_publie_une_annonce_avec_photos(): void
+    {
+        Storage::fake('local');
+        $partenaire = $this->creerUtilisateur('partenaire');
+
+        $reponse = $this->actingAs($partenaire)->post('/Objets/ajouter', $this->donneesAnnonce(3));
+
+        $reponse->assertRedirect('/Objets/mesAnnonces');
+        $objet = Objet::first();
+        $this->assertSame($partenaire->id, $objet->id_partenaire);
+        $this->assertCount(3, $objet->photos);
+        Storage::disk('local')->assertExists($objet->photos->first()->chemin);
+    }
+
+    public function test_client_ne_peut_pas_publier(): void
+    {
+        $client = $this->creerUtilisateur('client');
+
+        $this->actingAs($client)->get('/Objets/ajouter')->assertForbidden();
+        $this->actingAs($client)->post('/Objets/ajouter', $this->donneesAnnonce())->assertForbidden();
+    }
+
+    public function test_zero_ou_six_photos_refusees(): void
+    {
+        $partenaire = $this->creerUtilisateur('partenaire');
+
+        $this->actingAs($partenaire)->post('/Objets/ajouter', $this->donneesAnnonce(0))->assertSessionHasErrors('photos');
+        $this->actingAs($partenaire)->post('/Objets/ajouter', $this->donneesAnnonce(6))->assertSessionHasErrors('photos');
+        $this->assertSame(0, Objet::count());
+    }
+
+    public function test_photo_trop_lourde_ou_mauvais_format_refusee(): void
+    {
+        $partenaire = $this->creerUtilisateur('partenaire');
+
+        $donnees = $this->donneesAnnonce(0);
+        $donnees['photos'] = [UploadedFile::fake()->image('grosse.jpg')->size(3000)];
+        $this->actingAs($partenaire)->post('/Objets/ajouter', $donnees)->assertSessionHasErrors('photos.0');
+
+        $donnees['photos'] = [UploadedFile::fake()->create('photo3.gif', 100, 'image/gif')];
+        $this->actingAs($partenaire)->post('/Objets/ajouter', $donnees)->assertSessionHasErrors('photos.0');
+    }
+
+    public function test_mes_annonces_affiche_seulement_mes_objets(): void
+    {
+        Storage::fake('local');
+        $moi = $this->creerUtilisateur('partenaire');
+        $autre = $this->creerUtilisateur('partenaire');
+        $this->actingAs($moi)->post('/Objets/ajouter', $this->donneesAnnonce(1));
+
+        $this->actingAs($moi)->get('/Objets/mesAnnonces')->assertOk()->assertSee('Guitare acoustique Yamaha');
+        $this->actingAs($autre)->get('/Objets/mesAnnonces')->assertOk()->assertDontSee('Guitare acoustique Yamaha');
+    }
+
+    public function test_archiver_mon_annonce_et_pas_celle_d_un_autre(): void
+    {
+        Storage::fake('local');
+        $moi = $this->creerUtilisateur('partenaire');
+        $autre = $this->creerUtilisateur('partenaire');
+        $this->actingAs($moi)->post('/Objets/ajouter', $this->donneesAnnonce(1));
+        $objet = Objet::first();
+
+        $this->actingAs($autre)->post('/Objets/archiver/'.$objet->id)->assertForbidden();
+        $this->actingAs($moi)->post('/Objets/archiver/'.$objet->id)->assertRedirect('/Objets/mesAnnonces');
+
+        $this->assertSame('archivee', $objet->fresh()->statut);
+        $this->actingAs($moi)->get('/Objets/mesAnnonces?onglet=archivees')->assertSee('Guitare acoustique Yamaha');
+    }
+
+    public function test_modifier_mon_annonce_sans_changer_les_photos(): void
+    {
+        Storage::fake('local');
+        $moi = $this->creerUtilisateur('partenaire');
+        $this->actingAs($moi)->post('/Objets/ajouter', $this->donneesAnnonce(2));
+        $objet = Objet::first();
+
+        $this->actingAs($moi)->get('/Objets/modifier/'.$objet->id)->assertOk()->assertSee('Guitare acoustique Yamaha');
+
+        $donnees = $this->donneesAnnonce(0);
+        unset($donnees['photos']);
+        $donnees['titre'] = 'Guitare classique Yamaha';
+        $donnees['prix_jour'] = 70;
+
+        $this->actingAs($moi)->post('/Objets/modifier/'.$objet->id, $donnees)->assertRedirect('/Objets/mesAnnonces');
+
+        $objet->refresh();
+        $this->assertSame('Guitare classique Yamaha', $objet->titre);
+        $this->assertEquals(70, $objet->prix_jour);
+        $this->assertCount(2, $objet->photos);
+    }
+
+    public function test_modifier_remplace_les_photos(): void
+    {
+        Storage::fake('local');
+        $moi = $this->creerUtilisateur('partenaire');
+        $this->actingAs($moi)->post('/Objets/ajouter', $this->donneesAnnonce(3));
+        $objet = Objet::first();
+        $ancienChemin = $objet->photos->first()->chemin;
+
+        $this->actingAs($moi)->post('/Objets/modifier/'.$objet->id, $this->donneesAnnonce(1))->assertRedirect('/Objets/mesAnnonces');
+
+        $this->assertCount(1, $objet->fresh()->photos);
+        Storage::disk('local')->assertMissing($ancienChemin);
+    }
+
+    public function test_pas_modifier_l_annonce_d_un_autre(): void
+    {
+        Storage::fake('local');
+        $moi = $this->creerUtilisateur('partenaire');
+        $autre = $this->creerUtilisateur('partenaire');
+        $this->actingAs($moi)->post('/Objets/ajouter', $this->donneesAnnonce(1));
+        $objet = Objet::first();
+
+        $this->actingAs($autre)->get('/Objets/modifier/'.$objet->id)->assertForbidden();
+        $this->actingAs($autre)->post('/Objets/modifier/'.$objet->id, $this->donneesAnnonce(1))->assertForbidden();
+        $this->assertSame('Guitare acoustique Yamaha', $objet->fresh()->titre);
+    }
+
+    public function test_photo_s_affiche_sans_etre_abimee(): void
+    {
+        Storage::fake('local');
+        $moi = $this->creerUtilisateur('partenaire');
+        $this->actingAs($moi)->post('/Objets/ajouter', $this->donneesAnnonce(1));
+        $photo = Objet::first()->photos->first();
+
+        $reponse = $this->get('/Photos/'.$photo->id);
+
+        $reponse->assertOk();
+        $this->assertSame(Storage::disk('local')->get($photo->chemin), $reponse->streamedContent());
+    }
+}
