@@ -6,20 +6,19 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('premium', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->foreignId('id_objet')->constrained('objet')->restrictOnDelete();
+            $table->unsignedTinyInteger('duree_jours');
+            $table->date('date_debut');
+            $table->date('date_fin');
+            $table->boolean('actif')->default(true);
+            $table->index(['actif', 'date_fin']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('premium');

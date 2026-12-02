@@ -6,20 +6,19 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('notification', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->foreignId('id_utilisateur')->constrained('utilisateur')->cascadeOnDelete();
+            $table->string('message');
+            $table->string('lien')->nullable();
+            $table->boolean('lue')->default(false);
+            $table->timestamp('date_envoi')->useCurrent();
+            $table->index(['id_utilisateur', 'lue']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('notification');
