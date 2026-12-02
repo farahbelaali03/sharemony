@@ -1,0 +1,14 @@
+/* Pages d'erreur 403 et 404 (maquettes 23 et 24) */
+.erreur { max-width: 588px; margin: 16px auto 0; overflow: hidden; border-radius: 20px; background: var(--pierre); text-align: center; }
+.erreur-photo { width: 100%; height: auto; }
+.erreur-corps { padding: 40px 48px 48px; }
+.erreur-corps h1 { margin-bottom: 16px; }
+.erreur-code { margin-bottom: 16px; color: var(--laiton); font-weight: 600; }
+.erreur-texte { margin-bottom: 24px; font-size: 17px; }
+.erreur-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.erreur-actions form { margin: 0; }
+
+@media (max-width: 480px) {
+    .erreur-corps { padding: 32px 20px; }
+    .erreur-actions > *, .erreur-actions .bouton { width: 100%; }
+}
