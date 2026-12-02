@@ -6,20 +6,19 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('message', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->foreignId('id_objet')->constrained('objet')->restrictOnDelete();
+            $table->foreignId('id_expediteur')->constrained('utilisateur')->restrictOnDelete();
+            $table->foreignId('id_destinataire')->constrained('utilisateur')->restrictOnDelete();
+            $table->text('contenu');
+            $table->boolean('lu')->default(false);
+            $table->timestamp('date_envoi')->useCurrent();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('message');
