@@ -13,7 +13,7 @@ class Utilisateur extends Authenticatable
 
     public $timestamps = false;
 
-    protected $fillable = ['email', 'mot_de_passe', 'role', 'surnom', 'nom', 'telephone', 'adresse', 'ville', 'actif'];
+    protected $fillable = ['email', 'mot_de_passe','role', 'surnom', 'prenom', 'nom', 'telephone', 'adresse', 'ville', 'actif'];
 
     protected $hidden = ['mot_de_passe', 'code_2fa'];
 

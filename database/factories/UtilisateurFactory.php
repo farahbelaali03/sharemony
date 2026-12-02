@@ -12,9 +12,11 @@ class UtilisateurFactory extends Factory
     public function definition(): array
     {
         return [
-            'surnom' => fake()->userName(),
+            'surnom' => fake()->unique()->userName(),
+            'nom' => fake()->lastName(),
+            'prenom' => fake()->firstName(),
             'email' => fake()->unique()->safeEmail(),
-            'mot_de_passe' => 'password1234',
+            'mot_de_passe' => 'password1234', // haché automatiquement par le cast
             'role' => 'client',
             'ville' => 'Tétouan',
             'actif' => true,
