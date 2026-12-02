@@ -1,0 +1,64 @@
+/* Accueil et résultats de recherche (maquettes D01, D02) */
+.hero { padding: 24px 0 48px; }
+.hero-surtitre { color: var(--laiton); font-weight: 700; margin-bottom: 12px; }
+.hero-titre { font-size: 3.2rem; max-width: 14ch; margin-bottom: 16px; }
+.hero-texte { max-width: 52ch; font-size: 1.05rem; }
+.section { margin-top: 56px; }
+
+.familles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+.famille { display: flex; flex-direction: column; gap: 4px; padding: 20px; border: 1px solid var(--lin); border-radius: var(--rayon); background: #fff; text-decoration: none; }
+.famille:hover { border-color: var(--laiton); }
+
+.grille-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 24px; }
+.carte-objet { text-decoration: none; display: block; }
+.carte-objet-photo { aspect-ratio: 1 / 1; background: var(--pierre); border-radius: var(--rayon); overflow: hidden; }
+.carte-objet-photo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.carte-objet-corps { padding-top: 12px; }
+.carte-objet-corps h3 { margin-bottom: 4px; }
+.carte-objet-corps p { margin-bottom: 4px; }
+
+.etapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+.etape { padding: 20px; background: var(--pierre); border-radius: var(--rayon); }
+
+.barre-recherche { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; margin-top: 28px; padding: 16px 20px; background: #fff; border: 1.5px solid var(--lin); border-radius: var(--rayon); }
+.barre-champ { display: flex; flex-direction: column; flex: 1 1 140px; gap: 2px; }
+.barre-champ label { font-size: .8rem; color: var(--taupe); }
+.barre-champ input, .barre-champ select { padding: 6px 0; border: 0; border-bottom: 1.5px solid var(--lin); background: transparent; font: inherit; font-weight: 700; color: var(--charbon); }
+.barre-champ input:focus, .barre-champ select:focus { outline: none; border-bottom-color: var(--laiton); }
+
+.recherche-formulaire { margin-bottom: 24px; }
+.recherche-formulaire .barre-recherche { margin-top: 0; }
+.filtres { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 16px; }
+.filtre { display: flex; flex-direction: column; gap: 2px; font-size: .8rem; color: var(--taupe); }
+.filtre input[type="number"], .filtre select { padding: 6px 10px; border: 1.5px solid var(--lin); border-radius: 999px; background: #fff; font: inherit; color: var(--charbon); width: 150px; }
+.filtre-case { flex-direction: row; align-items: center; gap: 8px; padding-top: 18px; color: var(--charbon); font-size: .95rem; }
+
+.resultats { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start; }
+.resultats:has(.resultats-carte:not([hidden])) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.resultats-compteur { font-weight: 700; }
+
+.resultat { display: grid; grid-template-columns: 150px 1fr auto; gap: 20px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--lin); text-decoration: none; }
+.resultat-photo { width: 150px; height: 150px; background: var(--pierre); border-radius: var(--rayon); overflow: hidden; }
+.resultat-photo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.resultat-meta { font-size: .85rem; color: var(--taupe); margin: 0 0 4px; }
+.resultat-titre { font-size: 1.2rem; margin: 0 0 6px; }
+.resultat-ligne { font-size: .9rem; color: var(--taupe); margin: 0 0 4px; }
+.resultat-prix { text-align: right; }
+.resultat-prix strong { font-size: 1.2rem; }
+.resultat-prix span { display: block; font-size: .85rem; color: var(--taupe); }
+
+.pagination { display: flex; justify-content: center; gap: 8px; margin-top: 24px; }
+.pagination button { min-width: 36px; padding: 6px 10px; border: 1.5px solid var(--lin); border-radius: 8px; background: #fff; font: inherit; cursor: pointer; }
+.pagination button[aria-current="page"] { background: var(--charbon); border-color: var(--charbon); color: #fff; }
+.pagination button:disabled { opacity: .4; cursor: default; }
+
+.resultats-carte { position: sticky; top: 96px; }
+
+@media (max-width: 860px) {
+    .hero-titre { font-size: 2.3rem; }
+    .resultats:has(.resultats-carte:not([hidden])) { grid-template-columns: 1fr; }
+    .resultats-carte { position: static; order: -1; }
+    .resultat { grid-template-columns: 96px 1fr; }
+    .resultat-photo { width: 96px; height: 96px; }
+    .resultat-prix { grid-column: 1 / -1; text-align: left; }
+}

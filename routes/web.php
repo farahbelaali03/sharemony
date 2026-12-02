@@ -1,12 +1,16 @@
 <?php
 
+use App\Http\Controllers\AccueilController;
+use App\Http\Controllers\RechercheController;
 use App\Http\Controllers\ReservationsController;
 use App\Http\Controllers\UtilisateursController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// --- Consultation et recherche (Souraya) ---
+Route::get('/', [AccueilController::class, 'index'])->name('accueil');
+Route::get('/Recherche', [RechercheController::class, 'index'])->name('recherche');
+Route::get('/Recherche/filtrer', [RechercheController::class, 'filtrer'])->name('recherche.filtrer');
+
 // --- Comptes (Amal) ---
 Route::middleware('guest')->group(function () {
     Route::get('/Utilisateurs/inscription', [UtilisateursController::class, 'afficherInscription'])
@@ -22,6 +26,7 @@ Route::middleware('guest')->group(function () {
 Route::post('/Utilisateurs/deconnexion', [UtilisateursController::class, 'deconnexion'])
     ->middleware('auth')
     ->name('logout');
+
 // --- Réservations (Amal) ---
 Route::middleware(['auth', 'role:client'])->group(function () {
     Route::get('/Reservations/reserver/{objet}', [ReservationsController::class, 'afficherReservation'])
