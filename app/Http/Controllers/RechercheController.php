@@ -120,6 +120,7 @@ class RechercheController extends Controller
             'ville' => $objet->ville,
             'prixJour' => (float) $objet->prix_jour,
             'total' => $jours ? (float) $objet->prix_jour * $jours : null,
+            'jours' => $jours,
             'noteObjet' => $objet->note_objet !== null ? round((float) $objet->note_objet, 1) : null,
             'nbAvis' => (int) $objet->nb_avis_objet,
             'surnom' => $objet->partenaire?->surnom,

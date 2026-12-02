@@ -7,7 +7,7 @@
     <title>@hasSection('titre')@yield('titre') · @endif{{ config('app.name', 'Sharemony') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap">
     <link rel="icon" href="{{ asset('images/logo.svg') }}" type="image/svg+xml">
     <link rel="stylesheet" href="{{ asset('css/sharemony.css') }}">
     @stack('styles')
@@ -34,8 +34,7 @@
         'partenaire' => $liensPartenaire,
         'admin' => array_merge($liensPartenaire, [['Administration', '/Admin', 'Admin*']]),
         default => [
-            ['Instruments', '/Recherche', 'Recherche*'],
-            ['Comment ça marche', '/#comment-ca-marche', '__aucune__'],
+            ['Rechercher', '/Recherche', 'Recherche*'],
             ['Proposer un instrument', '/Objets/ajouter', 'Objets/ajouter*'],
         ],
     };
@@ -47,7 +46,7 @@
 <header class="entete">
     <div class="conteneur entete-interieur">
         <a class="logo" href="{{ url('/') }}" aria-label="Sharemony, accueil">
-            <img src="{{ asset('images/logo.svg') }}" alt="" width="34" height="40">
+            <img src="{{ asset('images/logo.svg') }}" alt="" width="25" height="40">
             <span class="logo-texte">share<span>mony</span></span>
         </a>
 
@@ -63,7 +62,7 @@
 
             <div class="menu-compte">
                 @guest
-                    <a href="{{ url('/Utilisateurs/connexion') }}">Connexion</a>
+                    <a href="{{ url('/Utilisateurs/connexion') }}">Se connecter</a>
                     <a class="bouton bouton-plein bouton-petit" href="{{ url('/Utilisateurs/inscription') }}">S'inscrire</a>
                 @else
                     <a class="icone-lien" href="{{ url('/Messages') }}" aria-label="Messagerie">
@@ -100,12 +99,13 @@
 
 <footer class="pied">
     <div class="conteneur pied-interieur">
-        <span>{{ config('app.name', 'Sharemony') }} — share + harmony</span>
+        <span>Chaque instrument mérite d'être joué.</span>
         <span class="pied-liens">
-            <a href="#">Aide</a>
-            <a href="#">Conditions</a>
-            <a href="#">Contact</a>
+            <a href="{{ url('/Recherche') }}">Rechercher</a>
+            <a href="{{ url('/Objets/ajouter') }}">Proposer un instrument</a>
+            <a href="{{ asset('CREDITS-PHOTOS.txt') }}">Crédits photos</a>
         </span>
+        <span>© 2026 · ENSA Tétouan</span>
     </div>
 </footer>
 
