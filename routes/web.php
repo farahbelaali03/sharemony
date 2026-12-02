@@ -1,11 +1,44 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AccueilController;
 use App\Http\Controllers\RechercheController;
+use App\Http\Controllers\ReservationsController;
+use App\Http\Controllers\UtilisateursController;
+use Illuminate\Support\Facades\Route;
 
-
+// --- Consultation et recherche (Souraya) ---
 Route::get('/', [AccueilController::class, 'index'])->name('accueil');
 Route::get('/Recherche', [RechercheController::class, 'index'])->name('recherche');
 Route::get('/Recherche/filtrer', [RechercheController::class, 'filtrer'])->name('recherche.filtrer');
-    
+
+// --- Comptes (Amal) ---
+Route::middleware('guest')->group(function () {
+    Route::get('/Utilisateurs/inscription', [UtilisateursController::class, 'afficherInscription'])
+        ->name('inscription');
+    Route::post('/Utilisateurs/inscription', [UtilisateursController::class, 'inscription']);
+
+    Route::get('/Utilisateurs/connexion', [UtilisateursController::class, 'afficherConnexion'])
+        ->name('login');
+    Route::post('/Utilisateurs/connexion', [UtilisateursController::class, 'connexion'])
+        ->middleware('throttle:5,1'); // 5 essais par minute (section 8.1)
+});
+
+Route::post('/Utilisateurs/deconnexion', [UtilisateursController::class, 'deconnexion'])
+    ->middleware('auth')
+    ->name('logout');
+
+// --- Réservations (Amal) ---
+Route::middleware(['auth', 'role:client'])->group(function () {
+    Route::get('/Reservations/reserver/{objet}', [ReservationsController::class, 'afficherReservation'])
+        ->name('reservations.reserver');
+    Route::post('/Reservations/reserver/{objet}', [ReservationsController::class, 'reserver']);
+    Route::get('/Reservations/mesReservations', [ReservationsController::class, 'mesReservations'])
+        ->name('reservations.mes');
+});
+
+Route::middleware(['auth', 'role:partenaire'])->group(function () {
+    Route::get('/Reservations/demandes', [ReservationsController::class, 'demandes'])
+        ->name('reservations.demandes');
+    Route::post('/Reservations/accepter/{reservation}', [ReservationsController::class, 'accepter']);
+    Route::post('/Reservations/refuser/{reservation}', [ReservationsController::class, 'refuser']);
+});

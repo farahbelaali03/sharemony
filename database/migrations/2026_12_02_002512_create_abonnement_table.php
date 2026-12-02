@@ -6,20 +6,17 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('abonnement', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->foreignId('id_client')->constrained('utilisateur')->restrictOnDelete();
+            $table->foreignId('id_categorie')->nullable()->constrained('categorie')->restrictOnDelete();
+            $table->string('ville', 100)->nullable();
+            $table->unique(['id_client', 'id_categorie', 'ville']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('abonnement');

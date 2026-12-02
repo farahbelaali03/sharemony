@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -13,7 +14,6 @@ class Reservation extends Model
 
     public $timestamps = false;
 
-    // statut absent de fillable volontairement : fixé par le serveur (S-10)
     protected $fillable = [
         'id_objet', 'id_client', 'date_debut', 'date_fin',
         'prix_total', 'livraison', 'adresse_livraison',
@@ -42,5 +42,26 @@ class Reservation extends Model
     public function avis()
     {
         return $this->hasMany(Avis::class, 'id_reservation');
+    }
+
+    public static function chevauche(int $idObjet, CarbonInterface $debut, CarbonInterface $fin): bool
+    {
+        return self::where('id_objet', $idObjet)
+            ->whereIn('statut', ['en_attente', 'confirmee'])
+            ->where('date_debut', '<=', $fin->toDateString())
+            ->where('date_fin', '>=', $debut->toDateString())
+            ->exists();
+    }
+
+    // RG-05 : prix calculé côté serveur, en centimes pour éviter les flottants
+    public static function calculerPrix(Objet $objet, int $jours, bool $livraison): string
+    {
+        $centimes = (int) round($objet->prix_jour * 100) * $jours;
+
+        if ($livraison) {
+            $centimes += (int) round($objet->frais_livraison * 100);
+        }
+
+        return number_format($centimes / 100, 2, '.', '');
     }
 }

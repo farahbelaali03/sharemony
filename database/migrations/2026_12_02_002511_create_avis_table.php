@@ -6,20 +6,22 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('avis', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->foreignId('id_reservation')->constrained('reservation')->restrictOnDelete();
+            $table->foreignId('id_auteur')->constrained('utilisateur')->restrictOnDelete();
+            $table->enum('type', ['client_vers_partenaire', 'partenaire_vers_client']);
+            $table->unsignedTinyInteger('note_etat')->nullable();
+            $table->unsignedTinyInteger('note_sympathie');
+            $table->text('commentaire')->nullable();
+            $table->boolean('publie')->default(false);
+            $table->timestamp('date_avis')->useCurrent();
+            $table->unique(['id_reservation', 'id_auteur']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('avis');
