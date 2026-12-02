@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\AccueilController;
+use App\Http\Controllers\ObjetsController;
+use App\Http\Controllers\PhotosController;
+use App\Http\Controllers\PremiumController;
 use App\Http\Controllers\RechercheController;
 use App\Http\Controllers\ReservationsController;
 use App\Http\Controllers\UtilisateursController;
@@ -42,3 +45,16 @@ Route::middleware(['auth', 'role:partenaire'])->group(function () {
     Route::post('/Reservations/accepter/{reservation}', [ReservationsController::class, 'accepter']);
     Route::post('/Reservations/refuser/{reservation}', [ReservationsController::class, 'refuser']);
 });
+
+Route::middleware(['auth', 'role:partenaire'])->group(function () {
+    Route::get('/Objets/ajouter', [ObjetsController::class, 'afficherAjout'])->name('objets.ajouter');
+    Route::post('/Objets/ajouter', [ObjetsController::class, 'ajouter']);
+    Route::get('/Objets/mesAnnonces', [ObjetsController::class, 'mesAnnonces'])->name('objets.mesAnnonces');
+    Route::get('/Objets/modifier/{objet}', [ObjetsController::class, 'afficherModification'])->name('objets.modifier');
+    Route::post('/Objets/modifier/{objet}', [ObjetsController::class, 'modifier']);
+    Route::post('/Objets/archiver/{objet}', [ObjetsController::class, 'archiver'])->name('objets.archiver');
+    Route::get('/Objets/premium/{objet}', [PremiumController::class, 'afficher'])->name('objets.premium');
+    Route::post('/Objets/premium/{objet}', [PremiumController::class, 'activer']);
+});
+
+Route::get('/Photos/{photo}', [PhotosController::class, 'afficher'])->name('photos.afficher');
