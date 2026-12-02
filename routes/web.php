@@ -46,7 +46,6 @@ Route::middleware(['auth', 'role:partenaire'])->group(function () {
     Route::post('/Reservations/refuser/{reservation}', [ReservationsController::class, 'refuser']);
 });
 
-// --- Annonces et premium (Farah) ---
 Route::middleware(['auth', 'role:partenaire'])->group(function () {
     Route::get('/Objets/ajouter', [ObjetsController::class, 'afficherAjout'])->name('objets.ajouter');
     Route::post('/Objets/ajouter', [ObjetsController::class, 'ajouter']);
