@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Utilisateur extends Authenticatable
 {
+    use HasFactory;
+    
     protected $table = 'utilisateur';
 
     public $timestamps = false;
