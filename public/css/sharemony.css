@@ -1,0 +1,112 @@
+/* Sharemony — feuille de style commune (gabarit, charte du guide de style D00).
+   Chaque écran a sa propre feuille (recherche.css, fiche.css…) chargée avec @push('styles'). */
+
+:root {
+    --fond: #FAF8F5;
+    --pierre: #EFEBE4;
+    --lin: #E2DCD2;
+    --taupe: #8A8378;
+    --charbon: #2A2724;
+    --laiton: #A07E52;
+    --vert: #4B6B50;
+    --rouge: #B5412F;
+    --rayon: 10px;
+    --police: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --police-logo: 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body { margin: 0; background: var(--fond); color: var(--charbon); font-family: var(--police); font-size: 15px; line-height: 1.5; }
+
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
+h1 { font-size: 2.4rem; }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.1rem; }
+p { margin: 0 0 1em; }
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+
+.conteneur { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.muet { color: var(--taupe); }
+.prix { color: var(--laiton); font-weight: 800; }
+
+/* ---------- En-tête ---------- */
+.entete { position: sticky; top: 0; z-index: 50; background: var(--fond); border-bottom: 1px solid var(--lin); }
+.entete-interieur { position: relative; display: flex; align-items: center; gap: 32px; min-height: 76px; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo-texte { font-family: var(--police-logo); font-size: 1.9rem; font-weight: 700; letter-spacing: -.5px; }
+.logo-texte span { color: var(--laiton); }
+
+.menu { flex: 1; display: flex; align-items: center; gap: 32px; }
+.menu-liens { display: flex; align-items: center; gap: 28px; }
+.menu-liens a, .menu-compte a { text-decoration: none; color: var(--taupe); }
+.menu-liens a:hover, .menu-compte a:hover { color: var(--charbon); }
+.menu-liens a.actif { color: var(--charbon); font-weight: 800; }
+.menu-compte { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+.menu-compte .compte-nom { color: var(--charbon); font-weight: 600; }
+.menu-compte a.bouton-plein { color: #fff; }
+
+.icone-lien { position: relative; display: inline-flex; color: var(--charbon) !important; }
+.pastille { position: absolute; top: -2px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--rouge); }
+.form-deconnexion { margin: 0; }
+.lien-bouton { background: none; border: 0; padding: 0; font: inherit; color: var(--taupe); cursor: pointer; }
+.lien-bouton:hover { color: var(--charbon); }
+
+.menu-bouton { display: none; margin-left: auto; background: none; border: 1.5px solid var(--charbon); border-radius: 8px; padding: 4px 12px; font-size: 1.2rem; cursor: pointer; }
+
+/* ---------- Boutons ---------- */
+.bouton { display: inline-block; padding: 10px 22px; border: 1.5px solid var(--charbon); border-radius: 999px; background: #fff; color: var(--charbon); font: inherit; font-weight: 700; text-decoration: none; text-align: center; cursor: pointer; }
+.bouton:hover { background: var(--pierre); }
+.bouton-plein { background: var(--charbon); color: #fff; }
+.bouton-plein:hover { background: #000; }
+.bouton-premium { background: var(--laiton); border-color: var(--laiton); color: #fff; }
+.bouton-petit { padding: 6px 16px; }
+.bouton-large { width: 100%; }
+
+/* ---------- Formulaires ---------- */
+.champ { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }
+.champ label { font-size: .85rem; color: var(--taupe); }
+.champ input, .champ select, .champ textarea, .entree { width: 100%; padding: 10px 12px; border: 1.5px solid var(--lin); border-radius: 8px; background: #fff; color: var(--charbon); font: inherit; }
+.champ input:focus, .champ select:focus, .champ textarea:focus, .entree:focus { outline: 2px solid var(--laiton); outline-offset: 1px; }
+.champ-erreur input, .champ-erreur select, .champ-erreur textarea { border-color: var(--rouge); }
+.message-erreur { color: var(--rouge); font-size: .85rem; margin: 2px 0 0; }
+
+/* ---------- Statuts, badges, alertes ---------- */
+.statut { font-weight: 700; font-size: .85rem; }
+.statut::before { content: '● '; }
+.statut-en_attente { color: var(--laiton); }
+.statut-confirmee { color: var(--vert); }
+.statut-refusee { color: var(--rouge); }
+.statut-annulee { color: var(--taupe); }
+.statut-terminee { color: var(--charbon); }
+
+.badge-premium { color: var(--laiton); font-weight: 800; font-size: .85rem; }
+.badge-premium::before { content: '★ '; }
+
+.alerte { padding: 12px 16px; border-radius: 8px; margin: 0 0 16px; font-weight: 600; }
+.alerte-succes { background: #E8EFE8; color: var(--vert); }
+.alerte-erreur { background: #F6E4E0; color: var(--rouge); }
+.alerte-info { background: var(--pierre); color: var(--charbon); }
+
+.etoiles { font-weight: 700; }
+.etoiles small { font-weight: 400; color: var(--taupe); }
+
+.photo-vide { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: var(--pierre); color: var(--taupe); font-size: .85rem; }
+
+/* ---------- Contenu et pied de page ---------- */
+.contenu { min-height: 60vh; padding: 32px 0 0; }
+.pied { margin-top: 64px; border-top: 1px solid var(--lin); padding: 28px 0; color: var(--taupe); font-size: .9rem; }
+.pied-interieur { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.pied-liens { display: flex; gap: 24px; }
+.pied-liens a { text-decoration: none; }
+
+/* ---------- Téléphone ---------- */
+@media (max-width: 860px) {
+    .menu-bouton { display: block; }
+    .menu { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: flex-start; gap: 16px; padding: 16px 24px 24px; background: var(--fond); border-bottom: 1px solid var(--lin); }
+    .menu.ouvert { display: flex; }
+    .menu-liens { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .menu-compte { margin-left: 0; flex-wrap: wrap; }
+    h1 { font-size: 1.9rem; }
+}

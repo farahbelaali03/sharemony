@@ -1,19 +1,53 @@
 <?php
 
+use App\Http\Controllers\AccueilController;
 use App\Http\Controllers\ObjetsController;
 use App\Http\Controllers\PhotosController;
 use App\Http\Controllers\PremiumController;
-use App\Models\Categorie;
-use App\Models\Utilisateur;
-use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\RechercheController;
+use App\Http\Controllers\ReservationsController;
+use App\Http\Controllers\UtilisateursController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+// --- Consultation et recherche (Souraya) ---
+Route::get('/', [AccueilController::class, 'index'])->name('accueil');
+Route::get('/Recherche', [RechercheController::class, 'index'])->name('recherche');
+Route::get('/Recherche/filtrer', [RechercheController::class, 'filtrer'])->name('recherche.filtrer');
+
+// --- Comptes (Amal) ---
+Route::middleware('guest')->group(function () {
+    Route::get('/Utilisateurs/inscription', [UtilisateursController::class, 'afficherInscription'])
+        ->name('inscription');
+    Route::post('/Utilisateurs/inscription', [UtilisateursController::class, 'inscription']);
+
+    Route::get('/Utilisateurs/connexion', [UtilisateursController::class, 'afficherConnexion'])
+        ->name('login');
+    Route::post('/Utilisateurs/connexion', [UtilisateursController::class, 'connexion'])
+        ->middleware('throttle:5,1'); // 5 essais par minute (section 8.1)
+});
+
+Route::post('/Utilisateurs/deconnexion', [UtilisateursController::class, 'deconnexion'])
+    ->middleware('auth')
+    ->name('logout');
+
+// --- Réservations (Amal) ---
+Route::middleware(['auth', 'role:client'])->group(function () {
+    Route::get('/Reservations/reserver/{objet}', [ReservationsController::class, 'afficherReservation'])
+        ->name('reservations.reserver');
+    Route::post('/Reservations/reserver/{objet}', [ReservationsController::class, 'reserver']);
+    Route::get('/Reservations/mesReservations', [ReservationsController::class, 'mesReservations'])
+        ->name('reservations.mes');
+});
+
+Route::middleware(['auth', 'role:partenaire'])->group(function () {
+    Route::get('/Reservations/demandes', [ReservationsController::class, 'demandes'])
+        ->name('reservations.demandes');
+    Route::post('/Reservations/accepter/{reservation}', [ReservationsController::class, 'accepter']);
+    Route::post('/Reservations/refuser/{reservation}', [ReservationsController::class, 'refuser']);
 });
 
 // --- Annonces et premium (Farah) ---
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'role:partenaire'])->group(function () {
     Route::get('/Objets/ajouter', [ObjetsController::class, 'afficherAjout'])->name('objets.ajouter');
     Route::post('/Objets/ajouter', [ObjetsController::class, 'ajouter']);
     Route::get('/Objets/mesAnnonces', [ObjetsController::class, 'mesAnnonces'])->name('objets.mesAnnonces');
@@ -25,22 +59,3 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::get('/Photos/{photo}', [PhotosController::class, 'afficher'])->name('photos.afficher');
-
-// TEMPORAIRE : connexion de test en attendant la page de connexion d'Amal.
-// A SUPPRIMER quand la connexion d'Amal sera dans develop (marche seulement en local).
-if (app()->environment('local')) {
-    Route::get('/test/connexion', function () {
-        foreach (['Cordes', 'Vents', 'Percussions', 'Claviers', 'Instruments traditionnels', 'Sonorisation et DJ'] as $nom) {
-            Categorie::firstOrCreate(['nom' => $nom]);
-        }
-
-        $partenaire = Utilisateur::firstOrCreate(
-            ['email' => 'partenaire.test@sharemony.ma'],
-            ['mot_de_passe' => 'test1234', 'role' => 'partenaire', 'surnom' => 'farah_test', 'ville' => 'Tétouan']
-        );
-
-        Auth::login($partenaire);
-
-        return redirect('/Objets/ajouter');
-    });
-}

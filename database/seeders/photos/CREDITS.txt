@@ -1,0 +1,29 @@
+PHOTOS DES DONNÉES DE DÉMONSTRATION (recadrées et réduites)
+
+Wikimedia Commons, CRÉDIT OBLIGATOIRE
+- caisse-claire : Federico Cardoner, CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Red_Wooden_snare_drum_and_Jazz_brushes_isolated_on_a_white_background_(28158909150).jpg
+- micro-sm58 : Marcel Grieder, CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Microphone_(Shure_SM58)_(4900485245).jpg
+- clavier, clavier-detail : Brandon Daniel, CC BY-SA 2.0
+  https://commons.wikimedia.org/wiki/File:Korg_Triton_Taktile_USB_Controller_Keyboard_Synthesizer_-_2014_NAMM_Show.jpg
+
+Metropolitan Museum of Art (Wikimedia Commons), CC0
+- oud, oud-detail : Ūd MET DP346448
+- saxophone, saxophone-detail : Alto saxophone in E-flat MET DP338623
+- clarinette, clarinette-detail : Clarinet in D MET DT200634
+- qanoun, qanoun-detail : Qānūn - MET 89.4.330
+- guitare-classique, guitare-classique-detail : Flamenco Guitar MET DP-13193-001
+
+Unsplash, licence Unsplash
+- violon, violon-detail : https://unsplash.com/photos/violin-with-dark-fingerboard-GIjJs86wAhA
+- violoncelle, violoncelle-detail : https://unsplash.com/photos/cello-with-brown-wooden-body-AmSg-Pru0As
+- guitare-folk, guitare-folk-detail : https://unsplash.com/photos/acoustic-guitar-on-a-stand-against-a-white-background-prubI2zTc2A
+- piano : https://unsplash.com/photos/white-and-black-piano-keyboard-RQ0_Fp2Hr2M
+- darbouka : https://unsplash.com/photos/decorative-moroccan-table-with-two-patterned-drums-IzojD6lfqLQ
+- djembe : https://unsplash.com/photos/selective-focus-photography-of-brown-djembe-instrument-ekBOf6sJYYo
+- micro-scene : https://unsplash.com/photos/black-and-gray-microphone-on-black-stand-QrqeusbpFMM
+- controleur-dj, controleur-dj-detail : https://unsplash.com/photos/turned-on-dj-mixer-2Rtc0Cdhmc4
+
+Pages d'erreur (public/images/erreurs)
+- 403 : photo Unsplash « piano » ci-dessus ; 404 : photo « guitare-classique » ci-dessus

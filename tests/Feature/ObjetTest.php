@@ -22,6 +22,7 @@ class ObjetTest extends TestCase
             'role' => $role,
             'surnom' => 'test_'.$role,
             'ville' => 'Tétouan',
+            'actif' => true,
         ]);
     }
 
