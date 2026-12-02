@@ -115,10 +115,10 @@ class RechercheTest extends TestCase
             'publie' => true,
         ]);
 
-        $this->chercher(['noteObjetMin' => 4])
-            ->assertJsonCount(1, 'objets')
-            ->assertJsonPath('objets.0.titre', 'Bien noté')
-            ->assertJsonPath('objets.0.noteObjet', 5.0);
+        $reponse = $this->chercher(['noteObjetMin' => 4]);
+        $reponse->assertJsonCount(1, 'objets')
+            ->assertJsonPath('objets.0.titre', 'Bien noté');
+        $this->assertEquals(5.0, $reponse->json('objets.0.noteObjet'));
     }
 
     // Pagination : 12 objets par page.
@@ -152,7 +152,7 @@ class RechercheTest extends TestCase
             'page', 'total', 'dernierePage',
         ]);
         $this->assertStringNotContainsString('@', $reponse->getContent());
-        $reponse->assertJsonPath('objets.0.total', 75.0); // 3 jours (dates incluses) × 25 DH
+                $this->assertEquals(75.0, $reponse->json('objets.0.total')); // 3 jours (dates incluses) × 25 DH
     }
 
     public function test_l_accueil_affiche_les_annonces_premium_actives(): void
