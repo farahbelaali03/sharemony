@@ -13,7 +13,6 @@ class Objet extends Model
 
     public $timestamps = false;
 
-    // statut absent de fillable volontairement : fixé par le serveur (S-10)
     protected $fillable = [
         'id_partenaire', 'id_categorie', 'titre', 'marque', 'description', 'etat',
         'prix_jour', 'caution', 'frais_livraison', 'latitude', 'longitude', 'ville',
