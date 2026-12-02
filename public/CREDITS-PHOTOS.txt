@@ -1,0 +1,30 @@
+SHAREMONY - CRÉDITS DES PHOTOS ET DES CARTES DES MAQUETTES
+
+Photo fournie par l'équipe
+- violon.webp : origine à vérifier par l'équipe avant toute publication
+
+Musée Metropolitan (Wikimedia Commons), licence CC0, crédit non obligatoire
+- oud.jpg : Ūd MET DP346448
+- saxophone.jpg : Alto saxophone in E-flat MET DP338623
+- clarinette.jpg : Clarinet in D MET DT200634
+- qanoun.jpg : Qānūn - MET 89.4.330
+- guitare-flamenca.jpg : Flamenco Guitar MET DP-13193-001
+
+Wikimedia Commons, CRÉDIT OBLIGATOIRE (photos recadrées)
+- caisse-claire.jpg : Federico Cardoner, CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Red_Wooden_snare_drum_and_Jazz_brushes_isolated_on_a_white_background_(28158909150).jpg
+- micro.jpg : Marcel Grieder, CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Microphone_(Shure_SM58)_(4900485245).jpg
+- clavier-korg.jpg : Brandon Daniel, CC BY-SA 2.0
+  https://commons.wikimedia.org/wiki/File:Korg_Triton_Taktile_USB_Controller_Keyboard_Synthesizer_-_2014_NAMM_Show.jpg
+- luthier-volute.jpg : Kritzolina, CC BY-SA 4.0 (couleurs réchauffées)
+  https://commons.wikimedia.org/wiki/File:In_the_workshop_of_a_luthier_14.jpg
+
+Unsplash, licence Unsplash, crédit non obligatoire
+- violoncelle.jpg : https://unsplash.com/photos/cello-with-brown-wooden-body-AmSg-Pru0As
+- guitare-folk.jpg : https://unsplash.com/photos/acoustic-guitar-on-a-stand-against-a-white-background-prubI2zTc2A
+- touches.jpg : https://unsplash.com/photos/white-and-black-piano-keyboard-RQ0_Fp2Hr2M
+- darbouka.jpg : https://unsplash.com/photos/decorative-moroccan-table-with-two-patterned-drums-IzojD6lfqLQ
+
+Cartes : Leaflet, données © les contributeurs d'OpenStreetMap
+Polices : Fraunces et Inter (Google Fonts, licence OFL)

@@ -13,6 +13,15 @@
               data-url-filtrer="{{ url('/Recherche/filtrer') }}" novalidate>
             <div class="barre-recherche">
                 <div class="barre-champ">
+                    <label for="categorie">Famille</label>
+                    <select id="categorie" name="categorie">
+                        <option value="">Toutes</option>
+                        @foreach ($categories as $categorie)
+                            <option value="{{ $categorie->id }}" @selected(request('categorie') == $categorie->id)>{{ $categorie->nom }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="barre-champ">
                     <label for="ville">Ville</label>
                     <input id="ville" name="ville" type="text" value="{{ request('ville') }}" placeholder="Ex. Tétouan" maxlength="100">
                 </div>
@@ -24,16 +33,7 @@
                     <label for="fin">Au</label>
                     <input id="fin" name="fin" type="date" value="{{ request('fin') }}" min="{{ now()->toDateString() }}">
                 </div>
-                <div class="barre-champ">
-                    <label for="categorie">Famille</label>
-                    <select id="categorie" name="categorie">
-                        <option value="">Toutes</option>
-                        @foreach ($categories as $categorie)
-                            <option value="{{ $categorie->id }}" @selected(request('categorie') == $categorie->id)>{{ $categorie->nom }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <button type="submit" class="bouton bouton-plein">Mettre à jour</button>
+                <button type="submit" class="bouton bouton-plein">Rechercher</button>
             </div>
 
             <p class="message-erreur" id="erreur-dates" role="alert"></p>
