@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\ReserverRequest;
+use App\Models\Objet;
+use App\Models\Reservation;
+use App\Services\Agent;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+
+class ReservationsController extends Controller
+{
+    public function afficherReservation(Objet $objet)
+    {
+        abort_unless($objet->statut === 'active', 404);
+
+        return view('reservations.reserver', compact('objet'));
+    }
+
+    public function reserver(ReserverRequest $request, Objet $objet, Agent $agent)
+    {
+        abort_unless($objet->statut === 'active', 404);
+
+        $donnees = $request->validated();
+        $debut = Carbon::parse($donnees['debut'])->startOfDay();
+        $fin = Carbon::parse($donnees['fin'])->startOfDay();
+        $livraison = (bool) ($donnees['livraison'] ?? false);
+
+        if ($livraison && ! $objet->livraison_possible) {
+            throw ValidationException::withMessages([
+                'livraison' => 'La livraison n’est pas proposée pour cet objet.',
+            ]);
+        }
+
+        if ($debut->lt($objet->date_debut_dispo) || $fin->gt($objet->date_fin_dispo)) {
+            throw ValidationException::withMessages([
+                'debut' => 'Objet indisponible sur ces dates.',
+            ]);
+        }
+
+        $reservation = DB::transaction(function () use ($request, $objet, $debut, $fin, $livraison, $donnees) {
+
+            Objet::whereKey($objet->id)->lockForUpdate()->firstOrFail();
+
+            if (Reservation::chevauche($objet->id, $debut, $fin)) {
+
+                throw ValidationException::withMessages([
+                    'debut' => 'Objet indisponible sur ces dates.',
+                ]);
+            }
+
+            $jours = (int) $debut->diffInDays($fin) + 1;
+
+            return Reservation::create([
+                'id_objet' => $objet->id,
+                'id_client' => $request->user()->id,
+                'date_debut' => $debut,
+                'date_fin' => $fin,
+                'prix_total' => Reservation::calculerPrix($objet, $jours, $livraison), // RG-05
+                'livraison' => $livraison,
+                'adresse_livraison' => $livraison ? $donnees['adresse_livraison'] : null,
+            ]);
+        });
+
+        $agent->notifierDemande($reservation);
+
+        return redirect()->route('reservations.mes')
+            ->with('succes', 'Demande envoyée au partenaire.');
+    }
+
+    public function mesReservations(Request $request)
+    {
+        $reservations = Reservation::with('objet')
+            ->where('id_client', $request->user()->id)
+            ->orderByDesc('date_debut')
+            ->paginate(10);
+
+        return view('reservations.mes-reservations', compact('reservations'));
+    }
+
+    public function demandes(Request $request)
+    {
+        $demandes = Reservation::with(['objet', 'client'])
+            ->whereHas('objet', fn ($q) => $q->where('id_partenaire', $request->user()->id))
+            ->orderByDesc('date_debut')
+            ->paginate(10);
+
+        return view('reservations.demandes', compact('demandes'));
+    }
+
+    public function accepter(Reservation $reservation)
+    {
+        Gate::authorize('repondre', $reservation); // RG-13
+
+        $reservation->statut = 'confirmee';
+        $reservation->save();
+
+        return back()->with('succes', 'Demande acceptée.');
+    }
+
+    public function refuser(Reservation $reservation)
+    {
+        Gate::authorize('repondre', $reservation); // RG-13
+
+        $reservation->statut = 'refusee';
+        $reservation->save();
+
+        return back()->with('succes', 'Demande refusée.');
+    }
+}
