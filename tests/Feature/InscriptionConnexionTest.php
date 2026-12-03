@@ -12,17 +12,19 @@ class InscriptionConnexionTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function donneesInscription(array $surcharge = []): array
-    {
-        return array_merge([
-            'surnom' => 'amal',
-            'email' => 'amal@example.com',
-            'mot_de_passe' => 'motdepasse123',
-            'mot_de_passe_confirmation' => 'motdepasse123',
-            'role' => 'client',
-            'ville' => 'Tétouan',
-        ], $surcharge);
-    }
+   private function donneesInscription(array $surcharge = []): array
+{
+    return array_merge([
+        'surnom' => 'amal',
+        'nom' => 'Mnahaj',
+        'prenom' => 'Amal',
+        'email' => 'amal@example.com',
+        'mot_de_passe' => 'motdepasse123',
+        'mot_de_passe_confirmation' => 'motdepasse123',
+        'role' => 'client',
+        'ville' => 'Tétouan',
+    ], $surcharge);
+}
 
     private function creerUtilisateur(array $surcharge = []): Utilisateur
     {
@@ -36,8 +38,9 @@ class InscriptionConnexionTest extends TestCase
 
     public function test_inscription_valide_cree_un_compte(): void
     {
-        $this->post('/Utilisateurs/inscription', $this->donneesInscription())
-            ->assertRedirect('/');
+       $this->post('/Utilisateurs/inscription', $this->donneesInscription())
+    ->assertSessionHasNoErrors()
+    ->assertRedirect('/');
 
         $this->assertDatabaseHas('utilisateur', [
             'email' => 'amal@example.com',
