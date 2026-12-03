@@ -17,7 +17,7 @@ class UtilisateursController extends Controller
 
     public function inscription(InscriptionRequest $request)
     {
-        $utilisateur = Utilisateur::create($request->validated());
+        $utilisateur = Utilisateur::create($request->validated() + ['role' => 'membre']);
 
         Auth::login($utilisateur);
         $request->session()->regenerate();

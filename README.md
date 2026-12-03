@@ -1,6 +1,6 @@
 # Sharemony
 
-Sharemony est une application web de location d'instruments de musique entre particuliers. Les partenaires publient leurs instruments, et les clients les recherchent par ville et par dates, puis envoient une demande de réservation.
+Sharemony est une application web de location d'instruments de musique entre particuliers. Chaque membre peut publier ses instruments et louer ceux des autres : il recherche par ville et par dates, puis envoie une demande de réservation.
 
 **Version actuelle :** alpha (v0.1.0-alpha)
 
@@ -16,8 +16,8 @@ Sharemony est une application web de location d'instruments de musique entre par
 
 ## Fonctionnalités de la version alpha
 
-- Inscription, connexion et déconnexion (client ou partenaire)
-- Publication d'une annonce avec une à cinq photos
+- Inscription, connexion et déconnexion : un seul compte pour louer et publier
+- Un membre ne peut pas réserver sa propre annonce
 - « Mes annonces » : modification et archivage
 - Option premium d'une annonce (7, 15 ou 30 jours)
 - Recherche par ville, dates, catégorie, prix et note, avec pagination
@@ -57,10 +57,10 @@ Mot de passe pour tous les comptes : `password1234`
 
 | Rôle | Email |
 |---|---|
-| Partenaire | farah@sharemony.test |
-| Partenaire | souraya@sharemony.test |
-| Client | chaimaa@sharemony.test |
-| Client | amal@sharemony.test |
+| Membre (annonces et réservations) | farah@sharemony.test |
+| Membre (annonces et réservations) | souraya@sharemony.test |
+| Membre (annonces et réservations) | chaimaa@sharemony.test |
+| Membre (annonces et réservations) | amal@sharemony.test |
 | Administrateur | admin@sharemony.test |
 
 ## Tests

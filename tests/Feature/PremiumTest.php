@@ -23,7 +23,7 @@ class PremiumTest extends TestCase
 
         $this->partenaire = Utilisateur::create([
             'email' => 'partenaire@test.ma', 'mot_de_passe' => 'motdepasse123',
-            'role' => 'partenaire', 'surnom' => 'farah', 'ville' => 'Tétouan', 'actif' => true,
+            'role' => 'membre', 'surnom' => 'farah', 'ville' => 'Tétouan', 'actif' => true,
         ]);
 
         $this->objet = Objet::create([
@@ -62,7 +62,7 @@ class PremiumTest extends TestCase
     {
         $autre = Utilisateur::create([
             'email' => 'autre@test.ma', 'mot_de_passe' => 'motdepasse123',
-            'role' => 'partenaire', 'surnom' => 'autre', 'ville' => 'Tanger', 'actif' => true,
+            'role' => 'membre', 'surnom' => 'autre', 'ville' => 'Tanger', 'actif' => true,
         ]);
 
         $this->actingAs($autre)->get('/Objets/premium/'.$this->objet->id)->assertForbidden();

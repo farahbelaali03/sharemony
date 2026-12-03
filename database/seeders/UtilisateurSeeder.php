@@ -8,8 +8,8 @@ use Illuminate\Database\Seeder;
 class UtilisateurSeeder extends Seeder
 {
     /**
-     * Crée les comptes de démonstration : un administrateur, trois partenaires
-     * et trois clients dans quatre villes (section 7.4).
+     * Crée les comptes de démonstration : un administrateur et six membres
+     * dans quatre villes (section 7.4). Chaque membre peut louer et publier.
      */
     public function run(): void
     {
@@ -19,12 +19,12 @@ class UtilisateurSeeder extends Seeder
         // surnom, nom, adresse email, rôle, téléphone, adresse, ville
         $comptes = [
             ['Admin', 'Admin', 'admin@sharemony.test', 'admin', '0600000001', '1, avenue Hassan II', 'Tétouan'],
-            ['Farah', 'Idrissi', 'farah@sharemony.test', 'partenaire', '0600000002', '8, rue Mhannech', 'Tétouan'],
-            ['Souraya', 'Alaoui', 'souraya@sharemony.test', 'partenaire', '0600000003', '24, avenue Mohammed V', 'Tétouan'],
-            ['Studio_Nord', 'Tazi', 'studio@sharemony.test', 'partenaire', '0600000004', '5, boulevard Pasteur', 'Tanger'],
-            ['Chaimaa', 'El Amrani', 'chaimaa@sharemony.test', 'client', '0600000005', '12, rue Mohammed V', 'Tétouan'],
-            ['Amal', 'Benali', 'amal@sharemony.test', 'client', '0600000006', '3, avenue de France', 'Rabat'],
-            ['Hiba', 'Chraibi', 'hiba@sharemony.test', 'client', '0600000007', '40, boulevard Zerktouni', 'Casablanca'],
+            ['Farah', 'Idrissi', 'farah@sharemony.test', 'membre', '0600000002', '8, rue Mhannech', 'Tétouan'],
+            ['Souraya', 'Alaoui', 'souraya@sharemony.test', 'membre', '0600000003', '24, avenue Mohammed V', 'Tétouan'],
+            ['Studio_Nord', 'Tazi', 'studio@sharemony.test', 'membre', '0600000004', '5, boulevard Pasteur', 'Tanger'],
+            ['Chaimaa', 'El Amrani', 'chaimaa@sharemony.test', 'membre', '0600000005', '12, rue Mohammed V', 'Tétouan'],
+            ['Amal', 'Benali', 'amal@sharemony.test', 'membre', '0600000006', '3, avenue de France', 'Rabat'],
+            ['Hiba', 'Chraibi', 'hiba@sharemony.test', 'membre', '0600000007', '40, boulevard Zerktouni', 'Casablanca'],
         ];
 
         foreach ($comptes as [$surnom, $nom, $email, $role, $telephone, $adresse, $ville]) {

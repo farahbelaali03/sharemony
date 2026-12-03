@@ -127,7 +127,18 @@ h3 { font-size: 1.05rem; font-weight: 600; }
 .entete-interieur { display: grid; grid-template-columns: 260px 1fr auto; min-height: 88px; gap: 16px; }
 .logo-texte { font-size: 1.7rem; font-weight: 600; letter-spacing: -.02em; }
 .menu { display: contents; }
-.menu-liens { justify-content: center; gap: 36px; font-weight: 500; }
+.menu-liens { justify-content: center; gap: 28px; font-weight: 500; }
+.menu-liens a, .menu-compte a, .menu-compte .bouton { white-space: nowrap; } /* menu unique du membre : tout sur une ligne */
+@media (min-width: 861px) and (max-width: 1400px) {
+    .entete-interieur { grid-template-columns: auto 1fr auto; gap: 20px; }
+    .menu-liens { gap: 18px; }
+    .menu-compte { gap: 12px; }
+}
+@media (min-width: 861px) and (max-width: 1100px) {
+    .logo-texte { font-size: 1.4rem; }
+    .menu-liens { gap: 14px; font-size: .9rem; }
+    .menu-compte .compte-nom, .menu-compte .icone-lien { display: none; }
+}
 .menu-liens a, .menu-compte a, .lien-bouton { color: var(--muet); font-weight: 500; }
 .menu-liens a { padding: 4px 0; }
 .menu-liens a.actif { color: var(--charbon); font-weight: 600; box-shadow: 0 2px 0 var(--laiton); }

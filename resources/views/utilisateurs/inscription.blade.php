@@ -39,23 +39,6 @@
                 </div>
             @endforeach
 
-            {{-- Non présent dans la maquette 04 : à valider avec Souraya --}}
-            <div class="f">
-                <label>Je souhaite</label>
-                <div class="col g8">
-                    <label class="row g8">
-                        <input type="radio" name="role" value="client" {{ old('role', 'client') === 'client' ? 'checked' : '' }}>
-                        Louer des instruments
-                    </label>
-                    <label class="row g8">
-                        <input type="radio" name="role" value="partenaire" {{ old('role') === 'partenaire' ? 'checked' : '' }}>
-                        Proposer des instruments
-                    </label>
-                </div>
-                @error('role')
-                    <span class="err msg">{{ $message }}</span>
-                @enderror
-            </div>
 
             <button type="submit" class="btn w">Créer mon compte</button>
         </form>

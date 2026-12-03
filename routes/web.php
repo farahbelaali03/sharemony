@@ -16,7 +16,7 @@ Route::get('/Recherche', [RechercheController::class, 'index'])->name('recherche
 Route::get('/Recherche/filtrer', [RechercheController::class, 'filtrer'])->name('recherche.filtrer');
 Route::get('/Annonces/{objet}', [RechercheController::class, 'voir'])->name('annonces.voir');
 
-Route::middleware(['auth', 'role:partenaire'])->group(function () {
+Route::middleware(['auth', 'role:membre'])->group(function () {
     Route::get('/Clients/{utilisateur}', [ClientsController::class, 'fiche'])->name('clients.fiche');
 });
 
@@ -37,7 +37,7 @@ Route::post('/Utilisateurs/deconnexion', [UtilisateursController::class, 'deconn
     ->name('logout');
 
 // --- Réservations (Amal) ---
-Route::middleware(['auth', 'role:client'])->group(function () {
+Route::middleware(['auth', 'role:membre'])->group(function () {
     Route::get('/Reservations/reserver/{objet}', [ReservationsController::class, 'afficherReservation'])
         ->name('reservations.reserver');
     Route::post('/Reservations/reserver/{objet}', [ReservationsController::class, 'reserver']);
@@ -45,14 +45,14 @@ Route::middleware(['auth', 'role:client'])->group(function () {
         ->name('reservations.mes');
 });
 
-Route::middleware(['auth', 'role:partenaire'])->group(function () {
+Route::middleware(['auth', 'role:membre'])->group(function () {
     Route::get('/Reservations/demandes', [ReservationsController::class, 'demandes'])
         ->name('reservations.demandes');
     Route::post('/Reservations/accepter/{reservation}', [ReservationsController::class, 'accepter']);
     Route::post('/Reservations/refuser/{reservation}', [ReservationsController::class, 'refuser']);
 });
 
-Route::middleware(['auth', 'role:partenaire'])->group(function () {
+Route::middleware(['auth', 'role:membre'])->group(function () {
     Route::get('/Objets/ajouter', [ObjetsController::class, 'afficherAjout'])->name('objets.ajouter');
     Route::post('/Objets/ajouter', [ObjetsController::class, 'ajouter']);
     Route::get('/Objets/mesAnnonces', [ObjetsController::class, 'mesAnnonces'])->name('objets.mesAnnonces');

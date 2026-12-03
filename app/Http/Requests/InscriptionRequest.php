@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class InscriptionRequest extends FormRequest
 {
@@ -17,8 +16,7 @@ class InscriptionRequest extends FormRequest
         return [
             'surnom' => ['required', 'string', 'max:50'],
             'email' => ['required', 'email', 'max:255', 'unique:utilisateur,email'],
-            'mot_de_passe' => ['required', 'string', 'min:8', 'confirmed'], 
-            'role' => ['required', Rule::in(['client', 'partenaire'])],     
+            'mot_de_passe' => ['required', 'string', 'min:8', 'confirmed'],
             'nom' => ['nullable', 'string', 'max:100'],
             'prenom' => ['required', 'string', 'max:50'],
             'telephone' => ['nullable', 'string', 'max:20'],

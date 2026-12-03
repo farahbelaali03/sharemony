@@ -32,23 +32,35 @@ class FicheTest extends TestCase
         $this->get('/Annonces/'.$objet->id)->assertNotFound();
     }
 
-    // Un partenaire ne peut pas réserver : le bouton « Réserver » est masqué.
-    public function test_le_partenaire_ne_voit_pas_le_bouton_reserver(): void
+    // Sur sa propre annonce, on voit « Modifier mon annonce » à la place de « Réserver ».
+    public function test_le_proprietaire_ne_voit_pas_reserver_sur_son_annonce(): void
     {
         $objet = Objet::factory()->create();
-        $partenaire = Utilisateur::factory()->partenaire()->create();
 
-        $this->actingAs($partenaire)->get('/Annonces/'.$objet->id)
+        $this->actingAs($objet->partenaire)->get('/Annonces/'.$objet->id)
             ->assertOk()
-            ->assertDontSee('>Réserver<', false);
+            ->assertDontSee('>Réserver<', false)
+            ->assertSee('Modifier mon annonce');
     }
 
-    public function test_fiche_client_reservee_aux_partenaires(): void
+    // Un membre qui a ses propres annonces peut réserver celle d'un autre.
+    public function test_un_membre_voit_reserver_sur_l_annonce_d_un_autre(): void
+    {
+        $objet = Objet::factory()->create();
+        $autreProprietaire = Objet::factory()->create()->partenaire;
+
+        $this->actingAs($autreProprietaire)->get('/Annonces/'.$objet->id)
+            ->assertOk()
+            ->assertSee('>Réserver<', false)
+            ->assertDontSee('Modifier mon annonce');
+    }
+
+    public function test_fiche_client_reservee_aux_membres_connectes(): void
     {
         $client = Utilisateur::factory()->create();
 
         $this->get('/Clients/'.$client->id)->assertRedirect(); // visiteur : vers la connexion
-        $this->actingAs(Utilisateur::factory()->create())->get('/Clients/'.$client->id)->assertForbidden();
+        $this->actingAs(Utilisateur::factory()->admin()->create())->get('/Clients/'.$client->id)->assertForbidden();
     }
 
     // RG-06 : la fiche client n'expose ni le nom, ni le téléphone, ni l'adresse, ni l'email.
