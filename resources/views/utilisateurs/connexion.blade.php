@@ -3,29 +3,33 @@
 @section('titre', 'Connexion')
 
 @section('contenu')
-    <h1>Se connecter</h1>
+    <div class="card p32 col g20" style="max-width:480px;margin:40px auto">
+        <h1 style="margin:0">Se connecter</h1>
 
-    <form method="POST" action="{{ url('/Utilisateurs/connexion') }}">
-        @csrf
+        <form method="POST" action="{{ url('/Utilisateurs/connexion') }}" class="col g16">
+            @csrf
 
-        <div>
-            <label for="email">Email</label>
-            <input id="email" name="email" type="email" value="{{ old('email') }}" required>
-            @error('email')
-                <p class="erreur">{{ $message }}</p>
-            @enderror
-        </div>
+            <div class="f">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" value="{{ old('email') }}" required
+                       class="in {{ $errors->has('email') ? 'err' : '' }}">
+                @error('email')
+                    <span class="err msg">{{ $message }}</span>
+                @enderror
+            </div>
 
-        <div>
-            <label for="mot_de_passe">Mot de passe</label>
-            <input id="mot_de_passe" name="mot_de_passe" type="password" required>
-            @error('mot_de_passe')
-                <p class="erreur">{{ $message }}</p>
-            @enderror
-        </div>
+            <div class="f">
+                <label for="mot_de_passe">Mot de passe</label>
+                <input id="mot_de_passe" name="mot_de_passe" type="password" required
+                       class="in {{ $errors->has('mot_de_passe') ? 'err' : '' }}">
+                @error('mot_de_passe')
+                    <span class="err msg">{{ $message }}</span>
+                @enderror
+            </div>
 
-        <button type="submit">Se connecter</button>
-    </form>
+            <button type="submit" class="btn w">Se connecter</button>
+        </form>
 
-    <p>Pas encore de compte ? <a href="{{ route('inscription') }}">S'inscrire</a></p>
+        <p>Pas encore de compte ? <a class="lk" href="{{ url('/Utilisateurs/inscription') }}">S'inscrire</a></p>
+    </div>
 @endsection
