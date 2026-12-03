@@ -1,5 +1,6 @@
 // Carte Leaflet (tuiles OpenStreetMap) : résultats de recherche et position sur la fiche (EF-15).
-// Les textes des fenêtres sont créés avec textContent (S-03). Aucune coordonnée personnelle (RG-06).
+// Tout texte venu de la base est inséré avec textContent, y compris dans les fenêtres (S-03).
+// Aucune coordonnée personnelle n'est affichée (RG-06).
 (function () {
     'use strict';
 
@@ -11,10 +12,18 @@
     var ATTRIBUTION = '&copy; contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
     var TETOUAN = [35.5785, -5.3684];
 
-    function nouvelleCarte(conteneur, centre, zoom) {
-        var carte = L.map(conteneur).setView(centre, zoom);
+    function nouvelleCarte(conteneur, centre, zoom, zoomControl) {
+        var carte = L.map(conteneur, { zoomControl: zoomControl }).setView(centre, zoom);
         L.tileLayer(TUILES, { maxZoom: 19, attribution: ATTRIBUTION }).addTo(carte);
         return carte;
+    }
+
+    // Repère à prix (maquette 02) : l'élément est créé en JavaScript, le texte via textContent.
+    function repere(objet) {
+        var boite = document.createElement('div');
+        boite.className = 'repere';
+        boite.textContent = Number(objet.prixJour).toLocaleString('fr-FR') + ' DH';
+        return L.divIcon({ className: '', html: boite, iconSize: [76, 32], iconAnchor: [38, 16] });
     }
 
     // ---------- Carte des résultats ----------
@@ -25,16 +34,16 @@
         var carte = null;
         var calque = null;
 
-        // Contenu de la fenêtre d'un marqueur : titre (lien), ville, prix par jour.
+        // Contenu de la fenêtre d'un repère : titre (lien), ville, prix par jour.
         function fenetre(objet) {
             var boite = document.createElement('div');
             var lien = document.createElement('a');
             lien.href = objet.lien;
             lien.textContent = objet.titre;
-            lien.style.fontWeight = '700';
+            lien.style.fontWeight = '600';
             boite.appendChild(lien);
 
-            var detail = document.createElement('div');
+            var detail = document.createElement('p');
             detail.textContent = objet.ville + ' · ' + Number(objet.prixJour).toLocaleString('fr-FR') + ' DH / jour';
             boite.appendChild(detail);
             return boite;
@@ -45,7 +54,7 @@
                 return o.latitude !== null && o.longitude !== null;
             });
 
-            // Pas de point à montrer : la zone reste masquée et la liste prend toute la largeur.
+            // Aucun point à montrer : la zone reste masquée et la liste prend toute la largeur.
             if (points.length === 0) {
                 zone.hidden = true;
                 return;
@@ -53,7 +62,7 @@
 
             zone.hidden = false;
             if (carte === null) {
-                carte = nouvelleCarte(conteneurCarte, TETOUAN, 12);
+                carte = nouvelleCarte(conteneurCarte, TETOUAN, 12, true);
                 calque = L.layerGroup().addTo(carte);
             }
 
@@ -61,16 +70,16 @@
             var limites = [];
             points.forEach(function (objet) {
                 var position = [objet.latitude, objet.longitude];
-                L.marker(position).addTo(calque).bindPopup(fenetre(objet));
+                L.marker(position, { icon: repere(objet) }).addTo(calque).bindPopup(fenetre(objet));
                 limites.push(position);
             });
 
             // La zone vient d'être affichée : Leaflet doit recalculer sa taille.
             carte.invalidateSize();
-            carte.fitBounds(limites, { padding: [30, 30], maxZoom: 15 });
+            carte.fitBounds(limites, { padding: [40, 40], maxZoom: 15 });
         }
 
-        // recherche.js publie ce évènement après chaque mise à jour de la liste.
+        // recherche.js publie cet évènement après chaque mise à jour de la liste.
         document.addEventListener('resultats:maj', function (evenement) {
             afficherPoints(evenement.detail || []);
         });
@@ -85,8 +94,16 @@
 
         if (!isNaN(latitude) && !isNaN(longitude)) {
             conteneurFiche.hidden = false;
-            var carteFiche = nouvelleCarte(conteneurFiche, [latitude, longitude], 14);
-            L.marker([latitude, longitude]).addTo(carteFiche).bindPopup(conteneurFiche.dataset.titre || '');
+            var carteFiche = nouvelleCarte(conteneurFiche, [latitude, longitude], 15, false);
+
+            // S-03 : le titre est un élément rempli avec textContent, jamais du HTML.
+            var popup = document.createElement('div');
+            popup.textContent = conteneurFiche.dataset.titre || '';
+
+            var point = document.createElement('div');
+            point.className = 'point';
+            var icone = L.divIcon({ className: '', html: point, iconSize: [26, 26] });
+            L.marker([latitude, longitude], { icon: icone }).addTo(carteFiche).bindPopup(popup);
         }
     }
 })();

@@ -31,6 +31,16 @@ class CarteTest extends TestCase
             ->assertSee('data-latitude="35.5785000"', false);
     }
 
+    // S-03 : un titre contenant du HTML est échappé dans la page (et inséré avec textContent côté script).
+    public function test_un_titre_html_est_echappe_sur_la_fiche(): void
+    {
+        $objet = Objet::factory()->create(['titre' => '<img src=x onerror=alert(1)>', 'latitude' => 35.5, 'longitude' => -5.3]);
+
+        $this->get('/Annonces/'.$objet->id)
+            ->assertOk()
+            ->assertDontSee('<img src=x onerror=alert(1)>', false);
+    }
+
     // RG-06 : la carte n'expose que la position de l'objet, jamais l'adresse du propriétaire.
     public function test_la_fiche_n_expose_pas_l_adresse_du_proprietaire(): void
     {
