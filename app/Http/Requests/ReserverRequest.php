@@ -18,7 +18,7 @@ class ReserverRequest extends FormRequest
             'fin' => ['required', 'date', 'after_or_equal:debut'],
             'livraison' => ['nullable', 'boolean'],
 
-            'adresse_livraison' => ['required_if:livraison,1', 'string', 'max:255'],
+            'adresse_livraison' => ['required_if:livraison,1', 'nullable', 'string', 'max:255'],
         ];
     }
 }

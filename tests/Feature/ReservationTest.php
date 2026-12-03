@@ -142,4 +142,18 @@ class ReservationTest extends TestCase
 
         $this->assertEquals('confirmee', $reservation->fresh()->statut);
     }
+    
+public function test_sans_livraison_adresse_vide_acceptee(): void
+{
+    $this->actingAs($this->client)
+        ->post("/Reservations/reserver/{$this->objet->id}", [
+            'debut' => $this->jour(10),
+            'fin' => $this->jour(12),
+            'livraison' => 0,
+            'adresse_livraison' => '',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $this->assertDatabaseCount('reservation', 1);
+}
 }
