@@ -16,7 +16,7 @@ class AccueilController extends Controller
         $premium = Objet::query()
             ->avecNotes()
             ->with(['photos', 'categorie', 'partenaire'])
-            ->where('objet.statut', 'active')
+            ->visibles()
             ->whereHas('premiums', function ($requete) {
                 $requete->where('actif', true)
                     ->whereDate('date_debut', '<=', today())

@@ -33,7 +33,9 @@
                     Un violon pour un concert, un oud pour un mariage, une sono pour une soirée.
                     Louez près de chez vous, au jour près.
                 </p>
-                <a class="bouton" href="{{ url('/Objets/ajouter') }}">Proposer un instrument</a>
+                @if (! auth()->user()?->estAdmin())
+                    <a class="bouton" href="{{ url('/Objets/ajouter') }}">Proposer un instrument</a>
+                @endif
             </div>
             <div class="hero-photo">
                 <img src="{{ $photoVedette ? url('/Photos/'.$photoVedette->id) : asset('images/violon.webp') }}" alt="">

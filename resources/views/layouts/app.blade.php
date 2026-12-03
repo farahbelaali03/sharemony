@@ -28,9 +28,9 @@
 
     $liens = match ($role) {
         'membre' => $liensMembre,
+        // l'espace administrateur (EF-26) arrive en bêta
         'admin' => [
             ['Rechercher', '/Recherche', 'Recherche*'],
-            ['Administration', '/Admin', 'Admin*'],
         ],
         default => [
             ['Rechercher', '/Recherche', 'Recherche*'],
@@ -39,7 +39,6 @@
     };
 
     $peutPublier = $role === 'membre';
-    $nonLues = $notificationsNonLues ?? 0;
 @endphp
 
 <header class="entete">
@@ -64,14 +63,8 @@
                     <a href="{{ url('/Utilisateurs/connexion') }}">Se connecter</a>
                     <a class="bouton bouton-plein bouton-petit" href="{{ url('/Utilisateurs/inscription') }}">S'inscrire</a>
                 @else
-                    <a class="icone-lien" href="{{ url('/Messages') }}" aria-label="Messagerie">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-                    </a>
-                    <a class="icone-lien" href="{{ url('/Notifications') }}" aria-label="Notifications">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
-                        @if ($nonLues > 0)<span class="pastille" aria-label="{{ $nonLues }} non lues"></span>@endif
-                    </a>
-                    <a class="compte-nom" href="{{ url('/Utilisateurs/profil') }}">{{ $utilisateur->surnom }}</a>
+                    {{-- messagerie, notifications et profil (EF-05, EF-20, EF-21) : liens ajoutés en bêta --}}
+                    <span class="compte-nom">{{ $utilisateur->surnom }}</span>
                     @if ($peutPublier)
                         <a class="bouton bouton-plein bouton-petit" href="{{ url('/Objets/ajouter') }}">+ Publier</a>
                     @endif
@@ -101,7 +94,9 @@
         <span>Chaque instrument mérite d'être joué.</span>
         <span class="pied-liens">
             <a href="{{ url('/Recherche') }}">Rechercher</a>
-            <a href="{{ url('/Objets/ajouter') }}">Proposer un instrument</a>
+            @if (! $utilisateur?->estAdmin())
+                <a href="{{ url('/Objets/ajouter') }}">Proposer un instrument</a>
+            @endif
             <a href="{{ asset('CREDITS-PHOTOS.txt') }}">Crédits photos</a>
         </span>
         <span>© 2026 · ENSA Tétouan</span>
