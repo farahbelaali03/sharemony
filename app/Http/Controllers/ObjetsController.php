@@ -116,8 +116,26 @@ class ObjetsController extends Controller
     {
         abort_if($objet->id_partenaire != auth()->id(), 403);
 
-        $objet->statut = 'archivee';
-        $objet->save();
+        // une location confirmée pas encore terminée : on ne peut pas archiver
+        $locationEnCours = $objet->reservations()
+            ->where('statut', 'confirmee')
+            ->whereDate('date_fin', '>=', today())
+            ->orderBy('date_fin')
+            ->first();
+
+        if ($locationEnCours) {
+            return redirect('/Objets/mesAnnonces')
+                ->with('erreur', 'Impossible d\'archiver « '.$objet->titre.' » : une location est confirmée jusqu\'au '
+                    .$locationEnCours->date_fin->format('d/m/Y').'.');
+        }
+
+        DB::transaction(function () use ($objet) {
+            $objet->statut = 'archivee';
+            $objet->save();
+
+            // RG-07 : les demandes encore en attente sont refusées, les dates sont libérées
+            $objet->reservations()->where('statut', 'en_attente')->update(['statut' => 'refusee']);
+        });
 
         return redirect('/Objets/mesAnnonces')
             ->with('succes', 'L\'annonce « '.$objet->titre.' » est archivée.');

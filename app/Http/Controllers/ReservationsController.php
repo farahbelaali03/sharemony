@@ -74,7 +74,7 @@ class ReservationsController extends Controller
 
     public function mesReservations(Request $request)
     {
-        $reservations = Reservation::with('objet')
+        $reservations = Reservation::with('objet.partenaire')
             ->where('id_client', $request->user()->id)
             ->orderByDesc('date_debut')
             ->paginate(10);
@@ -86,6 +86,7 @@ class ReservationsController extends Controller
     {
         $demandes = Reservation::with(['objet', 'client'])
             ->whereHas('objet', fn ($q) => $q->where('id_partenaire', $request->user()->id))
+            ->orderByRaw("statut = 'en_attente' desc") // les demandes à traiter en premier
             ->orderByDesc('date_debut')
             ->paginate(10);
 
