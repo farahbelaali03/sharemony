@@ -62,7 +62,8 @@
                             <div class="boutons">
                                 <a href="{{ url('/Objets/premium/'.$objet->id) }}" class="btn btn-petit btn-or">{{ $premium ? 'Prolonger' : 'Premium' }}</a>
                                 <a href="{{ url('/Objets/modifier/'.$objet->id) }}" class="btn btn-petit btn-blanc">Modifier</a>
-                                <form method="POST" action="{{ url('/Objets/archiver/'.$objet->id) }}">
+                                <form method="POST" action="{{ url('/Objets/archiver/'.$objet->id) }}"
+                                      onsubmit="return confirm('Archiver cette annonce ? Elle ne sera plus visible dans la recherche.')">
                                     @csrf
                                     <button type="submit" class="btn btn-petit btn-blanc">Archiver</button>
                                 </form>
