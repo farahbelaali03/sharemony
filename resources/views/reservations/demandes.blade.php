@@ -47,13 +47,15 @@
 
                 {{-- RG-06 : coordonnées visibles seulement après confirmation --}}
                 @if ($demande->statut === 'confirmee')
-                    <p>{{ $demande->client->nom }} {{ $demande->client->prenom }} · {{ $demande->client->telephone }}</p>
+                    <p>{{ $demande->client->prenom }} {{ $demande->client->nom }} · {{ $demande->client->telephone }}</p>
                     @if ($demande->livraison)
                         <p>Livrer à : {{ $demande->adresse_livraison }}</p>
                     @endif
                 @endif
 
-                @if ($demande->statut === 'en_attente')
+                @if ($demande->statut === 'en_attente' && $demande->date_debut->lt(today()))
+                    <p class="muet">La date de début est passée : cette demande ne peut plus être acceptée.</p>
+                @elseif ($demande->statut === 'en_attente')
                     <div class="row g8">
                         <form method="POST" action="{{ url('/Reservations/accepter/'.$demande->id) }}">
                             @csrf

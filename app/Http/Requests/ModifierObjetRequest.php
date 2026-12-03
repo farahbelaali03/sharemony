@@ -23,4 +23,28 @@ class ModifierObjetRequest extends AjouterObjetRequest
 
         return $regles;
     }
+
+    // la nouvelle période doit contenir les réservations en attente ou confirmées (RG-03)
+    public function withValidator($validateur): void
+    {
+        $validateur->after(function ($v) {
+            if ($v->errors()->isNotEmpty()) {
+                return;
+            }
+
+            $reservation = $this->route('objet')->reservations()
+                ->whereIn('statut', ['en_attente', 'confirmee'])
+                ->where(function ($q) {
+                    $q->whereDate('date_debut', '<', $this->date_debut_dispo)
+                        ->orWhereDate('date_fin', '>', $this->date_fin_dispo);
+                })
+                ->orderBy('date_debut')
+                ->first();
+
+            if ($reservation) {
+                $v->errors()->add('date_fin_dispo', 'Une réservation existe du '.$reservation->date_debut->format('d/m/Y')
+                    .' au '.$reservation->date_fin->format('d/m/Y').' : la période de disponibilité doit la contenir.');
+            }
+        });
+    }
 }

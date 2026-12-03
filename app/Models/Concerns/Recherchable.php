@@ -52,6 +52,17 @@ trait Recherchable
     }
 
     /**
+     * Annonces montrées au public : actives, période de disponibilité pas encore finie,
+     * propriétaire dont le compte est actif (RG-11).
+     */
+    public function scopeVisibles(Builder $requete): Builder
+    {
+        return $requete->where('objet.statut', 'active')
+            ->whereDate('objet.date_fin_dispo', '>=', today())
+            ->whereHas('partenaire', fn ($q) => $q->where('actif', true));
+    }
+
+    /**
      * Objets actifs disponibles sur TOUTE la période demandée (RG-03, RG-11).
      * Les annonces premium passent en tête ; le tri par défaut est le prix croissant.
      *
@@ -62,7 +73,7 @@ trait Recherchable
         $requete = static::query()
             ->avecNotes()
             ->with(['photos', 'categorie', 'partenaire'])
-            ->where('objet.statut', 'active');
+            ->visibles();
 
         if ($ville !== null && $ville !== '') {
             $requete->where('objet.ville', $ville);

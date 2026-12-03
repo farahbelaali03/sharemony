@@ -24,6 +24,7 @@ class CompteUniqueTest extends TestCase
         $this->post('/Utilisateurs/inscription', [
             'surnom' => 'chaimaa', 'prenom' => 'Chaimaa', 'nom' => 'El Amrani',
             'email' => 'chaimaa@test.ma', 'ville' => 'Tétouan',
+            'telephone' => '0612345678', 'adresse' => '12, rue Mohammed V',
             'mot_de_passe' => 'motdepasse123', 'mot_de_passe_confirmation' => 'motdepasse123',
         ])->assertRedirect('/');
 

@@ -54,6 +54,8 @@ class RechercheController extends Controller
     {
         // RG-11 : une annonce archivée ou retirée n'est plus consultable.
         abort_unless($objet->statut === 'active', 404);
+        // annonce d'un compte désactivé : plus consultable
+        abort_unless($objet->partenaire?->actif, 404);
 
         $objet = Objet::query()
             ->avecNotes()
