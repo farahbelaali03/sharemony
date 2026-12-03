@@ -16,7 +16,6 @@ class ObjetsController extends Controller
     // EF-06 : afficher le formulaire « Ajouter une annonce »
     public function afficherAjout()
     {
-        abort_unless(auth()->user()->estPartenaire(), 403);
 
         $categories = Categorie::orderBy('nom')->get();
 
@@ -77,7 +76,6 @@ class ObjetsController extends Controller
     // EF-07 : annonces du partenaire connecté, onglets « Actives » et « Archivées » (RG-11)
     public function mesAnnonces(Request $request)
     {
-        abort_unless(auth()->user()->estPartenaire(), 403);
 
         $onglet = $request->query('onglet') === 'archivees' ? 'archivees' : 'actives';
 
