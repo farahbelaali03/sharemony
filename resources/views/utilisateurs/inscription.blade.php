@@ -39,7 +39,6 @@
                 </div>
             @endforeach
 
-            {{-- Non présent dans la maquette 04 : à valider avec Souraya --}}
             <div class="f">
                 <label>Je souhaite</label>
                 <div class="col g8">

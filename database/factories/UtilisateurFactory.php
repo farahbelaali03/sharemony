@@ -17,7 +17,7 @@ class UtilisateurFactory extends Factory
             'prenom' => fake()->firstName(),
             'email' => fake()->unique()->safeEmail(),
             'mot_de_passe' => 'password1234', // haché automatiquement par le cast
-            'role' => 'client',
+            'role' => 'membre',
             'ville' => 'Tétouan',
             'actif' => true,
         ];
@@ -25,6 +25,11 @@ class UtilisateurFactory extends Factory
 
     public function partenaire(): static
     {
-        return $this->state(['role' => 'partenaire']);
+        return $this->state(['role' => 'membre']);
+    }
+
+    public function admin(): static
+    {
+        return $this->state(['role' => 'admin']);
     }
 }
