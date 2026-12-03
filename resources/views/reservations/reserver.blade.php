@@ -2,6 +2,10 @@
 
 @section('titre', 'Réserver')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/comptes.css') }}">
+@endpush
+
 @section('contenu')
     <div class="card p32 col g20" style="max-width:520px;margin:40px auto">
         <div class="col g8">

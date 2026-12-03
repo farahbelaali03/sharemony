@@ -2,6 +2,10 @@
 
 @section('titre', 'Demandes reçues')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/comptes.css') }}">
+@endpush
+
 @section('contenu')
     @php
         $libelles = [

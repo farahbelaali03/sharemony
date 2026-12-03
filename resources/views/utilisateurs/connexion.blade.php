@@ -2,6 +2,10 @@
 
 @section('titre', 'Connexion')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/comptes.css') }}">
+@endpush
+
 @section('contenu')
     <div class="card p32 col g20" style="max-width:480px;margin:40px auto">
         <h1 style="margin:0">Se connecter</h1>
