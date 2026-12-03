@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             CategorieSeeder::class,
             UtilisateurSeeder::class,
             ObjetSeeder::class,
+            PremiumSeeder::class,
         ]);
     }
 }
