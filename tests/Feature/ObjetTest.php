@@ -48,10 +48,10 @@ class ObjetTest extends TestCase
         ];
     }
 
-    public function test_partenaire_publie_une_annonce_avec_photos(): void
+    public function test_membre_publie_une_annonce_avec_photos(): void
     {
         Storage::fake('local');
-        $partenaire = $this->creerUtilisateur('partenaire');
+        $partenaire = $this->creerUtilisateur('membre');
 
         $reponse = $this->actingAs($partenaire)->post('/Objets/ajouter', $this->donneesAnnonce(3));
 
@@ -62,17 +62,18 @@ class ObjetTest extends TestCase
         Storage::disk('local')->assertExists($objet->photos->first()->chemin);
     }
 
-    public function test_client_ne_peut_pas_publier(): void
+        // seul l'administrateur ne publie pas : tout membre peut publier
+    public function test_admin_ne_peut_pas_publier(): void
     {
-        $client = $this->creerUtilisateur('client');
+        $admin = $this->creerUtilisateur('admin');
 
-        $this->actingAs($client)->get('/Objets/ajouter')->assertForbidden();
-        $this->actingAs($client)->post('/Objets/ajouter', $this->donneesAnnonce())->assertForbidden();
+        $this->actingAs($admin)->get('/Objets/ajouter')->assertForbidden();
+        $this->actingAs($admin)->post('/Objets/ajouter', $this->donneesAnnonce())->assertForbidden();
     }
 
     public function test_zero_ou_six_photos_refusees(): void
     {
-        $partenaire = $this->creerUtilisateur('partenaire');
+        $partenaire = $this->creerUtilisateur('membre');
 
         $this->actingAs($partenaire)->post('/Objets/ajouter', $this->donneesAnnonce(0))->assertSessionHasErrors('photos');
         $this->actingAs($partenaire)->post('/Objets/ajouter', $this->donneesAnnonce(6))->assertSessionHasErrors('photos');
@@ -81,7 +82,7 @@ class ObjetTest extends TestCase
 
     public function test_photo_trop_lourde_ou_mauvais_format_refusee(): void
     {
-        $partenaire = $this->creerUtilisateur('partenaire');
+        $partenaire = $this->creerUtilisateur('membre');
 
         $donnees = $this->donneesAnnonce(0);
         $donnees['photos'] = [UploadedFile::fake()->image('grosse.jpg')->size(3000)];
@@ -94,8 +95,8 @@ class ObjetTest extends TestCase
     public function test_mes_annonces_affiche_seulement_mes_objets(): void
     {
         Storage::fake('local');
-        $moi = $this->creerUtilisateur('partenaire');
-        $autre = $this->creerUtilisateur('partenaire');
+        $moi = $this->creerUtilisateur('membre');
+        $autre = $this->creerUtilisateur('membre');
         $this->actingAs($moi)->post('/Objets/ajouter', $this->donneesAnnonce(1));
 
         $this->actingAs($moi)->get('/Objets/mesAnnonces')->assertOk()->assertSee('Guitare acoustique Yamaha');
@@ -105,8 +106,8 @@ class ObjetTest extends TestCase
     public function test_archiver_mon_annonce_et_pas_celle_d_un_autre(): void
     {
         Storage::fake('local');
-        $moi = $this->creerUtilisateur('partenaire');
-        $autre = $this->creerUtilisateur('partenaire');
+        $moi = $this->creerUtilisateur('membre');
+        $autre = $this->creerUtilisateur('membre');
         $this->actingAs($moi)->post('/Objets/ajouter', $this->donneesAnnonce(1));
         $objet = Objet::first();
 
@@ -120,7 +121,7 @@ class ObjetTest extends TestCase
     public function test_modifier_mon_annonce_sans_changer_les_photos(): void
     {
         Storage::fake('local');
-        $moi = $this->creerUtilisateur('partenaire');
+        $moi = $this->creerUtilisateur('membre');
         $this->actingAs($moi)->post('/Objets/ajouter', $this->donneesAnnonce(2));
         $objet = Objet::first();
 
@@ -142,7 +143,7 @@ class ObjetTest extends TestCase
     public function test_modifier_remplace_les_photos(): void
     {
         Storage::fake('local');
-        $moi = $this->creerUtilisateur('partenaire');
+        $moi = $this->creerUtilisateur('membre');
         $this->actingAs($moi)->post('/Objets/ajouter', $this->donneesAnnonce(3));
         $objet = Objet::first();
         $ancienChemin = $objet->photos->first()->chemin;
@@ -156,8 +157,8 @@ class ObjetTest extends TestCase
     public function test_pas_modifier_l_annonce_d_un_autre(): void
     {
         Storage::fake('local');
-        $moi = $this->creerUtilisateur('partenaire');
-        $autre = $this->creerUtilisateur('partenaire');
+        $moi = $this->creerUtilisateur('membre');
+        $autre = $this->creerUtilisateur('membre');
         $this->actingAs($moi)->post('/Objets/ajouter', $this->donneesAnnonce(1));
         $objet = Objet::first();
 
@@ -169,7 +170,7 @@ class ObjetTest extends TestCase
     public function test_photo_s_affiche_sans_etre_abimee(): void
     {
         Storage::fake('local');
-        $moi = $this->creerUtilisateur('partenaire');
+        $moi = $this->creerUtilisateur('membre');
         $this->actingAs($moi)->post('/Objets/ajouter', $this->donneesAnnonce(1));
         $photo = Objet::first()->photos->first();
 

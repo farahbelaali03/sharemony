@@ -17,7 +17,7 @@ class ObjetSeeder extends Seeder
      */
     public function run(): void
     {
-        $partenaires = Utilisateur::where('role', 'partenaire')->pluck('id', 'surnom');
+         $partenaires = Utilisateur::where('role', 'membre')->pluck('id', 'surnom');
         $categories = Categorie::pluck('id', 'nom');
 
         foreach ($this->annonces() as $annonce) {

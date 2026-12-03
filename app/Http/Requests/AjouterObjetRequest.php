@@ -6,10 +6,10 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class AjouterObjetRequest extends FormRequest
 {
-    // seul un partenaire peut publier une annonce
+    // tout membre connecté peut publier une annonce (la route vérifie déjà role:membre)
     public function authorize(): bool
     {
-        return $this->user() !== null && $this->user()->estPartenaire();
+        return $this->user() !== null && $this->user()->estMembre();
     }
 
     public function rules(): array

@@ -14,7 +14,7 @@
             <div class="erreur-corps">
                 <p class="erreur-code">Erreur 403</p>
                 <h1>Partition privée.</h1>
-                <p class="erreur-texte muet">Cette page est réservée à un autre type de compte.</p>
+                <p class="erreur-texte muet">Vous n'avez pas accès à cette page.</p>
                 <div class="erreur-actions">
                     <a class="bouton bouton-plein" href="{{ url('/') }}">Retour à l'accueil</a>
                     @auth

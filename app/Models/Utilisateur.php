@@ -32,14 +32,21 @@ class Utilisateur extends Authenticatable
         return 'mot_de_passe';
     }
 
-    public function estPartenaire(): bool
+    // Un membre peut à la fois réserver (client) et publier (partenaire).
+    public function estMembre(): bool
     {
-        return $this->role === 'partenaire';
+        return $this->role === 'membre';
     }
 
-    public function estClient(): bool
+    public function estAdmin(): bool
     {
-        return $this->role === 'client';
+        return $this->role === 'admin';
+    }
+
+    // Vrai si l'objet est une annonce de ce compte.
+    public function possede(Objet $objet): bool
+    {
+        return (int) $objet->id_partenaire === (int) $this->id;
     }
 
     public function objets()
