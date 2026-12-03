@@ -8,7 +8,9 @@
 
 @section('contenu')
     @php
-        $peutReserver = ! auth()->check() || auth()->user()->role === 'client';
+        // Tout membre peut réserver, sauf sa propre annonce ; l'admin ne réserve pas.
+        $estMonAnnonce = auth()->check() && auth()->user()->possede($objet);
+        $peutReserver = ! auth()->check() || (auth()->user()->estMembre() && ! $estMonAnnonce);
         $lienReservation = url('/Reservations/reserver/'.$objet->id).($periode ? '?'.http_build_query($periode) : '');
         $lienRetour = url('/Recherche').($periode ? '?'.http_build_query(array_merge(['ville' => $objet->ville], $periode)) : '');
         $surnom = $objet->partenaire?->surnom;
@@ -70,6 +72,10 @@
                     @if ($peutReserver)
                         <a class="bouton bouton-plein bouton-large" href="{{ $lienReservation }}">Réserver</a>
                         <a class="bouton bouton-large" href="{{ url('/Messages/'.$objet->id.'/'.$objet->id_partenaire) }}">Poser une question à {{ $surnom }}</a>
+                    @endif
+                    @if ($estMonAnnonce)
+                        <a class="bouton bouton-plein bouton-large" href="{{ url('/Objets/modifier/'.$objet->id) }}">Modifier mon annonce</a>
+                        <p class="muet petit fiche-note">C'est votre annonce : vous ne pouvez pas la réserver.</p>
                     @endif
                     @guest
                         <p class="muet petit fiche-note">La consultation est libre ; la réservation demande une connexion.</p>

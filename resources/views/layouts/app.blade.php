@@ -14,32 +14,31 @@
 </head>
 <body>
 @php
-    // Gabarit commun (maquette D00) : le menu dépend du rôle de l'utilisateur connecté.
+    // Gabarit commun (maquette D00) : un seul menu pour tout compte connecté,
+    // car un même membre peut louer (client) et publier (partenaire).
     $utilisateur = auth()->user();
     $role = $utilisateur?->role;
 
-    $liensPartenaire = [
+    $liensMembre = [
+        ['Rechercher', '/Recherche', 'Recherche*'],
+        ['Mes réservations', '/Reservations/mesReservations', 'Reservations/mes*'],
         ['Mes annonces', '/Objets/mesAnnonces', 'Objets/mesAnnonces*'],
         ['Demandes reçues', '/Reservations/demandes', 'Reservations/demandes*'],
-        ['Messagerie', '/Messages', 'Messages*'],
     ];
 
     $liens = match ($role) {
-        'client' => [
+        'membre' => $liensMembre,
+        'admin' => [
             ['Rechercher', '/Recherche', 'Recherche*'],
-            ['Mes réservations', '/Reservations/mesReservations', 'Reservations/mes*'],
-            ['Messagerie', '/Messages', 'Messages*'],
-            ['Alertes', '/Abonnements', 'Abonnements*'],
+            ['Administration', '/Admin', 'Admin*'],
         ],
-        'partenaire' => $liensPartenaire,
-        'admin' => array_merge($liensPartenaire, [['Administration', '/Admin', 'Admin*']]),
         default => [
             ['Rechercher', '/Recherche', 'Recherche*'],
             ['Proposer un instrument', '/Objets/ajouter', 'Objets/ajouter*'],
         ],
     };
 
-    $peutPublier = in_array($role, ['partenaire', 'admin'], true);
+    $peutPublier = $role === 'membre';
     $nonLues = $notificationsNonLues ?? 0;
 @endphp
 
