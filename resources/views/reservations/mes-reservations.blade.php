@@ -7,6 +7,7 @@
 @endpush
 
 @section('contenu')
+<div class="conteneur" style="padding-top:40px;padding-bottom:40px">
     @php
         $libelles = [
             'en_attente' => 'En attente',
@@ -26,9 +27,6 @@
 
     <h1>Mes réservations</h1>
 
-    @if (session('succes'))
-        <p class="st co">{{ session('succes') }}</p>
-    @endif
 
     <div class="col g16">
         @forelse ($reservations as $reservation)
@@ -51,4 +49,5 @@
     </div>
 
     {{ $reservations->links() }}
+</div>    
 @endsection
