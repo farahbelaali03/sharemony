@@ -1,64 +1,101 @@
-/* Accueil et résultats de recherche (maquettes D01, D02) */
-.hero { padding: 24px 0 48px; }
-.hero-surtitre { color: var(--laiton); font-weight: 700; margin-bottom: 12px; }
-.hero-titre { font-size: 3.2rem; max-width: 14ch; margin-bottom: 16px; }
-.hero-texte { max-width: 52ch; font-size: 1.05rem; }
-.section { margin-top: 56px; }
+/* Accueil et résultats de recherche (maquettes 01, 02, 29) — mêmes noms de classes qu'avant */
+.petit { font-size: .9rem; }
+.etoile { color: var(--laiton); }
 
-.familles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
-.famille { display: flex; flex-direction: column; gap: 4px; padding: 20px; border: 1px solid var(--lin); border-radius: var(--rayon); background: #fff; text-decoration: none; }
-.famille:hover { border-color: var(--laiton); }
+/* ---------- Accueil ---------- */
+.hero { display: grid; grid-template-columns: 1fr 492px; gap: 72px; align-items: center; padding-top: 16px; }
+.hero-texte-bloc { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.hero-surtitre { color: var(--laiton-fonce); font-weight: 600; font-size: .9rem; margin: 0; }
+.hero-titre { font-size: 4.2rem; line-height: 1.04; margin: 0; }
+.hero-texte { font-size: 1.15rem; max-width: 52ch; margin: 0; }
+.hero-photo { position: relative; height: 520px; border-radius: 20px; overflow: hidden; background: var(--pierre); }
+.hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.hero-etiquette { position: absolute; left: 24px; right: 24px; bottom: 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; background: #fff; border-radius: 14px; }
+.hero-etiquette h3, .hero-etiquette p { margin: 0; }
+.hero-etiquette-prix { text-align: right; }
 
-.grille-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 24px; }
-.carte-objet { text-decoration: none; display: block; }
-.carte-objet-photo { aspect-ratio: 1 / 1; background: var(--pierre); border-radius: var(--rayon); overflow: hidden; }
-.carte-objet-photo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
-.carte-objet-corps { padding-top: 12px; }
-.carte-objet-corps h3 { margin-bottom: 4px; }
-.carte-objet-corps p { margin-bottom: 4px; }
+.section { margin-top: 88px; }
+.section-titre { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.section h2 { margin-bottom: 28px; }
+.section-titre h2 { margin-bottom: 28px; }
 
-.etapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
-.etape { padding: 20px; background: var(--pierre); border-radius: var(--rayon); }
+.familles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 24px; }
+.famille { display: block; padding: 0; border: 0; background: none; text-align: center; text-decoration: none; }
+.famille:hover { border: 0; }
+.famille-photo { height: 224px; margin-bottom: 12px; background: var(--pierre); border-radius: 14px; overflow: hidden; }
+.famille-photo img { width: 100%; height: 100%; object-fit: cover; filter: sepia(.1) brightness(1.02); }
+.famille h3 { font-size: .95rem; margin: 0; }
 
-.barre-recherche { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; margin-top: 28px; padding: 16px 20px; background: #fff; border: 1.5px solid var(--lin); border-radius: var(--rayon); }
-.barre-champ { display: flex; flex-direction: column; flex: 1 1 140px; gap: 2px; }
-.barre-champ label { font-size: .8rem; color: var(--taupe); }
-.barre-champ input, .barre-champ select { padding: 6px 0; border: 0; border-bottom: 1.5px solid var(--lin); background: transparent; font: inherit; font-weight: 700; color: var(--charbon); }
-.barre-champ input:focus, .barre-champ select:focus { outline: none; border-bottom-color: var(--laiton); }
+.grille-cartes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.carte-objet { display: block; text-decoration: none; }
+.carte-objet-photo { height: 345px; margin-bottom: 14px; background: var(--pierre); border-radius: 14px; overflow: hidden; }
+.carte-objet-photo img { width: 100%; height: 100%; object-fit: contain; filter: sepia(.1) brightness(1.02); }
+.carte-objet-corps p { margin: 0 0 4px; }
+.carte-objet-titre { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.carte-objet-titre h3 { margin: 0; }
+.carte-objet-note { font-weight: 600; font-size: .9rem; white-space: nowrap; }
 
-.recherche-formulaire { margin-bottom: 24px; }
+/* ---------- Barre de recherche (accueil et résultats) ---------- */
+.barre-recherche { display: flex; align-items: center; gap: 0; margin-top: 56px; padding: 10px 10px 10px 24px; background: #fff; border: 1px solid var(--lin); border-radius: 18px; }
+.barre-champ { display: flex; flex-direction: column; flex: 1; gap: 0; padding-right: 16px; margin-right: 20px; border-right: 1px solid var(--lin); min-width: 0; }
+.barre-champ label { font-size: .8rem; color: var(--muet); }
+.barre-champ input, .barre-champ select { padding: 2px 0; border: 0; background: transparent; font: inherit; font-weight: 600; font-size: .95rem; color: var(--charbon); min-width: 0; }
+.barre-champ input:focus, .barre-champ select:focus { outline: none; }
+.barre-recherche .bouton { flex: none; }
+
+/* ---------- Filtres ---------- */
+.recherche-formulaire { margin-bottom: 32px; }
 .recherche-formulaire .barre-recherche { margin-top: 0; }
-.filtres { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 16px; }
-.filtre { display: flex; flex-direction: column; gap: 2px; font-size: .8rem; color: var(--taupe); }
-.filtre input[type="number"], .filtre select { padding: 6px 10px; border: 1.5px solid var(--lin); border-radius: 999px; background: #fff; font: inherit; color: var(--charbon); width: 150px; }
+.filtres { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 20px; }
+.filtre { display: flex; flex-direction: column; gap: 2px; font-size: .8rem; color: var(--muet); }
+.filtre input[type="number"], .filtre select { height: 40px; padding: 0 16px; border: 1px solid var(--bord); border-radius: 999px; background: #fff; font: inherit; font-weight: 600; font-size: .9rem; color: var(--charbon); width: 150px; }
 .filtre-case { flex-direction: row; align-items: center; gap: 8px; padding-top: 18px; color: var(--charbon); font-size: .95rem; }
 
-.resultats { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start; }
-.resultats:has(.resultats-carte:not([hidden])) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-.resultats-compteur { font-weight: 700; }
+/* ---------- Résultats : liste à gauche, carte à droite ---------- */
+.resultats { display: grid; grid-template-columns: 1fr; gap: 40px; align-items: start; }
+.resultats:has(.resultats-carte:not([hidden])) { grid-template-columns: minmax(0, 1fr) 480px; }
+.resultats-compteur { font-family: var(--police-logo); font-weight: 600; font-size: 1.7rem; margin-bottom: 20px; }
 
-.resultat { display: grid; grid-template-columns: 150px 1fr auto; gap: 20px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--lin); text-decoration: none; }
-.resultat-photo { width: 150px; height: 150px; background: var(--pierre); border-radius: var(--rayon); overflow: hidden; }
-.resultat-photo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
-.resultat-meta { font-size: .85rem; color: var(--taupe); margin: 0 0 4px; }
-.resultat-titre { font-size: 1.2rem; margin: 0 0 6px; }
-.resultat-ligne { font-size: .9rem; color: var(--taupe); margin: 0 0 4px; }
-.resultat-prix { text-align: right; }
-.resultat-prix strong { font-size: 1.2rem; }
-.resultat-prix span { display: block; font-size: .85rem; color: var(--taupe); }
+.resultat { display: grid; grid-template-columns: 136px 1fr auto; gap: 24px; align-items: center; padding: 22px 0; border-top: 1px solid var(--lin); text-decoration: none; }
+#liste-resultats .resultat:first-child { border-top: 0; padding-top: 0; }
+.resultat-photo { width: 136px; height: 150px; background: var(--pierre); border-radius: 14px; overflow: hidden; }
+.resultat-photo img { width: 100%; height: 100%; object-fit: contain; filter: sepia(.1) brightness(1.02); }
+.resultat-corps { display: flex; flex-direction: column; gap: 4px; }
+.resultat-meta { font-size: .9rem; font-weight: 600; color: var(--laiton-fonce); margin: 0; }
+.resultat-titre { font-family: var(--police); font-size: 1.2rem; margin: 0; }
+.resultat-ligne { font-size: .9rem; margin: 0; }
+.resultat-ligne.muet { color: var(--muet); }
+.resultat-prix { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; min-width: 120px; }
+.resultat-prix strong { font-size: 1.25rem; }
+.resultat-prix span { font-size: .9rem; color: var(--muet); }
+.resultat-prix .bouton { margin-top: 6px; }
 
-.pagination { display: flex; justify-content: center; gap: 8px; margin-top: 24px; }
-.pagination button { min-width: 36px; padding: 6px 10px; border: 1.5px solid var(--lin); border-radius: 8px; background: #fff; font: inherit; cursor: pointer; }
-.pagination button[aria-current="page"] { background: var(--charbon); border-color: var(--charbon); color: #fff; }
-.pagination button:disabled { opacity: .4; cursor: default; }
+.pagination { display: flex; justify-content: center; gap: 8px; margin-top: 48px; }
+.pagination button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; font: inherit; font-weight: 600; cursor: pointer; }
+.pagination button[aria-current="page"] { background: var(--charbon); color: #fff; }
+.pagination button:disabled { opacity: .35; cursor: default; }
 
-.resultats-carte { position: sticky; top: 96px; }
+.resultats-carte { position: sticky; top: 112px; }
 
+@media (max-width: 1100px) {
+    .hero { grid-template-columns: 1fr; gap: 32px; }
+    .familles { grid-template-columns: repeat(3, 1fr); }
+    .grille-cartes { grid-template-columns: repeat(2, 1fr); }
+}
 @media (max-width: 860px) {
-    .hero-titre { font-size: 2.3rem; }
+    .hero-titre { font-size: 2.5rem; }
+    .hero-photo { height: 360px; }
+    .barre-recherche { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px; }
+    .barre-champ { border-right: 0; border-bottom: 1px solid var(--lin); margin-right: 0; padding: 0 0 8px; }
     .resultats:has(.resultats-carte:not([hidden])) { grid-template-columns: 1fr; }
     .resultats-carte { position: static; order: -1; }
-    .resultat { grid-template-columns: 96px 1fr; }
-    .resultat-photo { width: 96px; height: 96px; }
-    .resultat-prix { grid-column: 1 / -1; text-align: left; }
+    .resultat { grid-template-columns: 96px 1fr; gap: 16px; }
+    .resultat-photo { width: 96px; height: 110px; }
+    .resultat-prix { grid-column: 1 / -1; align-items: flex-start; }
+}
+@media (max-width: 560px) {
+    .familles { grid-template-columns: repeat(2, 1fr); }
+    .famille-photo { height: 150px; }
+    .grille-cartes { grid-template-columns: 1fr; }
+    .carte-objet-photo { height: 260px; }
 }
