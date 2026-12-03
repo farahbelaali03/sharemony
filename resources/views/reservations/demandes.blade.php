@@ -11,46 +11,63 @@
             'annulee' => 'Annulée',
             'terminee' => 'Terminée',
         ];
+        $styles = [
+            'en_attente' => 'at',
+            'confirmee' => 'co',
+            'refusee' => 're',
+            'annulee' => 'an',
+            'terminee' => 'te',
+        ];
     @endphp
 
     <h1>Demandes reçues</h1>
 
     @if (session('succes'))
-        <p>{{ session('succes') }}</p>
+        <p class="st co">{{ session('succes') }}</p>
     @endif
 
-    @forelse ($demandes as $demande)
-        <article>
-            <h2>{{ $demande->objet->titre }}</h2>
-            <p>
-                {{ $demande->date_debut->format('d/m/Y') }} → {{ $demande->date_fin->format('d/m/Y') }}
-                · {{ $demande->livraison ? 'livraison' : 'retrait sur place' }}
-                · {{ number_format($demande->prix_total, 0, ',', ' ') }} DH
-            </p>
-            <p>Client : {{ $demande->client->surnom }} · {{ $libelles[$demande->statut] ?? $demande->statut }}</p>
+    <div class="col g16">
+        @forelse ($demandes as $demande)
+            <article class="card p24 col g8">
+                <div class="row sb">
+                    <h2 style="margin:0;font-size:20px">{{ $demande->objet->titre }}</h2>
+                    <span class="st {{ $styles[$demande->statut] ?? '' }}">
+                        {{ $libelles[$demande->statut] ?? $demande->statut }}
+                    </span>
+                </div>
 
-            {{-- RG-06 : coordonnées visibles seulement après confirmation --}}
-            @if ($demande->statut === 'confirmee')
-                <p>{{ $demande->client->nom }} {{ $demande->client->prenom }} · {{ $demande->client->telephone }}</p>
-                @if ($demande->livraison)
-                    <p>Livrer à : {{ $demande->adresse_livraison }}</p>
+                <p>
+                    {{ $demande->date_debut->format('d/m/Y') }} → {{ $demande->date_fin->format('d/m/Y') }}
+                    · {{ $demande->livraison ? 'livraison' : 'retrait sur place' }}
+                    · {{ number_format($demande->prix_total, 0, ',', ' ') }} DH
+                </p>
+                <p>Client : {{ $demande->client->surnom }}</p>
+
+                {{-- RG-06 : coordonnées visibles seulement après confirmation --}}
+                @if ($demande->statut === 'confirmee')
+                    <p>{{ $demande->client->nom }} {{ $demande->client->prenom }} · {{ $demande->client->telephone }}</p>
+                    @if ($demande->livraison)
+                        <p>Livrer à : {{ $demande->adresse_livraison }}</p>
+                    @endif
                 @endif
-            @endif
 
-            @if ($demande->statut === 'en_attente')
-                <form method="POST" action="{{ url('/Reservations/accepter/'.$demande->id) }}">
-                    @csrf
-                    <button type="submit">Accepter</button>
-                </form>
-                <form method="POST" action="{{ url('/Reservations/refuser/'.$demande->id) }}">
-                    @csrf
-                    <button type="submit">Refuser</button>
-                </form>
-            @endif
-        </article>
-    @empty
-        <p>Aucune demande pour l'instant.</p>
-    @endforelse
+                @if ($demande->statut === 'en_attente')
+                    <div class="row g8">
+                        <form method="POST" action="{{ url('/Reservations/accepter/'.$demande->id) }}">
+                            @csrf
+                            <button type="submit" class="btn s">Accepter</button>
+                        </form>
+                        <form method="POST" action="{{ url('/Reservations/refuser/'.$demande->id) }}">
+                            @csrf
+                            <button type="submit" class="btn s g">Refuser</button>
+                        </form>
+                    </div>
+                @endif
+            </article>
+        @empty
+            <p>Aucune demande pour l'instant.</p>
+        @endforelse
+    </div>
 
     {{ $demandes->links() }}
 @endsection
