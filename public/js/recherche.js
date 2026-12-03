@@ -81,28 +81,30 @@
         }
         lien.appendChild(photo);
 
+        // Colonne centrale : premium, titre, état de l'objet, ville, propriétaire (maquette 02).
         var corps = el('div', 'resultat-corps');
-        var meta = [];
-        if (objet.premium) { meta.push('★ Premium'); }
-        if (objet.categorie) { meta.push(objet.categorie); }
-        if (objet.etat) { meta.push(objet.etat); }
-        corps.appendChild(el('p', 'resultat-meta', meta.join(' · ')));
+        if (objet.premium) {
+            corps.appendChild(el('span', 'resultat-meta', '★ Premium'));
+        }
         corps.appendChild(el('h3', 'resultat-titre', objet.titre));
-
-        var avis = noteTexte(objet.noteObjet) + (objet.nbAvis ? ' (' + objet.nbAvis + ')' : '');
         corps.appendChild(el('p', 'resultat-ligne',
-            avis + ' · ' + objet.ville + ' · par ' + objet.surnom + ' ' + noteTexte(objet.notePartenaire)));
+            noteTexte(objet.noteObjet) + (objet.noteObjet !== null ? ' état de l\u2019objet' : '')));
+        corps.appendChild(el('p', 'resultat-ligne muet', objet.ville));
+        corps.appendChild(el('p', 'resultat-ligne', objet.surnom + ' ' + noteTexte(objet.notePartenaire)));
         if (objet.livraison) {
-            corps.appendChild(el('p', 'resultat-ligne', 'Livraison possible'));
+            corps.appendChild(el('p', 'resultat-ligne muet', 'Livraison possible'));
         }
         lien.appendChild(corps);
 
         var prix = el('div', 'resultat-prix');
-        prix.appendChild(el('strong', 'prix', format(objet.prixJour) + ' DH'));
-        prix.appendChild(el('span', null, '/ jour'));
+        var ligne = el('p');
+        ligne.appendChild(el('strong', 'prix', format(objet.prixJour) + ' DH'));
+        ligne.appendChild(document.createTextNode(' / jour'));
+        prix.appendChild(ligne);
         if (objet.total !== null) {
-            prix.appendChild(el('span', null, format(objet.total) + ' DH au total'));
+            prix.appendChild(el('span', null, format(objet.total) + ' DH les ' + objet.jours + ' jours'));
         }
+        prix.appendChild(el('span', 'bouton bouton-petit', 'Voir'));
         lien.appendChild(prix);
 
         return lien;
@@ -143,7 +145,7 @@
             compteur.textContent = '';
             liste.appendChild(el('p', 'muet', 'Aucun objet disponible sur cette période.'));
         } else {
-            compteur.textContent = donnees.total + (donnees.total > 1 ? ' annonces libres' : ' annonce libre')
+            compteur.textContent = donnees.total + (donnees.total > 1 ? ' instruments disponibles' : ' instrument disponible')
                 + (formulaire.elements.debut.value ? ' sur toute la période' : '');
             donnees.objets.forEach(function (objet) {
                 liste.appendChild(carte(objet));

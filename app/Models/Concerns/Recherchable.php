@@ -13,29 +13,29 @@ trait Recherchable
     // Note de l'objet : moyenne de note_etat des avis publiés client -> partenaire (RG-09, RG-10).
     private static function sqlNoteObjet(): string
     {
-        return "(select avg(a.note_etat) from avis a join reservation r on r.id = a.id_reservation "
+        return '(select avg(a.note_etat) from avis a join reservation r on r.id = a.id_reservation '
             ."where r.id_objet = objet.id and a.type = 'client_vers_partenaire' and a.publie = 1)";
     }
 
     private static function sqlNbAvisObjet(): string
     {
-        return "(select count(*) from avis a join reservation r on r.id = a.id_reservation "
+        return '(select count(*) from avis a join reservation r on r.id = a.id_reservation '
             ."where r.id_objet = objet.id and a.type = 'client_vers_partenaire' and a.publie = 1)";
     }
 
     // Note du partenaire : moyenne de note_sympathie des avis publiés reçus sur l'ensemble de ses objets.
     private static function sqlNotePartenaire(): string
     {
-        return "(select avg(a.note_sympathie) from avis a join reservation r on r.id = a.id_reservation "
-            ."join objet o2 on o2.id = r.id_objet "
+        return '(select avg(a.note_sympathie) from avis a join reservation r on r.id = a.id_reservation '
+            .'join objet o2 on o2.id = r.id_objet '
             ."where o2.id_partenaire = objet.id_partenaire and a.type = 'client_vers_partenaire' and a.publie = 1)";
     }
 
     // Annonce premium : option active entre sa date de début et sa date de fin.
     private static function sqlPremium(): string
     {
-        return "(select count(*) from premium p where p.id_objet = objet.id and p.actif = 1 "
-                        ."and current_date between p.date_debut and p.date_fin)";
+        return '(select count(*) from premium p where p.id_objet = objet.id and p.actif = 1 '
+                        .'and current_date between p.date_debut and p.date_fin)';
     }
 
     /**

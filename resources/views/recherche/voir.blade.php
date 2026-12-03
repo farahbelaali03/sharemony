@@ -11,10 +11,14 @@
         $peutReserver = ! auth()->check() || auth()->user()->role === 'client';
         $lienReservation = url('/Reservations/reserver/'.$objet->id).($periode ? '?'.http_build_query($periode) : '');
         $lienRetour = url('/Recherche').($periode ? '?'.http_build_query(array_merge(['ville' => $objet->ville], $periode)) : '');
+        $surnom = $objet->partenaire?->surnom;
     @endphp
 
     <div class="conteneur">
-        <a class="fiche-retour muet" href="{{ $lienRetour }}">← Retour aux résultats</a>
+        <p class="fiche-fil petit muet">
+            <a href="{{ $lienRetour }}">Instruments</a> / {{ $objet->categorie?->nom }} /
+            <span class="fiche-fil-actuel">{{ $objet->titre }}</span>
+        </p>
 
         <div class="fiche">
             {{-- Photos : la première en grand, les autres en vignettes (1 à 5 photos) --}}
@@ -28,89 +32,92 @@
             </div>
 
             <div class="fiche-infos">
-                <p class="fiche-meta muet">
-                    @if ($objet->est_premium)<span class="badge-premium">Premium</span> · @endif
-                    {{ $objet->categorie?->nom }} · {{ $objet->libelleEtat() }}
+                <p class="petit">
+                    @if ($objet->est_premium)<span class="badge-premium">Premium</span> @endif
+                    <span class="muet">· {{ $objet->categorie?->nom }} · {{ $objet->libelleEtat() }}</span>
                 </p>
                 <h1>{{ $objet->titre }}</h1>
-                @if ($objet->marque)
-                    <p class="muet">Marque : {{ $objet->marque }}</p>
-                @endif
-                <p><x-etoiles :note="$objet->note_objet" :nombre="$objet->nb_avis_objet" /> · {{ $objet->ville }}</p>
+                <p><x-etoiles :note="$objet->note_objet" :nombre="$objet->nb_avis_objet" /> <span class="muet">· {{ $objet->ville }}</span></p>
+                <p class="muet fiche-description-courte">{{ $objet->description }}</p>
+
+                <dl class="fiche-liste">
+                    @if ($objet->marque)
+                        <dt>Marque</dt><dd>{{ $objet->marque }}</dd>
+                    @endif
+                    <dt>Caution</dt><dd>{{ number_format((float) $objet->caution, 0, ',', ' ') }} DH, rendue au retour</dd>
+                    <dt>Disponible</dt><dd>du {{ $objet->date_debut_dispo->format('d/m/Y') }} au {{ $objet->date_fin_dispo->format('d/m/Y') }}</dd>
+                    <dt>Livraison</dt>
+                    <dd>
+                        @if ($objet->livraison_possible)
+                            possible, {{ number_format((float) $objet->frais_livraison, 0, ',', ' ') }} DH
+                        @else
+                            retrait sur place uniquement
+                        @endif
+                    </dd>
+                </dl>
 
                 <div class="fiche-prix">
                     <p>
-                        <strong class="prix fiche-prix-montant">{{ number_format((float) $objet->prix_jour, 0, ',', ' ') }} DH</strong>
+                        <strong class="fiche-prix-montant">{{ number_format((float) $objet->prix_jour, 0, ',', ' ') }} DH</strong>
                         <span class="muet">/ jour</span>
                     </p>
                     @if ($jours)
-                        <p class="muet">{{ $jours }} {{ $jours > 1 ? 'jours' : 'jour' }} :
-                            <strong>{{ number_format((float) $objet->prix_jour * $jours, 0, ',', ' ') }} DH</strong> au total
+                        <p class="petit">{{ $jours }} {{ $jours > 1 ? 'jours' : 'jour' }} × {{ number_format((float) $objet->prix_jour, 0, ',', ' ') }} DH =
+                            <strong>{{ number_format((float) $objet->prix_jour * $jours, 0, ',', ' ') }} DH</strong>
                         </p>
                     @endif
-                    <ul class="fiche-liste muet">
-                        <li>Caution : {{ number_format((float) $objet->caution, 0, ',', ' ') }} DH</li>
-                        <li>Disponible du {{ $objet->date_debut_dispo->format('d/m/Y') }} au {{ $objet->date_fin_dispo->format('d/m/Y') }}</li>
-                        <li>
-                            @if ($objet->livraison_possible)
-                                Livraison possible ({{ number_format((float) $objet->frais_livraison, 0, ',', ' ') }} DH)
-                            @else
-                                Retrait sur place uniquement
-                            @endif
-                        </li>
-                    </ul>
 
-                    <div class="fiche-actions">
-                        @if ($peutReserver)
-                            <a class="bouton bouton-plein" href="{{ $lienReservation }}">Réserver</a>
-                            <a class="bouton" href="{{ url('/Messages/'.$objet->id.'/'.$objet->id_partenaire) }}">Contacter</a>
-                        @endif
-                    </div>
+                    @if ($peutReserver)
+                        <a class="bouton bouton-plein bouton-large" href="{{ $lienReservation }}">Réserver</a>
+                        <a class="bouton bouton-large" href="{{ url('/Messages/'.$objet->id.'/'.$objet->id_partenaire) }}">Poser une question à {{ $surnom }}</a>
+                    @endif
                     @guest
-                        <p class="muet fiche-note">La consultation est libre ; la réservation demande une connexion.</p>
+                        <p class="muet petit fiche-note">La consultation est libre ; la réservation demande une connexion.</p>
                     @endguest
-                </div>
-
-                <div class="fiche-proprietaire">
-                    <h3>Propriétaire</h3>
-                    <p>
-                        <a href="{{ url('/Partenaires/'.$objet->id_partenaire) }}"><strong>{{ $objet->partenaire?->surnom }}</strong></a>
-                        · <x-etoiles :note="$objet->note_partenaire" />
-                    </p>
                 </div>
             </div>
         </div>
 
-        <section class="fiche-description">
-            <h2>Description</h2>
-            <p>{{ $objet->description }}</p>
-        </section>
+        <div class="fiche-bas">
+            <a class="fiche-proprietaire" href="{{ url('/Partenaires/'.$objet->id_partenaire) }}">
+                <span class="avatar">{{ mb_strtoupper(mb_substr((string) $surnom, 0, 1)) }}</span>
+                <span>
+                    <strong class="fiche-proprietaire-nom">{{ $surnom }}</strong><br>
+                    Sympathie <x-etoiles :note="$objet->note_partenaire" />
+                </span>
+            </a>
 
-        {{-- Position de l'objet : carte Leaflet (branche feature/carte) --}}
-        @if ($objet->latitude !== null && $objet->longitude !== null)
-            <section class="fiche-position">
-                <h2>Où le trouver</h2>
-                <div id="carte-fiche" class="carte carte-fiche" hidden
-                     data-latitude="{{ $objet->latitude }}" data-longitude="{{ $objet->longitude }}"
-                     data-titre="{{ $objet->titre }}"></div>
-                <p class="muet">{{ $objet->ville }}. L'adresse précise est communiquée après confirmation de la réservation.</p>
-            </section>
-        @endif
+            {{-- Position de l'objet : carte Leaflet (branche feature/carte). Jamais l'adresse du propriétaire (RG-06). --}}
+            <div>
+                @if ($objet->latitude !== null && $objet->longitude !== null)
+                    <div id="carte-fiche" class="carte carte-fiche" hidden
+                         data-latitude="{{ $objet->latitude }}" data-longitude="{{ $objet->longitude }}"
+                         data-titre="{{ $objet->titre }}"></div>
+                @endif
+                <p class="muet petit">{{ $objet->ville }}. L'adresse précise est communiquée après confirmation de la réservation.</p>
+            </div>
+        </div>
 
         <section class="fiche-avis">
-            <h2>Avis</h2>
-            @forelse ($avis as $unAvis)
-                <article class="avis">
-                    <p><strong>{{ $unAvis->auteur?->surnom }}</strong>
-                        <x-etoiles :note="$unAvis->note_etat" />
-                        <span class="muet">· {{ $unAvis->date_avis->format('d/m/Y') }}</span></p>
-                    @if ($unAvis->commentaire)
-                        <p>{{ $unAvis->commentaire }}</p>
-                    @endif
-                </article>
-            @empty
-                <p class="muet">Aucun avis pour le moment. Les avis sont publiés quand le client et le propriétaire ont répondu.</p>
-            @endforelse
+            <div class="fiche-avis-entete">
+                <h2>Avis</h2>
+                <span>État de l'objet <x-etoiles :note="$objet->note_objet" /></span>
+                <span>Sympathie du partenaire <x-etoiles :note="$objet->note_partenaire" /></span>
+            </div>
+            <div class="fiche-avis-liste">
+                @forelse ($avis as $unAvis)
+                    <article class="avis">
+                        <p><strong>{{ $unAvis->auteur?->surnom }}</strong>
+                            <span class="muet">· {{ $unAvis->date_avis->translatedFormat('F Y') }}</span> ·
+                            <x-etoiles :note="$unAvis->note_etat" /></p>
+                        @if ($unAvis->commentaire)
+                            <p class="muet">« {{ $unAvis->commentaire }} »</p>
+                        @endif
+                    </article>
+                @empty
+                    <p class="muet">Aucun avis pour le moment. Les avis sont publiés quand le client et le propriétaire ont répondu.</p>
+                @endforelse
+            </div>
         </section>
     </div>
 @endsection

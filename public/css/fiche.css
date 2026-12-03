@@ -1,31 +1,46 @@
-/* Fiche annonce (D03) et fiche client (D17) */
-.conteneur-etroit { max-width: 760px; }
+/* Fiche annonce (maquette 03) et fiche client (maquette 20) — mêmes noms de classes qu'avant */
+.conteneur-etroit { max-width: 792px; }
 .fiche-retour { display: inline-block; margin-bottom: 16px; text-decoration: none; }
+.fiche-fil { margin: 0 0 24px; }
+.fiche-fil a { text-decoration: none; }
+.fiche-fil-actuel { color: var(--charbon); }
+.petit { font-size: .9rem; }
 
-.fiche { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
-.fiche-photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.photo-principale { grid-column: 1 / -1; aspect-ratio: 4 / 3; width: 100%; object-fit: contain; background: #fff; border: 1px solid var(--lin); border-radius: var(--rayon); }
-.photo-vignette { aspect-ratio: 1 / 1; width: 100%; object-fit: contain; background: #fff; border: 1px solid var(--lin); border-radius: 8px; }
+.fiche { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+.fiche-photos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.photo-principale { grid-column: 1 / -1; width: 100%; aspect-ratio: 4 / 4.2; object-fit: cover; background: var(--pierre); border-radius: 20px; filter: sepia(.1) brightness(1.02); }
+.photo-vignette { width: 100%; height: 104px; object-fit: cover; background: var(--pierre); border-radius: 14px; }
 
-.fiche-meta { margin-bottom: 4px; }
-.fiche-prix { margin: 20px 0; padding: 20px; background: #fff; border: 1px solid var(--lin); border-radius: var(--rayon); }
-.fiche-prix-montant { font-size: 1.8rem; }
-.fiche-liste { list-style: none; padding: 0; margin: 12px 0 16px; }
-.fiche-liste li { padding: 4px 0; }
-.fiche-actions { display: flex; gap: 12px; flex-wrap: wrap; }
-.fiche-note { margin: 12px 0 0; font-size: .9rem; }
-.fiche-proprietaire { padding-top: 8px; }
+.fiche-infos h1 { margin: 10px 0 12px; }
+.fiche-description-courte { margin: 18px 0 20px; }
+.fiche-liste { display: grid; grid-template-columns: auto 1fr; margin: 0; }
+.fiche-liste dt, .fiche-liste dd { margin: 0; padding: 12px 0; border-top: 1px solid var(--lin); font-size: .95rem; }
+.fiche-liste dt { color: var(--muet); padding-right: 32px; }
+.fiche-liste dd { text-align: right; font-weight: 500; }
 
-.fiche-description, .fiche-position, .fiche-avis { margin-top: 40px; max-width: 760px; }
-.carte-fiche { height: 280px; border-radius: var(--rayon); border: 1px solid var(--lin); }
+.fiche-prix { margin-top: 20px; padding: 24px; background: #fff; border: 1px solid var(--lin); border-radius: var(--rayon); }
+.fiche-prix p { margin: 0 0 14px; }
+.fiche-prix .bouton { margin-top: 10px; }
+.fiche-prix-montant { font-family: var(--police-logo); font-size: 1.9rem; font-weight: 600; color: var(--charbon); }
+.fiche-note { margin: 12px 0 0; }
 
-.avis { padding: 14px 0; border-bottom: 1px solid var(--lin); }
-.avis p { margin-bottom: 4px; }
+.fiche-bas { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 56px; align-items: center; }
+.fiche-proprietaire { display: flex; align-items: center; gap: 20px; padding: 32px; background: var(--pierre); border-radius: var(--rayon); text-decoration: none; }
+.fiche-proprietaire-nom { font-family: var(--police-logo); font-size: 1.5rem; }
+.avatar { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--charbon); color: #fff; font-weight: 600; font-size: 1.4rem; flex: none; }
+.carte-fiche { height: 188px; border-radius: var(--rayon); border: 1px solid var(--lin); margin-bottom: 8px; }
+
+.fiche-avis { margin-top: 56px; }
+.fiche-avis-entete { display: flex; align-items: baseline; gap: 24px; flex-wrap: wrap; margin-bottom: 24px; }
+.fiche-avis-entete h2 { margin: 0; }
+.fiche-avis-liste { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; }
+.avis { padding: 20px 0; border-top: 1px solid var(--lin); }
+.avis p { margin: 0 0 6px; }
 
 .fiche-chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin: 24px 0; }
 .chiffre { display: flex; flex-direction: column; gap: 2px; padding: 16px; background: #fff; border: 1px solid var(--lin); border-radius: var(--rayon); }
 .chiffre strong { font-size: 1.4rem; }
 
 @media (max-width: 860px) {
-    .fiche { grid-template-columns: 1fr; gap: 24px; }
+    .fiche, .fiche-bas, .fiche-avis-liste { grid-template-columns: 1fr; gap: 24px; }
 }

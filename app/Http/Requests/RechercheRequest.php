@@ -31,6 +31,21 @@ class RechercheRequest extends FormRequest
         ];
     }
 
+    /**
+     * Prix minimum supérieur au prix maximum : refusé avec un message clair.
+     */
+    public function withValidator($validateur): void
+    {
+        $validateur->after(function ($v) {
+            $min = $this->input('prixMin');
+            $max = $this->input('prixMax');
+
+            if ($min !== null && $min !== '' && $max !== null && $max !== '' && (float) $max < (float) $min) {
+                $v->errors()->add('prixMax', 'Le prix maximum doit être supérieur ou égal au prix minimum.');
+            }
+        });
+    }
+
     public function messages(): array
     {
         return [

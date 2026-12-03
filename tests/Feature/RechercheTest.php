@@ -7,6 +7,7 @@ use App\Models\Objet;
 use App\Models\Utilisateur;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class RechercheTest extends TestCase
@@ -22,7 +23,7 @@ class RechercheTest extends TestCase
         ];
     }
 
-    private function chercher(array $parametres = []): \Illuminate\Testing\TestResponse
+    private function chercher(array $parametres = []): TestResponse
     {
         return $this->getJson('/Recherche/filtrer?'.http_build_query(array_merge($this->periode(), $parametres)));
     }
@@ -115,10 +116,10 @@ class RechercheTest extends TestCase
             'publie' => true,
         ]);
 
-        $reponse = $this->chercher(['noteObjetMin' => 4]);
-        $reponse->assertJsonCount(1, 'objets')
-            ->assertJsonPath('objets.0.titre', 'Bien noté');
-        $this->assertEquals(5.0, $reponse->json('objets.0.noteObjet'));
+        $this->chercher(['noteObjetMin' => 4])
+            ->assertJsonCount(1, 'objets')
+            ->assertJsonPath('objets.0.titre', 'Bien noté')
+            ->assertJsonPath('objets.0.noteObjet', 5);
     }
 
     // Pagination : 12 objets par page.
@@ -152,7 +153,7 @@ class RechercheTest extends TestCase
             'page', 'total', 'dernierePage',
         ]);
         $this->assertStringNotContainsString('@', $reponse->getContent());
-                $this->assertEquals(75.0, $reponse->json('objets.0.total')); // 3 jours (dates incluses) × 25 DH
+        $reponse->assertJsonPath('objets.0.total', 75); // 3 jours (dates incluses) × 25 DH
     }
 
     public function test_l_accueil_affiche_les_annonces_premium_actives(): void
@@ -171,5 +172,20 @@ class RechercheTest extends TestCase
             ->assertOk()
             ->assertSee('Objet premium')
             ->assertDontSee('Objet ordinaire');
+    }
+
+    // Prix minimum supérieur au prix maximum : refusé.
+    public function test_prix_min_superieur_au_prix_max_refuse(): void
+    {
+        $this->chercher(['prixMin' => 100, 'prixMax' => 50])->assertStatus(422);
+    }
+
+    // Dates inversées depuis l'accueil : retour à l'accueil avec un message d'erreur.
+    public function test_dates_inversees_depuis_l_accueil_renvoient_une_erreur(): void
+    {
+        $this->from('/')
+            ->get('/Recherche?debut='.now()->addDays(5)->toDateString().'&fin='.now()->addDays(3)->toDateString())
+            ->assertRedirect('/')
+            ->assertSessionHasErrors('fin');
     }
 }
