@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Objet;
 use App\Models\Utilisateur;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
@@ -23,17 +24,31 @@ class PagesErreurTest extends TestCase
     }
 
     /**
-     * Un client refusé sur une page de partenaire voit la page 403 (RG-13, S-08).
+     * Un administrateur refusé sur une page de membre voit la page 403 (RG-13, S-08).
      */
     public function test_role_refuse_affiche_la_page_403(): void
     {
-        Route::middleware(['web', 'auth', 'role:partenaire'])->get('/page-partenaire', fn () => 'ok');
+        Route::middleware(['web', 'auth', 'role:membre'])->get('/page-membre', fn () => 'ok');
 
-        $this->actingAs(Utilisateur::factory()->create())
-            ->get('/page-partenaire')
+        $this->actingAs(Utilisateur::factory()->admin()->create())
+            ->get('/page-membre')
             ->assertForbidden()
             ->assertSee('Partition privée.')
+            ->assertSee("Vous n'avez pas accès à cette page.", false)
             ->assertSee('Changer de compte');
+    }
+
+    /**
+     * Réserver sa propre annonce affiche aussi la page 403.
+     */
+    public function test_reserver_sa_propre_annonce_affiche_la_page_403(): void
+    {
+        $objet = Objet::factory()->create();
+
+        $this->actingAs($objet->partenaire)
+            ->get('/Reservations/reserver/'.$objet->id)
+            ->assertForbidden()
+            ->assertSee('Partition privée.');
     }
 
     /**
@@ -41,8 +56,8 @@ class PagesErreurTest extends TestCase
      */
     public function test_visiteur_est_renvoye_vers_la_connexion(): void
     {
-        Route::middleware(['web', 'auth', 'role:partenaire'])->get('/page-partenaire', fn () => 'ok');
+        Route::middleware(['web', 'auth', 'role:membre'])->get('/page-membre', fn () => 'ok');
 
-        $this->get('/page-partenaire')->assertRedirect('/Utilisateurs/connexion');
+        $this->get('/page-membre')->assertRedirect('/Utilisateurs/connexion');
     }
 }
