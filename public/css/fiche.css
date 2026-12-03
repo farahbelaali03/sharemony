@@ -8,8 +8,8 @@
 
 .fiche { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
 .fiche-photos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
-.photo-principale { grid-column: 1 / -1; width: 100%; aspect-ratio: 4 / 4.2; object-fit: cover; background: var(--pierre); border-radius: 20px; filter: sepia(.1) brightness(1.02); }
-.photo-vignette { width: 100%; height: 104px; object-fit: cover; background: var(--pierre); border-radius: 14px; }
+.photo-principale { grid-column: 1 / -1; width: 100%; aspect-ratio: 4 / 4.2; object-fit: contain; background: var(--pierre); border-radius: 20px; filter: sepia(.1) brightness(1.02); }
+.photo-vignette { width: 100%; height: 104px; object-fit: contain; background: var(--pierre); border-radius: 14px; }
 
 .fiche-infos h1 { margin: 10px 0 12px; }
 .fiche-description-courte { margin: 18px 0 20px; }
