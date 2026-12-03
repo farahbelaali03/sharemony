@@ -18,7 +18,7 @@
                     ['surnom', 'Surnom public', 'text'],
                     ['nom', 'Nom', 'text'],
                     ['prenom', 'Prénom', 'text'],
-                    ['telephone', 'Téléphone', 'tel'],
+                    ['telephone', 'Téléphone (ex. 0612345678)', 'tel'],
                     ['email', 'Email', 'email'],
                     ['adresse', 'Adresse', 'text'],
                     ['ville', 'Ville', 'text'],
@@ -32,7 +32,7 @@
                     <label for="{{ $nom }}">{{ $libelle }}</label>
                     <input id="{{ $nom }}" name="{{ $nom }}" type="{{ $type }}"
                            class="in {{ $errors->has($nom) ? 'err' : '' }}"
-                           value="{{ $type === 'password' ? '' : old($nom) }}">
+                           value="{{ $type === 'password' ? '' : old($nom) }}" required>
                     @error($nom)
                         <span class="err msg">{{ $message }}</span>
                     @enderror
@@ -42,5 +42,7 @@
 
             <button type="submit" class="btn w">Créer mon compte</button>
         </form>
+
+        <p>Déjà un compte ? <a class="lk" href="{{ url('/Utilisateurs/connexion') }}">Se connecter</a></p>
     </div>
 @endsection

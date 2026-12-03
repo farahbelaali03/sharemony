@@ -21,6 +21,8 @@ class InscriptionConnexionTest extends TestCase
             'email' => 'amal@example.com',
             'mot_de_passe' => 'motdepasse123',
             'mot_de_passe_confirmation' => 'motdepasse123',
+            'telephone' => '0612345678',
+            'adresse' => '12, rue Mohammed V',
             'ville' => 'Tétouan',
         ], $surcharge);
     }
