@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Mail\NouvelleDemande;
-use App\Models\Notification;
 use App\Models\Reservation;
 use Illuminate\Support\Facades\Mail;
 
