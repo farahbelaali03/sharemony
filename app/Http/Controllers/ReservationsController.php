@@ -14,17 +14,17 @@ use Illuminate\Validation\ValidationException;
 
 class ReservationsController extends Controller
 {
-        public function afficherReservation(Request $request, Objet $objet)
+    public function afficherReservation(Request $request, Objet $objet)
     {
         abort_unless($objet->statut === 'active', 404);
-        abort_if($request->user()->possede($objet), 403); 
+        abort_if($request->user()->possede($objet), 403);
         return view('reservations.reserver', compact('objet'));
     }
 
-       public function reserver(ReserverRequest $request, Objet $objet, Agent $agent)
+    public function reserver(ReserverRequest $request, Objet $objet, Agent $agent)
     {
         abort_unless($objet->statut === 'active', 404);
-        abort_if($request->user()->possede($objet), 403); 
+        abort_if($request->user()->possede($objet), 403);
         $donnees = $request->validated();
         $debut = Carbon::parse($donnees['debut'])->startOfDay();
         $fin = Carbon::parse($donnees['fin'])->startOfDay();

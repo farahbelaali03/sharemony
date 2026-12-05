@@ -23,11 +23,6 @@ class UtilisateurFactory extends Factory
         ];
     }
 
-    public function partenaire(): static
-    {
-        return $this->state(['role' => 'membre']);
-    }
-
     public function admin(): static
     {
         return $this->state(['role' => 'admin']);

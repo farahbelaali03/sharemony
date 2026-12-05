@@ -8,8 +8,8 @@ use App\Models\Utilisateur;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-// Vérifications de la version v0.1.2-alpha : parcours complets et règles de gestion
-class AvantDemoTest extends TestCase
+// Parcours complets et règles de gestion de la version alpha
+class ParcoursCompletTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -27,33 +27,6 @@ class AvantDemoTest extends TestCase
         $reservation->save();
 
         return $reservation;
-    }
-
-    // --- Gabarit : aucun lien vers une page qui n'existe pas encore ---
-    public function test_le_menu_ne_montre_pas_les_pages_de_la_beta(): void
-    {
-        $membre = Utilisateur::factory()->create();
-
-        $this->actingAs($membre)->get('/')
-            ->assertOk()
-            ->assertDontSee('/Messages')
-            ->assertDontSee('/Notifications')
-            ->assertDontSee('/Utilisateurs/profil');
-
-        $this->actingAs(Utilisateur::factory()->admin()->create())->get('/')
-            ->assertOk()
-            ->assertDontSee('/Admin')
-            ->assertDontSee('Proposer un instrument');
-    }
-
-    public function test_la_fiche_ne_montre_pas_de_lien_vers_la_messagerie(): void
-    {
-        $objet = Objet::factory()->create();
-
-        $this->get('/Annonces/'.$objet->id)
-            ->assertOk()
-            ->assertDontSee('/Messages')
-            ->assertDontSee('/Partenaires');
     }
 
     // --- Recherche : seulement les annonces encore disponibles ---

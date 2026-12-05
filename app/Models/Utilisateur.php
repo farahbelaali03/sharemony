@@ -15,13 +15,12 @@ class Utilisateur extends Authenticatable
 
     protected $fillable = ['email', 'mot_de_passe', 'role', 'surnom', 'prenom', 'nom', 'telephone', 'adresse', 'ville', 'actif'];
 
-    protected $hidden = ['mot_de_passe', 'code_2fa'];
+    protected $hidden = ['mot_de_passe'];
 
     protected function casts(): array
     {
         return [
             'mot_de_passe' => 'hashed',
-            'code_2fa_expire' => 'datetime',
             'actif' => 'boolean',
             'date_inscription' => 'datetime',
         ];

@@ -16,6 +16,14 @@ class ClientsController extends Controller
     {
         abort_unless($utilisateur->estMembre(), 404);
 
+        // seulement un membre qui a reçu une demande de ce client (RG-06)
+        $aUneDemande = DB::table('reservation')
+            ->join('objet', 'objet.id', '=', 'reservation.id_objet')
+            ->where('reservation.id_client', $utilisateur->id)
+            ->where('objet.id_partenaire', auth()->id())
+            ->exists();
+        abort_unless($aUneDemande, 403);
+
         // Avis publiés reçus par ce client (donnés par des partenaires) : RG-09, RG-10.
         $avisRecus = Avis::query()
             ->where('publie', true)

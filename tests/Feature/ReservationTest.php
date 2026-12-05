@@ -151,7 +151,7 @@ class ReservationTest extends TestCase
     public function test_accepter_reserve_au_proprietaire(): void
     {
         $reservation = $this->reservationExistante($this->jour(10), $this->jour(12), 'en_attente');
-        $autrePartenaire = Utilisateur::factory()->partenaire()->create();
+        $autrePartenaire = Utilisateur::factory()->create();
 
         $this->actingAs($autrePartenaire)
             ->post("/Reservations/accepter/{$reservation->id}")

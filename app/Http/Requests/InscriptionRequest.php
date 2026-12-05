@@ -19,7 +19,7 @@ class InscriptionRequest extends FormRequest
             'email' => ['required', 'email', 'max:255', 'unique:utilisateur,email'],
             'mot_de_passe' => ['required', 'string', 'min:8', 'confirmed'],
             'nom' => ['required', 'string', 'max:100'],
-            'prenom' => ['required', 'string', 'max:50'],
+            'prenom' => ['required', 'string', 'max:100'],
             // numéro marocain : 06 12 34 56 78 ou +212 6 12 34 56 78
             'telephone' => ['required', 'string', 'regex:/^(\+212|0)[5-7]\d{8}$/'],
             'adresse' => ['required', 'string', 'max:255'],

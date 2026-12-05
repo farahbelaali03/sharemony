@@ -43,7 +43,7 @@
                     · {{ $demande->livraison ? 'livraison' : 'retrait sur place' }}
                     · {{ number_format($demande->prix_total, 0, ',', ' ') }} DH
                 </p>
-                <p>Client : {{ $demande->client->surnom }}</p>
+               <p>Client : <a class="lk" href="{{ url('/Clients/'.$demande->client->id) }}">{{ $demande->client->surnom }}</a></p>
 
                 {{-- RG-06 : coordonnées visibles seulement après confirmation --}}
                 @if ($demande->statut === 'confirmee')

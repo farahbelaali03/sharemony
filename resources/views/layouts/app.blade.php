@@ -28,7 +28,6 @@
 
     $liens = match ($role) {
         'membre' => $liensMembre,
-        // l'espace administrateur (EF-26) arrive en bêta
         'admin' => [
             ['Rechercher', '/Recherche', 'Recherche*'],
         ],
@@ -63,7 +62,6 @@
                     <a href="{{ url('/Utilisateurs/connexion') }}">Se connecter</a>
                     <a class="bouton bouton-plein bouton-petit" href="{{ url('/Utilisateurs/inscription') }}">S'inscrire</a>
                 @else
-                    {{-- messagerie, notifications et profil (EF-05, EF-20, EF-21) : liens ajoutés en bêta --}}
                     <span class="compte-nom">{{ $utilisateur->surnom }}</span>
                     @if ($peutPublier)
                         <a class="bouton bouton-plein bouton-petit" href="{{ url('/Objets/ajouter') }}">+ Publier</a>
