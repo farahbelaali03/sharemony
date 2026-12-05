@@ -73,7 +73,6 @@
 
                     @if ($peutReserver)
                         <a class="bouton bouton-plein bouton-large" href="{{ $lienReservation }}">Réserver</a>
-                        {{-- « Poser une question » : messagerie (EF-20) en bêta --}}
                     @endif
                     @if (! $encoreDisponible)
                         <p class="muet petit fiche-note">Cette annonce n'est plus disponible à la location.</p>
@@ -90,7 +89,6 @@
         </div>
 
         <div class="fiche-bas">
-            {{-- profil du partenaire (EF-09) en bêta : pas encore de lien --}}
             <div class="fiche-proprietaire">
                 <span class="avatar">{{ mb_strtoupper(mb_substr((string) $surnom, 0, 1)) }}</span>
                 <span>
@@ -98,14 +96,7 @@
                     Sympathie <x-etoiles :note="$objet->note_partenaire" />
                 </span>
             </div>
-
-            {{-- Position de l'objet : carte Leaflet (branche feature/carte). Jamais l'adresse du propriétaire (RG-06). --}}
             <div>
-                @if ($objet->latitude !== null && $objet->longitude !== null)
-                    <div id="carte-fiche" class="carte carte-fiche" hidden
-                         data-latitude="{{ $objet->latitude }}" data-longitude="{{ $objet->longitude }}"
-                         data-titre="{{ $objet->titre }}"></div>
-                @endif
                 <p class="muet petit">{{ $objet->ville }}. L'adresse précise est communiquée après confirmation de la réservation.</p>
             </div>
         </div>
@@ -134,6 +125,3 @@
     </div>
 @endsection
 
-@push('scripts')
-    @includeIf('partials.carte-scripts')
-@endpush

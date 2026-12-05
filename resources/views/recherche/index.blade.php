@@ -84,16 +84,10 @@
                 <div id="liste-resultats"></div>
                 <nav class="pagination" id="pagination" aria-label="Pagination des résultats"></nav>
             </section>
-
-            {{-- La carte est gérée par la branche feature/carte (carte.js) --}}
-            <aside class="resultats-carte" id="zone-carte" hidden>
-                <div id="carte" class="carte" role="region" aria-label="Carte des résultats"></div>
-            </aside>
         </div>
     </div>
 @endsection
 
 @push('scripts')
-    @includeIf('partials.carte-scripts')
     <script src="{{ asset('js/recherche.js') }}"></script>
 @endpush
