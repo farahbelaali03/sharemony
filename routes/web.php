@@ -29,7 +29,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/Utilisateurs/connexion', [UtilisateursController::class, 'afficherConnexion'])
         ->name('login');
     Route::post('/Utilisateurs/connexion', [UtilisateursController::class, 'connexion'])
-        ->middleware('throttle:5,1'); // 5 essais par minute (section 8.1)
+        ->middleware('throttle:connexion'); // 5 essais par minute et par email (section 8.1)
 });
 
 Route::post('/Utilisateurs/deconnexion', [UtilisateursController::class, 'deconnexion'])
