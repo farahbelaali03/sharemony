@@ -13,12 +13,6 @@ class Agent
     {
         $partenaire = $reservation->objet->partenaire;
 
-        Notification::create([
-            'id_utilisateur' => $partenaire->id,
-            'message' => 'Nouvelle demande pour « '.$reservation->objet->titre.' ».',
-            'lien' => '/Reservations/demandes',
-        ]);
-
         Mail::to($partenaire->email)->send(new NouvelleDemande($reservation));
     }
 }
