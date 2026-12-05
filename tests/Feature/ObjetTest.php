@@ -62,7 +62,7 @@ class ObjetTest extends TestCase
         Storage::disk('local')->assertExists($objet->photos->first()->chemin);
     }
 
-        // seul l'administrateur ne publie pas : tout membre peut publier
+    // seul l'administrateur ne publie pas : tout membre peut publier
     public function test_admin_ne_peut_pas_publier(): void
     {
         $admin = $this->creerUtilisateur('admin');
