@@ -72,7 +72,15 @@ class FicheTest extends TestCase
             'telephone' => '0600000000',
             'adresse' => 'Adresse secrète',
         ]);
-        $partenaire = Utilisateur::factory()->partenaire()->create();
+        $partenaire = Utilisateur::factory()->create();
+        $objet = Objet::factory()->create(['id_partenaire' => $partenaire->id]);
+        DB::table('reservation')->insert([
+            'id_objet' => $objet->id,
+            'id_client' => $client->id,
+            'date_debut' => now()->addDays(5)->toDateString(),
+            'date_fin' => now()->addDays(6)->toDateString(),
+            'prix_total' => 50,
+        ]);
 
         $this->actingAs($partenaire)->get('/Clients/'.$client->id)
             ->assertOk()
@@ -98,10 +106,20 @@ class FicheTest extends TestCase
             ]);
         }
 
-        $this->actingAs(Utilisateur::factory()->partenaire()->create())
+        $this->actingAs($objet->partenaire)
             ->get('/Clients/'.$client->id)
             ->assertOk()
             ->assertSee('2')
             ->assertSee('objets loués');
+    }
+
+    // RG-06 : un membre qui n'a reçu aucune demande de ce client ne voit pas sa fiche.
+    public function test_fiche_client_refusee_sans_demande_recue(): void
+    {
+        $client = Utilisateur::factory()->create();
+
+        $this->actingAs(Utilisateur::factory()->create())
+            ->get('/Clients/'.$client->id)
+            ->assertForbidden();
     }
 }

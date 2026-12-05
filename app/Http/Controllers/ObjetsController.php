@@ -16,7 +16,6 @@ class ObjetsController extends Controller
     // EF-06 : afficher le formulaire « Ajouter une annonce »
     public function afficherAjout()
     {
-
         $categories = Categorie::orderBy('nom')->get();
 
         return view('objets.ajouter', ['categories' => $categories, 'objet' => null]);
@@ -35,8 +34,6 @@ class ObjetsController extends Controller
 
             return $objet;
         });
-
-        // RG-15 : Agent::notifierAbonnes($objet) sera appelé ici quand le service de Chaimaa sera fusionné.
 
         return redirect('/Objets/mesAnnonces')
             ->with('succes', 'Votre annonce « '.$objet->titre.' » est publiée.');
@@ -76,7 +73,6 @@ class ObjetsController extends Controller
     // EF-07 : annonces du partenaire connecté, onglets « Actives » et « Archivées » (RG-11)
     public function mesAnnonces(Request $request)
     {
-
         $onglet = $request->query('onglet') === 'archivees' ? 'archivees' : 'actives';
 
         $mesObjets = Objet::where('id_partenaire', auth()->id());

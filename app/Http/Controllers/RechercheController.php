@@ -47,7 +47,7 @@ class RechercheController extends Controller
         ]);
     }
 
-        /**
+    /**
      * Fiche annonce (EF-16) : photos, prix, caution, disponibilité, propriétaire et avis publiés.
      */
     public function voir(Request $request, Objet $objet)

@@ -6,9 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+    
     public function up(): void 
     {
         Schema::create('utilisateur', function (Blueprint $table) {
@@ -16,8 +14,6 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->string('mot_de_passe');
             $table->enum('role', ['client', 'partenaire', 'admin']);
-            $table->string('code_2fa')->nullable();
-            $table->timestamp('code_2fa_expire')->nullable();
             $table->boolean('actif')->default(true);
             $table->timestamp('date_inscription')->useCurrent();
             $table->string('surnom', 50);
