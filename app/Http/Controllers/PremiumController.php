@@ -14,6 +14,11 @@ class PremiumController extends Controller
         // RG-13 : seulement le propriétaire de l'annonce
         abort_if($objet->id_partenaire != auth()->id(), 403);
 
+        // RG-12 : pas de premium sur une annonce archivée ou retirée
+        if ($objet->statut !== 'active') {
+            return redirect('/Objets/mesAnnonces')->with('erreur', 'Le premium n\'est possible que sur une annonce active.');
+        }
+
         return view('objets.premium', [
             'objet' => $objet->load('photos'),
             'enCours' => $this->premiumEnCours($objet),
@@ -24,6 +29,10 @@ class PremiumController extends Controller
     public function activer(Request $request, Objet $objet)
     {
         abort_if($objet->id_partenaire != auth()->id(), 403);
+
+        if ($objet->statut !== 'active') {
+            return redirect('/Objets/mesAnnonces')->with('erreur', 'Le premium n\'est possible que sur une annonce active.');
+        }
 
         $request->validate([
             'duree' => ['required', 'integer', 'in:7,15,30'],
