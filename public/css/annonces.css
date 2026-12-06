@@ -114,3 +114,6 @@ label.case-photo { cursor: pointer; }
     .deux-colonnes, .page-premium, .grille-annonces { grid-template-columns: 1fr; }
     .grille-photos { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* annonce retirée par l administration (onglet Archivées) */
+.carte-annonce .statut-retiree { color: #A8452F; font-weight: 600; margin: 4px 0 0; }
