@@ -58,6 +58,10 @@
                             @endif
                         </p>
 
+                        @if ($objet->statut === 'retiree')
+                            <p class="petit statut-retiree">Retirée par l'administration</p>
+                        @endif
+
                         @if ($objet->statut === 'active')
                             <div class="boutons">
                                 <a href="{{ url('/Objets/premium/'.$objet->id) }}" class="btn btn-petit btn-or">{{ $premium ? 'Prolonger' : 'Premium' }}</a>

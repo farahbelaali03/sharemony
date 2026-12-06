@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccueilController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ObjetsController;
 use App\Http\Controllers\PhotosController;
 use App\Http\Controllers\PremiumController;
@@ -65,6 +66,22 @@ Route::middleware(['auth', 'role:membre'])->group(function () {
 });
 
 Route::get('/Photos/{photo}', [PhotosController::class, 'afficher'])->name('photos.afficher');
+
+// --- Administration (Farah) ---
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/Admin', [AdminController::class, 'index'])->name('admin');
+
+    Route::get('/Admin/categories', [AdminController::class, 'categories'])->name('admin.categories');
+    Route::post('/Admin/categories', [AdminController::class, 'ajouterCategorie']);
+    Route::post('/Admin/categories/modifier/{categorie}', [AdminController::class, 'modifierCategorie']);
+    Route::post('/Admin/categories/supprimer/{categorie}', [AdminController::class, 'supprimerCategorie']);
+
+    Route::get('/Admin/utilisateurs', [AdminController::class, 'utilisateurs'])->name('admin.utilisateurs');
+    Route::post('/Admin/utilisateurs/activer/{utilisateur}', [AdminController::class, 'activer']);
+
+    Route::get('/Admin/objets', [AdminController::class, 'objets'])->name('admin.objets');
+    Route::post('/Admin/objets/retirer/{objet}', [AdminController::class, 'retirer']);
+});
 
 // --- Notifications (Chaimaa) ---
 Route::middleware('auth')->group(function () {
