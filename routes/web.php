@@ -9,6 +9,7 @@ use App\Http\Controllers\ReservationsController;
 use App\Http\Controllers\UtilisateursController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ClientsController;
+use App\Http\Controllers\NotificationsController;
 
 // --- Consultation et recherche (Souraya) ---
 Route::get('/', [AccueilController::class, 'index'])->name('accueil');
@@ -64,3 +65,12 @@ Route::middleware(['auth', 'role:membre'])->group(function () {
 });
 
 Route::get('/Photos/{photo}', [PhotosController::class, 'afficher'])->name('photos.afficher');
+
+// --- Notifications (Chaimaa) ---
+Route::middleware('auth')->group(function () {
+    Route::get('/Notifications', [NotificationsController::class, 'index'])->name('notifications.index');
+    Route::post('/Notifications/lire/{notification}', [NotificationsController::class, 'lire'])
+        ->name('notifications.lire');
+    Route::post('/Notifications/toutLire', [NotificationsController::class, 'toutLire'])
+        ->name('notifications.toutLire');
+});

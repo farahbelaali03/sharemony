@@ -62,6 +62,13 @@
                     <a href="{{ url('/Utilisateurs/connexion') }}">Se connecter</a>
                     <a class="bouton bouton-plein bouton-petit" href="{{ url('/Utilisateurs/inscription') }}">S'inscrire</a>
                 @else
+                    {{-- Cloche des notifications (Chaimaa, EF-21, BA-04) : nombre de notifications non lues --}}
+                    @php($nbNonLues = $utilisateur->notifications()->where('lue', false)->count())
+                    <a class="icone-lien" href="{{ url('/Notifications') }}"
+                       aria-label="Notifications{{ $nbNonLues ? ', '.$nbNonLues.' non lue'.($nbNonLues > 1 ? 's' : '') : '' }}">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+                        @if ($nbNonLues)<span class="pastille" aria-hidden="true">{{ $nbNonLues > 9 ? '9+' : $nbNonLues }}</span>@endif
+                    </a>
                     <span class="compte-nom">{{ $utilisateur->surnom }}</span>
                     @if ($peutPublier)
                         <a class="bouton bouton-plein bouton-petit" href="{{ url('/Objets/ajouter') }}">+ Publier</a>
