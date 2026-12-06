@@ -76,4 +76,21 @@ class PremiumTest extends TestCase
             ->assertOk()
             ->assertSee('Votre oud en première page.');
     }
+
+    // RG-12 : pas de premium sur une annonce archivée ou retirée
+    public function test_premium_refuse_sur_annonce_archivee_ou_retiree(): void
+    {
+        foreach (['archivee', 'retiree'] as $statut) {
+            $this->objet->statut = $statut;
+            $this->objet->save();
+
+            $this->actingAs($this->partenaire)->get('/Objets/premium/'.$this->objet->id)
+                ->assertRedirect('/Objets/mesAnnonces');
+            $this->actingAs($this->partenaire)->post('/Objets/premium/'.$this->objet->id, ['duree' => 7])
+                ->assertRedirect('/Objets/mesAnnonces')
+                ->assertSessionHas('erreur');
+        }
+
+        $this->assertDatabaseCount('premium', 0);
+    }
 }
