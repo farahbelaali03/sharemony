@@ -30,6 +30,7 @@
         'membre' => $liensMembre,
         'admin' => [
             ['Rechercher', '/Recherche', 'Recherche*'],
+            ['Administration', '/Admin', 'Admin*'],
         ],
         default => [
             ['Rechercher', '/Recherche', 'Recherche*'],
