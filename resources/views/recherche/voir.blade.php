@@ -89,13 +89,14 @@
         </div>
 
         <div class="fiche-bas">
-            <div class="fiche-proprietaire">
+            <a class="fiche-proprietaire" href="{{ url('/Membres/'.$objet->id_partenaire) }}">
                 <span class="avatar">{{ mb_strtoupper(mb_substr((string) $surnom, 0, 1)) }}</span>
                 <span>
                     <strong class="fiche-proprietaire-nom">{{ $surnom }}</strong><br>
-                    Sympathie <x-etoiles :note="$objet->note_partenaire" />
+                    Sympathie <x-etoiles :note="$objet->note_partenaire" /><br>
+                    <span class="muet petit">Voir le profil →</span>
                 </span>
-            </div>
+            </a>
             <div>
                 <p class="muet petit">{{ $objet->ville }}. L'adresse précise est communiquée après confirmation de la réservation.</p>
             </div>

@@ -44,3 +44,8 @@
 @media (max-width: 860px) {
     .fiche, .fiche-bas, .fiche-avis-liste { grid-template-columns: 1fr; gap: 24px; }
 }
+
+/* Profil public du propriétaire (EF-09) */
+.profil-entete { margin-bottom: 8px; }
+a.fiche-proprietaire { color: inherit; }
+a.fiche-proprietaire:hover { outline: 1px solid var(--charbon); }
