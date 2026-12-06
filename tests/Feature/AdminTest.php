@@ -150,6 +150,10 @@ class AdminTest extends TestCase
             ->assertSessionHas('succes');
 
         $this->assertSame('retiree', $objet->fresh()->statut);
+        $this->assertDatabaseHas('notification', [
+            'id_utilisateur' => $objet->id_partenaire,
+            'lien' => '/Objets/mesAnnonces?onglet=archivees',
+        ]);
         $this->assertDatabaseHas('premium', ['id_objet' => $objet->id, 'actif' => false]);
 
         // plus visible pour les visiteurs

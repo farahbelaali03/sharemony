@@ -7,6 +7,7 @@ use App\Models\Categorie;
 use App\Models\Objet;
 use App\Models\Premium;
 use App\Models\Utilisateur;
+use App\Services\Agent;
 use Illuminate\Http\Request;
 
 // EF-26 : espace administrateur (catégories, comptes, annonces)
@@ -131,8 +132,12 @@ class AdminController extends Controller
         // une annonce retirée ne garde pas son option premium (RG-12)
         Premium::where('id_objet', $objet->id)->update(['actif' => false]);
 
-        // À brancher quand feature/notifications (Chaimaa) sera dans develop :
-        // app(Agent::class)->notifier($objet->partenaire, 'Votre annonce « '.$objet->titre.' » a été retirée : '.$request->raison, '/Objets/mesAnnonces?onglet=archivees');
+        // on prévient le propriétaire avec la raison (EF-21)
+        app(Agent::class)->notifier(
+            $objet->partenaire,
+            'Annonce retirée : « '.$objet->titre.' », '.$request->raison,
+            '/Objets/mesAnnonces?onglet=archivees'
+        );
 
         return back()->with('succes', 'Annonce « '.$objet->titre.' » retirée.');
     }

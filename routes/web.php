@@ -10,6 +10,7 @@ use App\Http\Controllers\ReservationsController;
 use App\Http\Controllers\UtilisateursController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ClientsController;
+use App\Http\Controllers\MembresController;
 use App\Http\Controllers\NotificationsController;
 
 // --- Consultation et recherche (Souraya) ---
@@ -17,6 +18,7 @@ Route::get('/', [AccueilController::class, 'index'])->name('accueil');
 Route::get('/Recherche', [RechercheController::class, 'index'])->name('recherche');
 Route::get('/Recherche/filtrer', [RechercheController::class, 'filtrer'])->name('recherche.filtrer');
 Route::get('/Annonces/{objet}', [RechercheController::class, 'voir'])->name('annonces.voir');
+Route::get('/Membres/{utilisateur}', [MembresController::class, 'profil'])->name('membres.profil'); // profil public (Farah)
 
 Route::middleware(['auth', 'role:membre'])->group(function () {
     Route::get('/Clients/{utilisateur}', [ClientsController::class, 'fiche'])->name('clients.fiche');
