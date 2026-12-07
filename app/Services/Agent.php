@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Mail\NouvelleDemande;
 use App\Mail\CodeConnexion;
+use App\Mail\DecisionReservation;
+use App\Mail\ReservationAnnulee;
 use App\Models\Utilisateur;
 use App\Models\Notification;
 use App\Models\Reservation;
@@ -46,9 +48,36 @@ class Agent
         );
     }
         // B2 (Amal) : code de connexion à six chiffres envoyé par email (EF-03, RG-14)
-    public function envoyerCode(Utilisateur $utilisateur, string $code): void
+        public function envoyerCode(Utilisateur $utilisateur, string $code): void
     {
         Mail::to($utilisateur->email)->send(new CodeConnexion($utilisateur, $code));
+    }
+
+    // Décision du propriétaire, prévenue au client (EF-24)
+    public function notifierDecision(Reservation $reservation): void
+    {
+        $acceptee = $reservation->statut === 'confirmee';
+        $titre = $reservation->objet->titre;
+
+        $this->notifier(
+            $reservation->client,
+            $acceptee
+                ? "Votre demande pour « {$titre} » est acceptée."
+                : "Votre demande pour « {$titre} » est refusée.",
+            '/Reservations/mesReservations',
+            new DecisionReservation($reservation, $acceptee)
+        );
+    }
+
+    // Annulation par le client, prévenue au propriétaire (RG-07)
+    public function notifierAnnulation(Reservation $reservation): void
+    {
+        $this->notifier(
+            $reservation->objet->partenaire,
+            "Le client a annulé sa réservation de « {$reservation->objet->titre} ».",
+            '/Reservations/demandes',
+            new ReservationAnnulee($reservation)
+        );
     }
 
     // Nouveau message (EF-20) : aperçu dans la notification et email au destinataire.
