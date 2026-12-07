@@ -3,9 +3,10 @@
 namespace App\Services;
 
 use App\Mail\NouvelleDemande;
+use App\Mail\CodeConnexion;
+use App\Models\Utilisateur;
 use App\Models\Notification;
 use App\Models\Reservation;
-use App\Models\Utilisateur;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Mail;
 
@@ -40,5 +41,10 @@ class Agent
             '/Reservations/demandes',
             new NouvelleDemande($reservation),
         );
+    }
+        // B2 (Amal) : code de connexion à six chiffres envoyé par email (EF-03, RG-14)
+    public function envoyerCode(Utilisateur $utilisateur, string $code): void
+    {
+        Mail::to($utilisateur->email)->send(new CodeConnexion($utilisateur, $code));
     }
 }
