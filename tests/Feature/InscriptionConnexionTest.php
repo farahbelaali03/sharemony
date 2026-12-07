@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Utilisateur;
+use App\Mail\CodeConnexion;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
@@ -88,16 +90,18 @@ class InscriptionConnexionTest extends TestCase
         $this->assertDatabaseMissing('utilisateur', ['role' => 'admin']);
     }
 
-    public function test_connexion_valide(): void
+        public function test_connexion_valide(): void
     {
+        Mail::fake();
         $this->creerUtilisateur();
 
         $this->post('/Utilisateurs/connexion', [
             'email' => 'amal@example.com',
             'mot_de_passe' => 'motdepasse123',
-        ])->assertRedirect();
+        ])->assertRedirect('/Utilisateurs/code');
 
-        $this->assertAuthenticated();
+        $this->assertGuest();
+        Mail::assertSent(CodeConnexion::class);
     }
 
     public function test_mauvais_mot_de_passe_refuse(): void
