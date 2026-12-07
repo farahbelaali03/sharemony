@@ -27,7 +27,6 @@
 
     <h1>Mes réservations</h1>
 
-
     <div class="col g16">
         @forelse ($reservations as $reservation)
             <article class="card p24 col g8">
@@ -42,6 +41,15 @@
                     · {{ $reservation->livraison ? 'livraison' : 'retrait' }}
                     · {{ number_format($reservation->prix_total, 0, ',', ' ') }} DH
                 </p>
+
+                {{-- B3 : annulation par le client avant la date de début (RG-07) --}}
+                @if (in_array($reservation->statut, ['en_attente', 'confirmee'], true) && $reservation->date_debut->gt(today()))
+                    <form method="POST" action="{{ url('/Reservations/annuler/'.$reservation->id) }}"
+                          onsubmit="return confirm('Annuler cette réservation ?')">
+                        @csrf
+                        <button type="submit" class="btn s r">Annuler</button>
+                    </form>
+                @endif
             </article>
         @empty
             <p>Aucune réservation pour l'instant.</p>
@@ -49,5 +57,5 @@
     </div>
 
     {{ $reservations->links() }}
-</div>    
+</div>
 @endsection

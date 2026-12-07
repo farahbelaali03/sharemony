@@ -47,6 +47,8 @@ Route::middleware(['auth', 'role:membre'])->group(function () {
     Route::post('/Reservations/reserver/{objet}', [ReservationsController::class, 'reserver']);
     Route::get('/Reservations/mesReservations', [ReservationsController::class, 'mesReservations'])
         ->name('reservations.mes');
+        Route::post('/Reservations/annuler/{reservation}', [ReservationsController::class, 'annuler'])
+        ->name('reservations.annuler');
 });
 
 Route::middleware(['auth', 'role:membre'])->group(function () {
