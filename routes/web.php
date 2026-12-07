@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ClientsController;
 use App\Http\Controllers\MembresController;
 use App\Http\Controllers\NotificationsController;
+use App\Http\Controllers\AvisController;
 
 // --- Consultation et recherche (Souraya) ---
 Route::get('/', [AccueilController::class, 'index'])->name('accueil');
@@ -95,6 +96,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/Notifications/lire/{notification}', [NotificationsController::class, 'lire'])
         ->name('notifications.lire');
     Route::post('/Notifications/toutLire', [NotificationsController::class, 'toutLire'])
-        ->name('notifications.toutLire');
+             ->name('notifications.toutLire');
 });
-    
+
+// --- Avis (Chaimaa) ---
+Route::middleware(['auth', 'role:membre'])->group(function () {
+    Route::get('/Avis/evaluer/{reservation}', [AvisController::class, 'afficher'])->name('avis.evaluer');
+    Route::post('/Avis/evaluer/{reservation}', [AvisController::class, 'enregistrer']);
+});
