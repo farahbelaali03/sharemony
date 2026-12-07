@@ -90,7 +90,7 @@ class InscriptionConnexionTest extends TestCase
         $this->assertDatabaseMissing('utilisateur', ['role' => 'admin']);
     }
 
-        public function test_connexion_valide(): void
+          public function test_connexion_valide(): void
     {
         Mail::fake();
         $this->creerUtilisateur();
@@ -103,7 +103,6 @@ class InscriptionConnexionTest extends TestCase
         $this->assertGuest();
         Mail::assertSent(CodeConnexion::class);
     }
-
     public function test_mauvais_mot_de_passe_refuse(): void
     {
         $this->creerUtilisateur();
