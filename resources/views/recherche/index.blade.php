@@ -84,10 +84,15 @@
                 <div id="liste-resultats"></div>
                 <nav class="pagination" id="pagination" aria-label="Pagination des résultats"></nav>
             </section>
+
+            <aside class="resultats-carte" id="zone-carte" aria-label="Carte des résultats" hidden>
+                <div id="carte" class="carte"></div>
+            </aside>
         </div>
     </div>
 @endsection
 
 @push('scripts')
+    @includeIf('partials.carte-scripts')
     <script src="{{ asset('js/recherche.js') }}"></script>
 @endpush
