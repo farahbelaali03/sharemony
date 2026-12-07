@@ -42,6 +42,12 @@
                     · {{ $reservation->livraison ? 'livraison' : 'retrait' }}
                     · {{ number_format($reservation->prix_total, 0, ',', ' ') }} DH
                 </p>
+                {{-- Avis (Chaimaa, EF-22) --}}
+                @can('evaluer', [App\Models\Avis::class, $reservation])
+                    <p><a class="btn s" href="{{ url('/Avis/evaluer/'.$reservation->id) }}">Donner mon avis</a></p>
+                @elseif ($reservation->statut === 'terminee' && $reservation->avis->contains('id_auteur', auth()->id()))
+                    <p class="muet">Avis envoyé, merci.</p>
+                @endif
             </article>
         @empty
             <p>Aucune réservation pour l'instant.</p>

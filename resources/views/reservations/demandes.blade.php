@@ -67,6 +67,13 @@
                         </form>
                     </div>
                 @endif
+
+                {{-- Avis (Chaimaa, EF-22) --}}
+                @can('evaluer', [App\Models\Avis::class, $demande])
+                    <p><a class="btn s" href="{{ url('/Avis/evaluer/'.$demande->id) }}">Donner mon avis</a></p>
+                @elseif ($demande->statut === 'terminee' && $demande->avis->contains('id_auteur', auth()->id()))
+                    <p class="muet">Avis envoyé, merci.</p>
+                @endif
             </article>
         @empty
             <p>Aucune demande pour l'instant.</p>
