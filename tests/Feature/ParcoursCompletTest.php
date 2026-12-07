@@ -147,7 +147,7 @@ class ParcoursCompletTest extends TestCase
 
         // un autre compte peut toujours se connecter depuis le même poste
         $this->post('/Utilisateurs/connexion', ['email' => 'b@test.ma', 'mot_de_passe' => 'password1234'])
-            ->assertRedirect('/');
+            ->assertRedirect('/Utilisateurs/code');
     }
 
     // --- Pages d'erreur en français ---

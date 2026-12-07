@@ -35,7 +35,11 @@ Route::middleware('guest')->group(function () {
         ->name('login');
     Route::post('/Utilisateurs/connexion', [UtilisateursController::class, 'connexion'])
         ->middleware('throttle:connexion'); // 5 essais par minute et par email (section 8.1)
-});
+    // B2 : code de connexion par email
+    Route::get('/Utilisateurs/code', [UtilisateursController::class, 'afficherCode'])->name('code');
+    Route::post('/Utilisateurs/code', [UtilisateursController::class, 'verifierCode'])->middleware('throttle:5,1');
+    Route::post('/Utilisateurs/code/renvoyer', [UtilisateursController::class, 'renvoyerCode'])->middleware('throttle:3,1');
+  });
 
 Route::post('/Utilisateurs/deconnexion', [UtilisateursController::class, 'deconnexion'])
     ->middleware('auth')
@@ -92,7 +96,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/Notifications/lire/{notification}', [NotificationsController::class, 'lire'])
         ->name('notifications.lire');
     Route::post('/Notifications/toutLire', [NotificationsController::class, 'toutLire'])
-        ->name('notifications.toutLire');
+             ->name('notifications.toutLire');
 });
 
 // --- Avis (Chaimaa) ---
