@@ -11,6 +11,9 @@ use App\Models\Notification;
 use App\Models\Reservation;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Mail;
+use App\Mail\NouveauMessage;
+use App\Models\Message;
+use Illuminate\Support\Str;
 
 // Acteur « Système » : tous les messages automatiques passent par ici (jamais de Mail:: dans un contrôleur).
 class Agent
@@ -45,11 +48,12 @@ class Agent
         );
     }
         // B2 (Amal) : code de connexion à six chiffres envoyé par email (EF-03, RG-14)
-    public function envoyerCode(Utilisateur $utilisateur, string $code): void
+        public function envoyerCode(Utilisateur $utilisateur, string $code): void
     {
         Mail::to($utilisateur->email)->send(new CodeConnexion($utilisateur, $code));
     }
-        // B4 (Amal) : décision du propriétaire, prévenue au client (EF-24)
+
+    // Décision du propriétaire, prévenue au client (EF-24)
     public function notifierDecision(Reservation $reservation): void
     {
         $acceptee = $reservation->statut === 'confirmee';
@@ -65,7 +69,7 @@ class Agent
         );
     }
 
-    // B4 (Amal) : annulation par le client, prévenue au propriétaire (RG-07)
+    // Annulation par le client, prévenue au propriétaire (RG-07)
     public function notifierAnnulation(Reservation $reservation): void
     {
         $this->notifier(
@@ -73,6 +77,17 @@ class Agent
             "Le client a annulé sa réservation de « {$reservation->objet->titre} ».",
             '/Reservations/demandes',
             new ReservationAnnulee($reservation)
+        );
+    }
+
+    // Nouveau message (EF-20) : aperçu dans la notification et email au destinataire.
+    public function notifierMessage(Message $message): void
+    {
+        $this->notifier(
+            $message->destinataire,
+            'Nouveau message : '.$message->expediteur->surnom.' : « '.Str::limit($message->contenu, 80).' »',
+            '/Messages/'.$message->id_objet.'/'.$message->id_expediteur,
+            new NouveauMessage($message),
         );
     }
 }
