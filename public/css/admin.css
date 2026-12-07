@@ -3,11 +3,11 @@
 .page-admin h1 { margin: 0 0 4px; }
 .admin-retour { display: inline-block; margin-bottom: 16px; text-decoration: none; }
 
-.admin-onglets { display: flex; gap: 24px; margin: 20px 0 28px; border-bottom: 1px solid var(--lin); }
-.admin-onglets a { padding: 8px 0; text-decoration: none; color: var(--muet); }
+.admin-onglets { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 20px 0 28px; border-bottom: 1px solid var(--lin); }
+.admin-onglets a { padding: 8px 0; text-decoration: none; color: var(--muet); white-space: nowrap; }
 .admin-onglets a.actif { color: var(--charbon); font-weight: 600; box-shadow: 0 2px 0 var(--laiton); }
 
-.admin-chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin: 24px 0; }
+.admin-chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin: 24px 0; }
 .admin-chiffres a { display: flex; flex-direction: column; gap: 2px; padding: 18px; background: #fff; border: 1px solid var(--lin); border-radius: var(--rayon); text-decoration: none; color: var(--charbon); }
 .admin-chiffres a:hover { border-color: var(--charbon); }
 .admin-chiffres strong { font-size: 1.6rem; }
@@ -32,8 +32,9 @@
 .bouton-danger:hover { background: #F6E4E0; }
 
 /* sur téléphone, le tableau défile horizontalement */
-.admin-defile { overflow-x: auto; }
+.admin-defile { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 @media (max-width: 700px) {
     .admin-filtres .entree { min-width: 0; width: 100%; }
+    .admin-filtres .bouton { width: 100%; }
     .admin-tableau { min-width: 640px; }
 }
