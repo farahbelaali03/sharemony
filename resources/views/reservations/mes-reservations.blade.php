@@ -48,6 +48,13 @@
                     <p class="muet">Avis envoyé, merci.</p>
                 @endif
 
+                                @if ($reservation->statut === 'confirmee')
+                    <p>
+                        Propriétaire : {{ $reservation->objet->partenaire->prenom }} {{ $reservation->objet->partenaire->nom }}
+                        · {{ $reservation->objet->partenaire->telephone }}
+                    </p>
+                @endif
+
                 {{-- B3 : annulation par le client avant la date de début (RG-07) --}}
                 @if (in_array($reservation->statut, ['en_attente', 'confirmee'], true) && $reservation->date_debut->gt(today()))
                     <form method="POST" action="{{ url('/Reservations/annuler/'.$reservation->id) }}"
