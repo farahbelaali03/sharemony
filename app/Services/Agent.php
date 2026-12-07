@@ -9,6 +9,9 @@ use App\Models\Notification;
 use App\Models\Reservation;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Mail;
+use App\Mail\NouveauMessage;
+use App\Models\Message;
+use Illuminate\Support\Str;
 
 // Acteur « Système » : tous les messages automatiques passent par ici (jamais de Mail:: dans un contrôleur).
 class Agent
@@ -46,5 +49,16 @@ class Agent
     public function envoyerCode(Utilisateur $utilisateur, string $code): void
     {
         Mail::to($utilisateur->email)->send(new CodeConnexion($utilisateur, $code));
+    }
+
+    // Nouveau message (EF-20) : aperçu dans la notification et email au destinataire.
+    public function notifierMessage(Message $message): void
+    {
+        $this->notifier(
+            $message->destinataire,
+            'Nouveau message : '.$message->expediteur->surnom.' : « '.Str::limit($message->contenu, 80).' »',
+            '/Messages/'.$message->id_objet.'/'.$message->id_expediteur,
+            new NouveauMessage($message),
+        );
     }
 }

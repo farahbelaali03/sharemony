@@ -13,6 +13,7 @@ use App\Http\Controllers\ClientsController;
 use App\Http\Controllers\MembresController;
 use App\Http\Controllers\NotificationsController;
 use App\Http\Controllers\AvisController;
+use App\Http\Controllers\MessagesController;
 
 // --- Consultation et recherche (Souraya) ---
 Route::get('/', [AccueilController::class, 'index'])->name('accueil');
@@ -105,4 +106,13 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'role:membre'])->group(function () {
     Route::get('/Avis/evaluer/{reservation}', [AvisController::class, 'afficher'])->name('avis.evaluer');
     Route::post('/Avis/evaluer/{reservation}', [AvisController::class, 'enregistrer']);
+});
+
+// --- Messagerie (Chaimaa) ---
+Route::middleware(['auth', 'role:membre'])->group(function () {
+    Route::get('/Messages', [MessagesController::class, 'index'])->name('messages.index');
+    Route::get('/Messages/{objet}/{utilisateur}', [MessagesController::class, 'conversation'])
+        ->whereNumber(['objet', 'utilisateur'])->name('messages.conversation');
+    Route::post('/Messages/{objet}/{utilisateur}', [MessagesController::class, 'envoyer'])
+        ->whereNumber(['objet', 'utilisateur'])->middleware('throttle:20,1'); // 20 messages par minute au plus
 });

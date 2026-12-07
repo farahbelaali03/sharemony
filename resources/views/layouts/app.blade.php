@@ -24,6 +24,7 @@
         ['Mes réservations', '/Reservations/mesReservations', 'Reservations/mes*'],
         ['Mes annonces', '/Objets/mesAnnonces', 'Objets/mesAnnonces*'],
         ['Demandes reçues', '/Reservations/demandes', 'Reservations/demandes*'],
+        ['Messagerie', '/Messages', 'Messages*'], // Chaimaa, EF-20
     ];
 
     $liens = match ($role) {

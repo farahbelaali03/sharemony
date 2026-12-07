@@ -74,6 +74,10 @@
                     @if ($peutReserver)
                         <a class="bouton bouton-plein bouton-large" href="{{ $lienReservation }}">Réserver</a>
                     @endif
+                    {{-- Messagerie (Chaimaa, EF-20) : question au propriétaire avant de réserver --}}
+                    @if (! $estMonAnnonce && ! auth()->user()?->estAdmin())
+                        <a class="bouton bouton-large" style="margin-top:8px" href="{{ url('/Messages/'.$objet->id.'/'.$objet->id_partenaire) }}">Poser une question</a>
+                    @endif
                     @if (! $encoreDisponible)
                         <p class="muet petit fiche-note">Cette annonce n'est plus disponible à la location.</p>
                     @endif
