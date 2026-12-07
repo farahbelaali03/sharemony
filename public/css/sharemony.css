@@ -20,7 +20,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-body { margin: 0; background: var(--fond); color: var(--charbon); font-family: var(--police); font-size: 15px; line-height: 1.5; }
+html { overflow-x: hidden; }
+body { margin: 0; background: var(--fond); color: var(--charbon); font-family: var(--police); font-size: 15px; line-height: 1.5; overflow-x: hidden; }
 
 h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
 h1 { font-size: 2.4rem; }
@@ -37,7 +38,7 @@ img { max-width: 100%; display: block; }
 /* ---------- En-tête ---------- */
 .entete { position: sticky; top: 0; z-index: 50; background: var(--fond); border-bottom: 1px solid var(--lin); }
 .entete-interieur { position: relative; display: flex; align-items: center; gap: 32px; min-height: 76px; }
-.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
 .logo-texte { font-family: var(--police-logo); font-size: 1.9rem; font-weight: 700; letter-spacing: -.5px; }
 .logo-texte span { color: var(--laiton); }
 
@@ -50,13 +51,13 @@ img { max-width: 100%; display: block; }
 .menu-compte .compte-nom { color: var(--charbon); font-weight: 600; }
 .menu-compte a.bouton-plein { color: #fff; }
 
-.icone-lien { position: relative; display: inline-flex; color: var(--charbon) !important; }
-.pastille { position: absolute; top: -7px; right: -9px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--rouge); color: #fff; font-size: .65rem; font-weight: 700; line-height: 16px; text-align: center; } /* nombre de notifications non lues (BA-04) */
+.icone-lien { position: relative; display: inline-flex; align-items: center; color: var(--charbon) !important; }
+.pastille { position: absolute; top: -7px; right: -9px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--rouge); color: #fff; font-size: .65rem; font-weight: 700; line-height: 16px; text-align: center; }
 .form-deconnexion { margin: 0; }
 .lien-bouton { background: none; border: 0; padding: 0; font: inherit; color: var(--taupe); cursor: pointer; }
 .lien-bouton:hover { color: var(--charbon); }
 
-.menu-bouton { display: none; margin-left: auto; background: none; border: 1.5px solid var(--charbon); border-radius: 8px; padding: 4px 12px; font-size: 1.2rem; cursor: pointer; }
+.menu-bouton { display: none; margin-left: auto; background: none; border: 1.5px solid var(--charbon); border-radius: 8px; padding: 6px 12px; font-size: 1.2rem; line-height: 1; cursor: pointer; }
 
 /* ---------- Boutons ---------- */
 .bouton { display: inline-block; padding: 10px 22px; border: 1.5px solid var(--charbon); border-radius: 999px; background: #fff; color: var(--charbon); font: inherit; font-weight: 700; text-decoration: none; text-align: center; cursor: pointer; }
@@ -101,21 +102,10 @@ img { max-width: 100%; display: block; }
 .contenu { min-height: 60vh; padding: 32px 0 0; }
 .pied { margin-top: 64px; border-top: 1px solid var(--lin); padding: 28px 0; color: var(--taupe); font-size: .9rem; }
 .pied-interieur { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-.pied-liens { display: flex; gap: 24px; }
+.pied-liens { display: flex; flex-wrap: wrap; gap: 24px; }
 .pied-liens a { text-decoration: none; }
 
-/* ---------- Téléphone ---------- */
-@media (max-width: 860px) {
-    .menu-bouton { display: block; }
-    .menu { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: flex-start; gap: 16px; padding: 16px 24px 24px; background: var(--fond); border-bottom: 1px solid var(--lin); }
-    .menu.ouvert { display: flex; }
-    .menu-liens { flex-direction: column; align-items: flex-start; gap: 14px; }
-    .menu-compte { margin-left: 0; flex-wrap: wrap; }
-    h1 { font-size: 1.9rem; }
-}
-
-
-/* ---------- Charte des maquettes finales (mêmes noms de variables et de classes) ---------- */
+/* ---------- Charte des maquettes finales ---------- */
 h1, h2 { font-family: var(--police-logo); font-weight: 600; letter-spacing: -.01em; }
 h1 { font-size: 2.75rem; line-height: 1.12; text-wrap: balance; }
 h2 { font-size: 1.7rem; }
@@ -128,7 +118,8 @@ h3 { font-size: 1.05rem; font-weight: 600; }
 .logo-texte { font-size: 1.7rem; font-weight: 600; letter-spacing: -.02em; }
 .menu { display: contents; }
 .menu-liens { justify-content: center; gap: 28px; font-weight: 500; }
-.menu-liens a, .menu-compte a, .menu-compte .bouton { white-space: nowrap; } /* menu unique du membre : tout sur une ligne */
+.menu-liens a, .menu-compte a, .menu-compte .bouton { white-space: nowrap; }
+
 @media (min-width: 861px) and (max-width: 1400px) {
     .entete-interieur { grid-template-columns: auto 1fr auto; gap: 20px; }
     .menu-liens { gap: 18px; }
@@ -139,6 +130,7 @@ h3 { font-size: 1.05rem; font-weight: 600; }
     .menu-liens { gap: 14px; font-size: .9rem; }
     .menu-compte .compte-nom, .menu-compte .icone-lien { display: none; }
 }
+
 .menu-liens a, .menu-compte a, .lien-bouton { color: var(--muet); font-weight: 500; }
 .menu-liens a { padding: 4px 0; }
 .menu-liens a.actif { color: var(--charbon); font-weight: 600; box-shadow: 0 2px 0 var(--laiton); }
@@ -157,13 +149,34 @@ h3 { font-size: 1.05rem; font-weight: 600; }
 .pied-interieur > :last-child { text-align: right; }
 .pied-liens { gap: 28px; }
 
+/* ---------- Tablette et téléphone (<= 860px) ---------- */
 @media (max-width: 860px) {
-    .entete-interieur { display: flex; min-height: 64px; }
-    .menu { display: none; }
+    .menu-bouton { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; min-width: 44px; }
+    .entete-interieur { display: flex; justify-content: space-between; min-height: 64px; }
+    .menu { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 16px; padding: 16px 24px 24px; background: var(--fond); border-bottom: 1px solid var(--lin); box-shadow: 0 12px 28px rgba(42, 39, 36, 0.12); max-height: calc(100vh - 64px); overflow-y: auto; z-index: 60; }
     .menu.ouvert { display: flex; }
-    .menu-liens { justify-content: flex-start; }
+    .menu-liens { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 6px; }
+    .menu-liens a { padding: 8px 0; border-bottom: 1px solid var(--pierre); }
+    .menu-liens a:last-child { border-bottom: 0; }
     .menu-liens a.actif { box-shadow: none; text-decoration: underline; text-decoration-color: var(--laiton); text-underline-offset: 6px; }
+    .menu-compte { margin-left: 0; padding-top: 12px; border-top: 1px solid var(--lin); flex-wrap: wrap; justify-content: flex-start; gap: 12px 16px; }
+    .menu-compte a.bouton-petit { width: 100%; }
     h1 { font-size: 2rem; }
-    .pied-interieur { grid-template-columns: 1fr; height: auto; gap: 8px; padding: 20px 0; }
+    h2 { font-size: 1.45rem; }
+    .contenu { padding-top: 24px; }
+    .pied { margin-top: 56px; }
+    .pied-interieur { grid-template-columns: 1fr; height: auto; gap: 10px; padding: 20px 0; }
+    .pied-liens { gap: 12px 20px; }
     .pied-interieur > :last-child { text-align: left; }
+}
+
+/* ---------- Petit téléphone (<= 420px, ex. 375px) ---------- */
+@media (max-width: 420px) {
+    .conteneur { padding: 0 16px; }
+    .logo img { width: 22px; height: 34px; }
+    .logo-texte { font-size: 1.45rem; }
+    .menu { padding: 14px 16px 20px; }
+    h1 { font-size: 1.7rem; }
+    h2 { font-size: 1.3rem; }
+    .bouton { padding: 0 18px; font-size: .9rem; }
 }
