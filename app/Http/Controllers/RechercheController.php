@@ -3,14 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\RechercheRequest;
+use App\Models\Avis;
 use App\Models\Categorie;
 use App\Models\Objet;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
-use App\Models\Avis;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class RechercheController extends Controller
@@ -104,7 +104,7 @@ class RechercheController extends Controller
         return (int) Carbon::parse($debut)->startOfDay()->diffInDays(Carbon::parse($fin)->startOfDay()) + 1;
     }
 
-    // Données d'un objet pour la liste et la carte (jamais de coordonnées personnelles : RG-06).
+    // Données d'un objet pour la liste et la carte (coordonnées arrondies : RG-06).
     private function versTableau(Objet $objet, array $filtres, ?int $jours): array
     {
         $photo = $objet->photos->first();
@@ -130,8 +130,8 @@ class RechercheController extends Controller
             'livraison' => (bool) $objet->livraison_possible,
             'premium' => (bool) $objet->est_premium,
             'photo' => $photo ? url('/Photos/'.$photo->id) : null,
-            'latitude' => $objet->latitude !== null ? (float) $objet->latitude : null,
-            'longitude' => $objet->longitude !== null ? (float) $objet->longitude : null,
+            'latitude' => $objet->latitude !== null ? round((float) $objet->latitude, 2) : null,
+            'longitude' => $objet->longitude !== null ? round((float) $objet->longitude, 2) : null,
             'lien' => $lien,
         ];
     }

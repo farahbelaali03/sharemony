@@ -20,7 +20,7 @@ class CarteTest extends TestCase
             ->assertSee('id="carte"', false);
     }
 
-    // EF-15 : la fiche d'un objet géolocalisé contient sa position.
+    // EF-15 : la fiche d'un objet géolocalisé contient sa position arrondie à 2 décimales (RG-06).
     public function test_la_fiche_affiche_la_carte_de_l_objet(): void
     {
         $objet = Objet::factory()->create(['latitude' => 35.5785, 'longitude' => -5.3684]);
@@ -28,7 +28,22 @@ class CarteTest extends TestCase
         $this->get('/Annonces/'.$objet->id)
             ->assertOk()
             ->assertSee('id="carte-fiche"', false)
-            ->assertSee('data-latitude="35.5785000"', false);
+            ->assertSee('data-latitude="35.58"', false);
+    }
+
+    // RG-06 : les coordonnées renvoyées par la recherche sont arrondies à 2 décimales et nulles si absentes.
+    public function test_le_filtrage_renvoie_des_coordonnees_arrondies(): void
+    {
+        $avecPosition = Objet::factory()->create(['latitude' => 35.5785, 'longitude' => -5.3684]);
+        $sansPosition = Objet::factory()->create(['latitude' => null, 'longitude' => null]);
+
+        $reponse = $this->getJson('/Recherche/filtrer')->assertOk();
+        $objets = collect($reponse->json('objets'))->keyBy('id');
+
+        $this->assertSame(35.58, $objets[$avecPosition->id]['latitude']);
+        $this->assertSame(-5.37, $objets[$avecPosition->id]['longitude']);
+        $this->assertNull($objets[$sansPosition->id]['latitude']);
+        $this->assertNull($objets[$sansPosition->id]['longitude']);
     }
 
     // S-03 : un titre contenant du HTML est échappé dans la page (et inséré avec textContent côté script).

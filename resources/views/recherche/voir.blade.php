@@ -99,6 +99,12 @@
             </a>
             <div>
                 <p class="muet petit">{{ $objet->ville }}. L'adresse précise est communiquée après confirmation de la réservation.</p>
+                @if ($objet->latitude !== null && $objet->longitude !== null)
+                    <div id="carte-fiche" class="carte-fiche"
+                         data-latitude="{{ round((float) $objet->latitude, 2) }}"
+                         data-longitude="{{ round((float) $objet->longitude, 2) }}"
+                         data-titre="{{ $objet->titre }}" hidden></div>
+                @endif
             </div>
         </div>
 
@@ -126,3 +132,6 @@
     </div>
 @endsection
 
+@push('scripts')
+    @includeIf('partials.carte-scripts')
+@endpush

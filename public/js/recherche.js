@@ -153,6 +153,7 @@
         }
 
         afficherPagination(donnees.page, donnees.dernierePage);
+        document.dispatchEvent(new CustomEvent('resultats:maj', { detail: donnees.objets || [] }));
     }
 
     function charger() {
