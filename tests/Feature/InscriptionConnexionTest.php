@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Utilisateur;
+use App\Mail\CodeConnexion;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
@@ -16,10 +18,13 @@ class InscriptionConnexionTest extends TestCase
     {
         return array_merge([
             'surnom' => 'amal',
+            'nom' => 'Mnahaj',
+            'prenom' => 'Amal',
             'email' => 'amal@example.com',
             'mot_de_passe' => 'motdepasse123',
             'mot_de_passe_confirmation' => 'motdepasse123',
-            'role' => 'client',
+            'telephone' => '0612345678',
+            'adresse' => '12, rue Mohammed V',
             'ville' => 'Tétouan',
         ], $surcharge);
     }
@@ -30,18 +35,19 @@ class InscriptionConnexionTest extends TestCase
             'surnom' => 'amal',
             'email' => 'amal@example.com',
             'mot_de_passe' => 'motdepasse123',
-            'role' => 'client',
+            'role' => 'membre',
         ], $surcharge));
     }
 
     public function test_inscription_valide_cree_un_compte(): void
     {
         $this->post('/Utilisateurs/inscription', $this->donneesInscription())
+            ->assertSessionHasNoErrors()
             ->assertRedirect('/');
 
         $this->assertDatabaseHas('utilisateur', [
             'email' => 'amal@example.com',
-            'role' => 'client',
+            'role' => 'membre',
         ]);
     }
 
@@ -74,26 +80,29 @@ class InscriptionConnexionTest extends TestCase
         $this->assertDatabaseCount('utilisateur', 0);
     }
 
-    public function test_inscription_admin_refusee(): void
+    // Le rôle n'est plus choisi : un champ « role » ajouté à la main est ignoré.
+    public function test_inscription_ne_peut_pas_creer_un_admin(): void
     {
         $this->post('/Utilisateurs/inscription', $this->donneesInscription(['role' => 'admin']))
-            ->assertSessionHasErrors('role');
+            ->assertSessionHasNoErrors();
 
-        $this->assertDatabaseCount('utilisateur', 0);
+        $this->assertDatabaseHas('utilisateur', ['email' => 'amal@example.com', 'role' => 'membre']);
+        $this->assertDatabaseMissing('utilisateur', ['role' => 'admin']);
     }
 
-    public function test_connexion_valide(): void
+          public function test_connexion_valide(): void
     {
+        Mail::fake();
         $this->creerUtilisateur();
 
         $this->post('/Utilisateurs/connexion', [
             'email' => 'amal@example.com',
             'mot_de_passe' => 'motdepasse123',
-        ])->assertRedirect();
+        ])->assertRedirect('/Utilisateurs/code');
 
-        $this->assertAuthenticated();
+        $this->assertGuest();
+        Mail::assertSent(CodeConnexion::class);
     }
-
     public function test_mauvais_mot_de_passe_refuse(): void
     {
         $this->creerUtilisateur();
@@ -125,18 +134,18 @@ class InscriptionConnexionTest extends TestCase
         $this->get('/test-protege')->assertRedirect(route('login'));
     }
 
-    public function test_partenaire_refuse_sur_route_client(): void
+    public function test_admin_refuse_sur_route_membre(): void
     {
-        Route::middleware(['auth', 'role:client'])->get('/test-client', fn () => 'ok');
+        Route::middleware(['auth', 'role:membre'])->get('/test-membre', fn () => 'ok');
 
-        $partenaire = $this->creerUtilisateur(['role' => 'partenaire']);
+        $admin = $this->creerUtilisateur(['role' => 'admin']);
 
-        $this->actingAs($partenaire)->get('/test-client')->assertForbidden();
+        $this->actingAs($admin)->get('/test-membre')->assertForbidden();
     }
 
     public function test_compte_desactive_refuse_sur_route_protegee(): void
     {
-        Route::middleware(['auth', 'role:client'])->get('/test-desactive', fn () => 'ok');
+        Route::middleware(['auth', 'role:membre'])->get('/test-desactive', fn () => 'ok');
 
         $inactif = $this->creerUtilisateur(['actif' => false]);
 

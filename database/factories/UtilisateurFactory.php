@@ -12,17 +12,19 @@ class UtilisateurFactory extends Factory
     public function definition(): array
     {
         return [
-            'surnom' => fake()->userName(),
+            'surnom' => fake()->unique()->userName(),
+            'nom' => fake()->lastName(),
+            'prenom' => fake()->firstName(),
             'email' => fake()->unique()->safeEmail(),
-            'mot_de_passe' => 'password1234',
-            'role' => 'client',
+            'mot_de_passe' => 'password1234', // haché automatiquement par le cast
+            'role' => 'membre',
             'ville' => 'Tétouan',
             'actif' => true,
         ];
     }
 
-    public function partenaire(): static
+    public function admin(): static
     {
-        return $this->state(['role' => 'partenaire']);
+        return $this->state(['role' => 'admin']);
     }
 }

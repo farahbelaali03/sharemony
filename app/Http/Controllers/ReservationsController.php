@@ -14,17 +14,17 @@ use Illuminate\Validation\ValidationException;
 
 class ReservationsController extends Controller
 {
-    public function afficherReservation(Objet $objet)
+    public function afficherReservation(Request $request, Objet $objet)
     {
         abort_unless($objet->statut === 'active', 404);
-
+        abort_if($request->user()->possede($objet), 403);
         return view('reservations.reserver', compact('objet'));
     }
 
     public function reserver(ReserverRequest $request, Objet $objet, Agent $agent)
     {
         abort_unless($objet->statut === 'active', 404);
-
+        abort_if($request->user()->possede($objet), 403);
         $donnees = $request->validated();
         $debut = Carbon::parse($donnees['debut'])->startOfDay();
         $fin = Carbon::parse($donnees['fin'])->startOfDay();
@@ -74,7 +74,7 @@ class ReservationsController extends Controller
 
     public function mesReservations(Request $request)
     {
-        $reservations = Reservation::with('objet')
+        $reservations = Reservation::with('objet.partenaire')
             ->where('id_client', $request->user()->id)
             ->orderByDesc('date_debut')
             ->paginate(10);
@@ -86,6 +86,7 @@ class ReservationsController extends Controller
     {
         $demandes = Reservation::with(['objet', 'client'])
             ->whereHas('objet', fn ($q) => $q->where('id_partenaire', $request->user()->id))
+            ->orderByRaw("statut = 'en_attente' desc") // les demandes à traiter en premier
             ->orderByDesc('date_debut')
             ->paginate(10);
 
@@ -110,5 +111,16 @@ class ReservationsController extends Controller
         $reservation->save();
 
         return back()->with('succes', 'Demande refusée.');
+    }
+        // POST /Reservations/annuler/{reservation} : RG-07
+    public function annuler(Reservation $reservation)
+    {
+        Gate::authorize('annuler', $reservation);
+
+        $reservation->statut = 'annulee';
+        $reservation->save();
+
+        return redirect()->route('reservations.mes')
+            ->with('succes', 'Réservation annulée. Les dates sont de nouveau libres.');
     }
 }

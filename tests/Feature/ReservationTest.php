@@ -104,11 +104,43 @@ class ReservationTest extends TestCase
         $this->assertDatabaseHas('reservation', ['prix_total' => '75.00']);
     }
 
-    public function test_partenaire_ne_peut_pas_reserver(): void
+    // Un membre ne peut pas réserver sa propre annonce.
+    public function test_pas_de_reservation_de_sa_propre_annonce(): void
     {
-        $partenaire = Utilisateur::factory()->partenaire()->create();
+        $proprietaire = $this->objet->partenaire;
 
-        $this->actingAs($partenaire)
+        $this->actingAs($proprietaire)
+            ->get("/Reservations/reserver/{$this->objet->id}")
+            ->assertForbidden();
+
+        $this->actingAs($proprietaire)
+            ->post("/Reservations/reserver/{$this->objet->id}", [
+                'debut' => $this->jour(10),
+                'fin' => $this->jour(12),
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('reservation', 0);
+    }
+
+    // Un membre qui publie des annonces peut aussi réserver celle d'un autre.
+    public function test_un_proprietaire_peut_reserver_l_annonce_d_un_autre(): void
+    {
+        $autreObjet = Objet::factory()->create();
+
+        $this->actingAs($autreObjet->partenaire)
+            ->post("/Reservations/reserver/{$this->objet->id}", [
+                'debut' => $this->jour(10),
+                'fin' => $this->jour(12),
+            ])
+            ->assertRedirect('/Reservations/mesReservations');
+
+        $this->assertDatabaseHas('reservation', ['id_client' => $autreObjet->id_partenaire]);
+    }
+
+    public function test_admin_ne_peut_pas_reserver(): void
+    {
+        $this->actingAs(Utilisateur::factory()->admin()->create())
             ->post("/Reservations/reserver/{$this->objet->id}", [
                 'debut' => $this->jour(10),
                 'fin' => $this->jour(12),
@@ -119,7 +151,7 @@ class ReservationTest extends TestCase
     public function test_accepter_reserve_au_proprietaire(): void
     {
         $reservation = $this->reservationExistante($this->jour(10), $this->jour(12), 'en_attente');
-        $autrePartenaire = Utilisateur::factory()->partenaire()->create();
+        $autrePartenaire = Utilisateur::factory()->create();
 
         $this->actingAs($autrePartenaire)
             ->post("/Reservations/accepter/{$reservation->id}")
@@ -141,5 +173,19 @@ class ReservationTest extends TestCase
             ->assertForbidden();
 
         $this->assertEquals('confirmee', $reservation->fresh()->statut);
+    }
+
+    public function test_sans_livraison_adresse_vide_acceptee(): void
+    {
+        $this->actingAs($this->client)
+            ->post("/Reservations/reserver/{$this->objet->id}", [
+                'debut' => $this->jour(10),
+                'fin' => $this->jour(12),
+                'livraison' => 0,
+                'adresse_livraison' => '',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('reservation', 1);
     }
 }

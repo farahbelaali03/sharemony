@@ -8,7 +8,11 @@
 
 @section('contenu')
     @php
-        $peutReserver = ! auth()->check() || auth()->user()->role === 'client';
+        // Tout membre peut réserver, sauf sa propre annonce ; l'admin ne réserve pas.
+        $estMonAnnonce = auth()->check() && auth()->user()->possede($objet);
+        // une annonce dont la période de disponibilité est finie ne se réserve plus
+        $encoreDisponible = $objet->date_fin_dispo->gte(today());
+        $peutReserver = $encoreDisponible && (! auth()->check() || (auth()->user()->estMembre() && ! $estMonAnnonce));
         $lienReservation = url('/Reservations/reserver/'.$objet->id).($periode ? '?'.http_build_query($periode) : '');
         $lienRetour = url('/Recherche').($periode ? '?'.http_build_query(array_merge(['ville' => $objet->ville], $periode)) : '');
         $surnom = $objet->partenaire?->surnom;
@@ -69,7 +73,13 @@
 
                     @if ($peutReserver)
                         <a class="bouton bouton-plein bouton-large" href="{{ $lienReservation }}">Réserver</a>
-                        <a class="bouton bouton-large" href="{{ url('/Messages/'.$objet->id.'/'.$objet->id_partenaire) }}">Poser une question à {{ $surnom }}</a>
+                    @endif
+                    @if (! $encoreDisponible)
+                        <p class="muet petit fiche-note">Cette annonce n'est plus disponible à la location.</p>
+                    @endif
+                    @if ($estMonAnnonce)
+                        <a class="bouton bouton-plein bouton-large" href="{{ url('/Objets/modifier/'.$objet->id) }}">Modifier mon annonce</a>
+                        <p class="muet petit fiche-note">C'est votre annonce : vous ne pouvez pas la réserver.</p>
                     @endif
                     @guest
                         <p class="muet petit fiche-note">La consultation est libre ; la réservation demande une connexion.</p>
@@ -79,21 +89,15 @@
         </div>
 
         <div class="fiche-bas">
-            <a class="fiche-proprietaire" href="{{ url('/Partenaires/'.$objet->id_partenaire) }}">
+            <a class="fiche-proprietaire" href="{{ url('/Membres/'.$objet->id_partenaire) }}">
                 <span class="avatar">{{ mb_strtoupper(mb_substr((string) $surnom, 0, 1)) }}</span>
                 <span>
                     <strong class="fiche-proprietaire-nom">{{ $surnom }}</strong><br>
-                    Sympathie <x-etoiles :note="$objet->note_partenaire" />
+                    Sympathie <x-etoiles :note="$objet->note_partenaire" /><br>
+                    <span class="muet petit">Voir le profil →</span>
                 </span>
             </a>
-
-            {{-- Position de l'objet : carte Leaflet (branche feature/carte). Jamais l'adresse du propriétaire (RG-06). --}}
             <div>
-                @if ($objet->latitude !== null && $objet->longitude !== null)
-                    <div id="carte-fiche" class="carte carte-fiche" hidden
-                         data-latitude="{{ $objet->latitude }}" data-longitude="{{ $objet->longitude }}"
-                         data-titre="{{ $objet->titre }}"></div>
-                @endif
                 <p class="muet petit">{{ $objet->ville }}. L'adresse précise est communiquée après confirmation de la réservation.</p>
             </div>
         </div>
@@ -122,6 +126,3 @@
     </div>
 @endsection
 
-@push('scripts')
-    @includeIf('partials.carte-scripts')
-@endpush

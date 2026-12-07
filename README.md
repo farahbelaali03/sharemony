@@ -1,58 +1,103 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sharemony
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sharemony est une application web de location d'instruments de musique entre particuliers. Chaque membre peut publier ses instruments et louer ceux des autres : il recherche par ville et par dates, puis envoie une demande de réservation.
 
-## About Laravel
+**Version actuelle :** alpha (v0.1.3-alpha)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Technologies
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Élément | Choix |
+|---|---|
+| Framework | Laravel 13, architecture MVC |
+| Langage | PHP 8.4 |
+| Base de données | MySQL (XAMPP) |
+| Vues | Blade, CSS et JavaScript sans framework |
+| Tests | PHPUnit (tests Feature) |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Fonctionnalités de la version alpha
 
-## Learning Laravel
+- Inscription, connexion et déconnexion : un seul compte pour louer et publier
+- Un membre ne peut pas réserver sa propre annonce
+- « Mes annonces » : modification et archivage
+- Option premium d'une annonce (7, 15 ou 30 jours)
+- Recherche par ville, dates, catégorie, prix et note, avec pagination
+- Fiche d'une annonce
+- Réservation d'un objet, puis acceptation ou refus par le partenaire
+- Fiche du client (surnom, note, avis, objets loués) depuis les demandes reçues
+- Pages d'erreur en français (403, 404, 419, 429, 500)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Prérequis
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.4
+- Composer
+- XAMPP (Apache et MySQL)
+- Git
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Installation
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/farahbelaali03/sharemony.git
+cd sharemony
+composer install
+copy .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Démarrer Apache et MySQL dans XAMPP, puis créer une base vide `sharemony` dans phpMyAdmin (interclassement `utf8mb4_unicode_ci`).
 
-## Contributing
+```bash
+php artisan migrate --seed
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+L'application est alors disponible sur http://127.0.0.1:8000
 
-## Code of Conduct
+## Comptes de démonstration
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Mot de passe pour tous les comptes : `password1234`
 
-## Security Vulnerabilities
+| Rôle | Email |
+|---|---|
+| Membre (annonces et réservations) | farah@sharemony.test |
+| Membre (annonces et réservations) | souraya@sharemony.test |
+| Membre (annonces et réservations) | chaimaa@sharemony.test |
+| Membre (annonces et réservations) | amal@sharemony.test |
+| Administrateur | admin@sharemony.test |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Tests
 
-## License
+Créer une base vide `sharemony_test` dans phpMyAdmin, puis :
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan test
+```
+
+## Structure du projet
+
+```
+app/
+  Http/Controllers/   Contrôleurs (Objets, Premium, Photos, Réservations…)
+  Http/Requests/      Validation des formulaires
+  Models/             Modèles Eloquent
+database/
+  migrations/         Création des tables
+  seeders/            Données de démonstration
+public/
+  css/  js/  images/  Fichiers statiques
+resources/views/      Vues Blade
+routes/web.php        Routes de l'application
+tests/Feature/        Tests fonctionnels
+```
+
+## Organisation du dépôt
+
+- `main` : versions livrées (alpha, bêta, finale)
+- `develop` : branche d'intégration
+- `feature/<module>` : une branche par module, fusionnée dans `develop` par pull request
+
+## Équipe
+
+- Farah Bel Aali : cheffe de projet, annonces et premium
+- Amal Mnahaj : comptes et réservations
+- Souraya Lazaar : gabarit, recherche et fiches
+- Chaimaa Racile : données de test, sécurité et tests

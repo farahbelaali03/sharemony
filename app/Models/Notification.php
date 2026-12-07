@@ -16,12 +16,23 @@ class Notification extends Model
     {
         return [
             'lue' => 'boolean',
-            'date_envoi' => 'datetime',
+            'date_creation' => 'datetime',
         ];
     }
 
     public function utilisateur()
     {
         return $this->belongsTo(Utilisateur::class, 'id_utilisateur');
+    }
+
+    // Convention des messages : « Titre : détail ». Le titre est affiché en gras (maquette 21).
+    public function titre(): string
+    {
+        return str_contains($this->message, ' : ') ? strstr($this->message, ' : ', true) : $this->message;
+    }
+
+    public function detail(): string
+    {
+        return str_contains($this->message, ' : ') ? substr(strstr($this->message, ' : '), 3) : '';
     }
 }

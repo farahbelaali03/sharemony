@@ -29,7 +29,7 @@
 .grille-cartes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
 .carte-objet { display: block; text-decoration: none; }
 .carte-objet-photo { height: 345px; margin-bottom: 14px; background: var(--pierre); border-radius: 14px; overflow: hidden; }
-.carte-objet-photo img { width: 100%; height: 100%; object-fit: cover; filter: sepia(.1) brightness(1.02); }
+.carte-objet-photo img { width: 100%; height: 100%; object-fit: contain; filter: sepia(.1) brightness(1.02); }
 .carte-objet-corps p { margin: 0 0 4px; }
 .carte-objet-titre { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .carte-objet-titre h3 { margin: 0; }
@@ -59,7 +59,7 @@
 .resultat { display: grid; grid-template-columns: 136px 1fr auto; gap: 24px; align-items: center; padding: 22px 0; border-top: 1px solid var(--lin); text-decoration: none; }
 #liste-resultats .resultat:first-child { border-top: 0; padding-top: 0; }
 .resultat-photo { width: 136px; height: 150px; background: var(--pierre); border-radius: 14px; overflow: hidden; }
-.resultat-photo img { width: 100%; height: 100%; object-fit: cover; filter: sepia(.1) brightness(1.02); }
+.resultat-photo img { width: 100%; height: 100%; object-fit: contain; filter: sepia(.1) brightness(1.02); }
 .resultat-corps { display: flex; flex-direction: column; gap: 4px; }
 .resultat-meta { font-size: .9rem; font-weight: 600; color: var(--laiton-fonce); margin: 0; }
 .resultat-titre { font-family: var(--police); font-size: 1.2rem; margin: 0; }

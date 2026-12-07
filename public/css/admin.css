@@ -1,0 +1,39 @@
+/* Espace administrateur : tableau de bord, catégories, comptes, annonces */
+.page-admin { max-width: 1100px; }
+.page-admin h1 { margin: 0 0 4px; }
+.admin-retour { display: inline-block; margin-bottom: 16px; text-decoration: none; }
+
+.admin-onglets { display: flex; gap: 24px; margin: 20px 0 28px; border-bottom: 1px solid var(--lin); }
+.admin-onglets a { padding: 8px 0; text-decoration: none; color: var(--muet); }
+.admin-onglets a.actif { color: var(--charbon); font-weight: 600; box-shadow: 0 2px 0 var(--laiton); }
+
+.admin-chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin: 24px 0; }
+.admin-chiffres a { display: flex; flex-direction: column; gap: 2px; padding: 18px; background: #fff; border: 1px solid var(--lin); border-radius: var(--rayon); text-decoration: none; color: var(--charbon); }
+.admin-chiffres a:hover { border-color: var(--charbon); }
+.admin-chiffres strong { font-size: 1.6rem; }
+
+.admin-filtres { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 20px; }
+.admin-filtres .entree { width: auto; min-width: 240px; }
+
+.admin-tableau { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--lin); border-radius: var(--rayon); overflow: hidden; }
+.admin-tableau th, .admin-tableau td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--lin); vertical-align: middle; }
+.admin-tableau th { font-size: .85rem; color: var(--muet); font-weight: 600; background: var(--pierre); }
+.admin-tableau tr:last-child td { border-bottom: 0; }
+.admin-tableau form { display: flex; gap: 8px; align-items: center; margin: 0; }
+.admin-tableau .entree { padding: 6px 10px; }
+
+.etat-actif { color: var(--vert); font-weight: 600; }
+.etat-inactif { color: var(--rouge); font-weight: 600; }
+.statut-active { color: var(--vert); }
+.statut-archivee { color: var(--muet); }
+.statut-retiree { color: var(--rouge); }
+
+.bouton-danger { border-color: var(--rouge); color: var(--rouge); }
+.bouton-danger:hover { background: #F6E4E0; }
+
+/* sur téléphone, le tableau défile horizontalement */
+.admin-defile { overflow-x: auto; }
+@media (max-width: 700px) {
+    .admin-filtres .entree { min-width: 0; width: 100%; }
+    .admin-tableau { min-width: 640px; }
+}

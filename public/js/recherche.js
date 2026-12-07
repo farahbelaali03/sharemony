@@ -153,9 +153,6 @@
         }
 
         afficherPagination(donnees.page, donnees.dernierePage);
-
-        // La carte (carte.js) écoute cet évènement et replace les points.
-        document.dispatchEvent(new CustomEvent('resultats:maj', { detail: donnees.objets }));
     }
 
     function charger() {

@@ -14,7 +14,7 @@ class ObjetFactory extends Factory
     public function definition(): array
     {
         return [
-            'id_partenaire' => Utilisateur::factory()->partenaire(),
+            'id_partenaire' => Utilisateur::factory(),
             'id_categorie' => Categorie::factory(),
             'titre' => 'Guitare acoustique',
             'marque' => 'Yamaha',

@@ -13,15 +13,14 @@ class Utilisateur extends Authenticatable
 
     public $timestamps = false;
 
-    protected $fillable = ['email', 'mot_de_passe', 'role', 'surnom', 'nom', 'telephone', 'adresse', 'ville', 'actif'];
+    protected $fillable = ['email', 'mot_de_passe', 'role', 'surnom', 'prenom', 'nom', 'telephone', 'adresse', 'ville', 'actif'];
 
-    protected $hidden = ['mot_de_passe', 'code_2fa'];
+    protected $hidden = ['mot_de_passe'];
 
     protected function casts(): array
     {
         return [
             'mot_de_passe' => 'hashed',
-            'code_2fa_expire' => 'datetime',
             'actif' => 'boolean',
             'date_inscription' => 'datetime',
         ];
@@ -32,14 +31,21 @@ class Utilisateur extends Authenticatable
         return 'mot_de_passe';
     }
 
-    public function estPartenaire(): bool
+    // Un membre peut à la fois réserver (client) et publier (partenaire).
+    public function estMembre(): bool
     {
-        return $this->role === 'partenaire';
+        return $this->role === 'membre';
     }
 
-    public function estClient(): bool
+    public function estAdmin(): bool
     {
-        return $this->role === 'client';
+        return $this->role === 'admin';
+    }
+
+    // Vrai si l'objet est une annonce de ce compte.
+    public function possede(Objet $objet): bool
+    {
+        return (int) $objet->id_partenaire === (int) $this->id;
     }
 
     public function objets()
@@ -50,5 +56,10 @@ class Utilisateur extends Authenticatable
     public function reservations()
     {
         return $this->hasMany(Reservation::class, 'id_client');
+    }
+
+    public function notifications()
+    {
+        return $this->hasMany(Notification::class, 'id_utilisateur');
     }
 }

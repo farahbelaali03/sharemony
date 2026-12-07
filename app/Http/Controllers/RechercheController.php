@@ -47,13 +47,15 @@ class RechercheController extends Controller
         ]);
     }
 
-        /**
+    /**
      * Fiche annonce (EF-16) : photos, prix, caution, disponibilité, propriétaire et avis publiés.
      */
     public function voir(Request $request, Objet $objet)
     {
         // RG-11 : une annonce archivée ou retirée n'est plus consultable.
         abort_unless($objet->statut === 'active', 404);
+        // annonce d'un compte désactivé : plus consultable
+        abort_unless($objet->partenaire?->actif, 404);
 
         $objet = Objet::query()
             ->avecNotes()
