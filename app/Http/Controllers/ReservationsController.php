@@ -112,4 +112,15 @@ class ReservationsController extends Controller
 
         return back()->with('succes', 'Demande refusée.');
     }
+        // POST /Reservations/annuler/{reservation} : RG-07
+    public function annuler(Reservation $reservation)
+    {
+        Gate::authorize('annuler', $reservation);
+
+        $reservation->statut = 'annulee';
+        $reservation->save();
+
+        return redirect()->route('reservations.mes')
+            ->with('succes', 'Réservation annulée. Les dates sont de nouveau libres.');
+    }
 }
