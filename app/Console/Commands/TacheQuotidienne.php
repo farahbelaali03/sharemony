@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Avis;
 use App\Models\Premium;
 use App\Models\Reservation;
 use App\Services\Agent;
@@ -15,13 +16,14 @@ class TacheQuotidienne extends Command
 {
     protected $signature = 'sharemony:quotidienne';
 
-    protected $description = 'Termine les locations échues, refuse les demandes expirées et arrête les premiums finis';
+    protected $description = 'Termine les locations échues, refuse les demandes expirées, arrête les premiums finis et publie les avis en attente';
 
     public function handle(Agent $agent): int
     {
         $this->info('Locations terminées : '.$this->terminerLocations($agent));
         $this->info('Demandes expirées refusées : '.$this->refuserDemandesExpirees($agent));
         $this->info('Premiums terminés : '.$this->terminerPremiums($agent));
+        $this->info('Avis publiés : '.$this->publierAvisEnAttente($agent));
 
         return self::SUCCESS;
     }
@@ -41,10 +43,10 @@ class TacheQuotidienne extends Command
             $titre = $reservation->objet->titre;
             $agent->notifier($reservation->client,
                 'Location terminée : « '.$titre.' ». Donnez votre avis sur l\'objet et le propriétaire.',
-                '/Reservations/mesReservations');
+                '/Avis/evaluer/'.$reservation->id);
             $agent->notifier($reservation->objet->partenaire,
                 'Location terminée : « '.$titre.' ». Donnez votre avis sur le client.',
-                '/Reservations/demandes');
+                '/Avis/evaluer/'.$reservation->id);
         }
 
         return $reservations->count();
@@ -89,5 +91,26 @@ class TacheQuotidienne extends Command
         }
 
         return $premiums->count();
+    }
+
+    // 4. avis toujours en attente une semaine après la fin de la location -> publie = 1 (RG-09)
+    // (l'autre personne n'a pas répondu à temps, l'avis reçu est quand même publié)
+    private function publierAvisEnAttente(Agent $agent): int
+    {
+        $avis = Avis::with('reservation.objet', 'auteur')
+            ->where('publie', false)
+            ->get()
+            ->filter(fn ($un) => today()->gte(Avis::dateLimite($un->reservation)));
+
+        foreach ($avis as $un) {
+            $un->publie = true;
+            $un->save();
+
+            $agent->notifier($un->auteur,
+                'Avis publié : « '.$un->reservation->objet->titre.' ». Votre avis est maintenant visible.',
+                '/Annonces/'.$un->reservation->id_objet);
+        }
+
+        return $avis->count();
     }
 }

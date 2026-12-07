@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Avis;
 use App\Models\Objet;
 use App\Models\Premium;
 use App\Models\Reservation;
@@ -47,8 +48,14 @@ class TacheQuotidienneTest extends TestCase
 
         $this->assertSame('terminee', $finie->fresh()->statut);
         $this->assertSame('confirmee', $enCours->fresh()->statut); // se termine aujourd'hui seulement
-        $this->assertDatabaseHas('notification', ['id_utilisateur' => $finie->id_client]);
-        $this->assertDatabaseHas('notification', ['id_utilisateur' => $objet->id_partenaire]);
+        $this->assertDatabaseHas('notification', [
+            'id_utilisateur' => $finie->id_client,
+            'lien' => '/Avis/evaluer/'.$finie->id,
+        ]);
+        $this->assertDatabaseHas('notification', [
+            'id_utilisateur' => $objet->id_partenaire,
+            'lien' => '/Avis/evaluer/'.$finie->id,
+        ]);
     }
 
     public function test_demande_en_attente_depassee_passe_a_refusee(): void
@@ -86,6 +93,58 @@ class TacheQuotidienneTest extends TestCase
             'id_utilisateur' => $objet->id_partenaire,
             'lien' => '/Objets/premium/'.$objet->id,
         ]);
+    }
+
+    private function avisEnAttente(Reservation $reservation): Avis
+    {
+        return Avis::create([
+            'id_reservation' => $reservation->id,
+            'id_auteur' => $reservation->id_client,
+            'type' => 'client_vers_partenaire',
+            'note_etat' => 4,
+            'note_sympathie' => 5,
+            'commentaire' => 'Très bon état.',
+            'publie' => false,
+        ]);
+    }
+
+    public function test_avis_en_attente_publie_une_semaine_apres_la_fin(): void
+    {
+        Carbon::setTestNow('2026-12-10 01:00:00');
+        $objet = Objet::factory()->create();
+        // fin le 3 : délai jusqu'au 9 inclus, publié le 10
+        $ancienne = $this->reservation($objet, 'terminee', '2026-12-01', '2026-12-03');
+        // fin le 4 : on peut encore répondre aujourd'hui
+        $recente = $this->reservation($objet, 'terminee', '2026-12-02', '2026-12-04');
+        $avisAncien = $this->avisEnAttente($ancienne);
+        $avisRecent = $this->avisEnAttente($recente);
+
+        $this->artisan('sharemony:quotidienne')
+            ->expectsOutput('Avis publiés : 1')
+            ->assertSuccessful();
+
+        $this->assertTrue($avisAncien->fresh()->publie);
+        $this->assertFalse($avisRecent->fresh()->publie);
+        $this->assertDatabaseHas('notification', [
+            'id_utilisateur' => $ancienne->id_client,
+            'lien' => '/Annonces/'.$objet->id,
+        ]);
+    }
+
+    public function test_avis_deja_publie_n_est_pas_notifie_une_seconde_fois(): void
+    {
+        Carbon::setTestNow('2026-12-10 01:00:00');
+        $objet = Objet::factory()->create();
+        $reservation = $this->reservation($objet, 'terminee', '2026-12-01', '2026-12-03');
+        $avis = $this->avisEnAttente($reservation);
+        $avis->publie = true;
+        $avis->save();
+
+        $this->artisan('sharemony:quotidienne')
+            ->expectsOutput('Avis publiés : 0')
+            ->assertSuccessful();
+
+        $this->assertDatabaseCount('notification', 0);
     }
 
     public function test_rien_a_faire_ne_cree_aucune_notification(): void
