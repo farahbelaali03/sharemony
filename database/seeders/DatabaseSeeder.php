@@ -17,6 +17,8 @@ class DatabaseSeeder extends Seeder
             ObjetSeeder::class,
             PremiumSeeder::class,
             ReservationSeeder::class,
+            MessageSeeder::class,
+            NotificationSeeder::class,
         ]);
     }
 }
