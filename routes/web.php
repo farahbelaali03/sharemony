@@ -113,6 +113,8 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 // --- Notifications (Chaimaa) ---
 Route::middleware('auth')->group(function () {
     Route::get('/Notifications', [NotificationsController::class, 'index'])->name('notifications.index');
+    Route::get('/Notifications/nonLues', [NotificationsController::class, 'nonLues'])
+        ->name('notifications.nonLues');
     Route::post('/Notifications/lire/{notification}', [NotificationsController::class, 'lire'])
         ->name('notifications.lire');
     Route::post('/Notifications/toutLire', [NotificationsController::class, 'toutLire'])
@@ -132,4 +134,6 @@ Route::middleware(['auth', 'role:membre'])->group(function () {
         ->whereNumber(['objet', 'utilisateur'])->name('messages.conversation');
     Route::post('/Messages/{objet}/{utilisateur}', [MessagesController::class, 'envoyer'])
         ->whereNumber(['objet', 'utilisateur'])->middleware('throttle:20,1'); // 20 messages par minute au plus
+    Route::get('/Messages/{objet}/{utilisateur}/nouveaux', [MessagesController::class, 'nouveaux'])
+        ->whereNumber(['objet', 'utilisateur'])->name('messages.nouveaux'); // AJAX de messages.js
 });

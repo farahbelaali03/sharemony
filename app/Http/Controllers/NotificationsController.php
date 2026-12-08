@@ -21,7 +21,19 @@ class NotificationsController extends Controller
 
         $nbNonLues = $request->user()->notifications()->where('lue', false)->count();
 
-        return view('notifications.index', compact('notifications', 'nonLues', 'nbNonLues'));
+        // Id de la notification la plus récente : notifications.js recharge la liste s'il change.
+        $dernierId = (int) $request->user()->notifications()->max('id');
+
+        return view('notifications.index', compact('notifications', 'nonLues', 'nbNonLues', 'dernierId'));
+    }
+
+    // Appel AJAX toutes les 20 s (public/js/notifications.js) : nombre de non lues pour la cloche.
+    public function nonLues(Request $request)
+    {
+        return response()->json([
+            'nbNonLues' => $request->user()->notifications()->where('lue', false)->count(),
+            'dernierId' => (int) $request->user()->notifications()->max('id'),
+        ]);
     }
 
     // Marque la notification comme lue puis ouvre son lien.

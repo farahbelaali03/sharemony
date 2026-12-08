@@ -6,6 +6,7 @@ use App\Mail\NouveauMessage;
 use App\Models\Message;
 use App\Models\Objet;
 use App\Models\Utilisateur;
+use App\Services\Agent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
@@ -77,6 +78,21 @@ class MessageTest extends TestCase
             ->assertSee('Réserver cet instrument');
     }
 
+    public function test_ouvrir_la_conversation_marque_la_notification_comme_lue(): void
+    {
+        $this->envoyer($this->membre, $this->proprietaire);
+        $this->assertSame(1, $this->proprietaire->notifications()->where('lue', false)->count());
+
+        // Une autre notification non lue (autre sujet) ne doit pas changer.
+        app(Agent::class)->notifier($this->proprietaire, 'Test : autre', '/Recherche');
+
+        $this->actingAs($this->proprietaire)->get($this->url($this->membre))->assertOk();
+
+        $this->assertSame(0, $this->proprietaire->notifications()
+            ->where('lien', $this->url($this->membre))->where('lue', false)->count());
+        $this->assertSame(1, $this->proprietaire->notifications()->where('lue', false)->count());
+    }
+
     public function test_une_autre_personne_ne_voit_pas_la_conversation(): void
     {
         $this->envoyer($this->membre, $this->proprietaire);
@@ -126,5 +142,51 @@ class MessageTest extends TestCase
         $this->actingAs($this->proprietaire)->get($this->url($this->membre))
             ->assertDontSee('<script>alert(1)</script>', false)
             ->assertSee('&lt;script&gt;', false);
+    }
+
+    public function test_les_nouveaux_messages_arrivent_en_json_et_sont_lus(): void
+    {
+        $this->envoyer($this->membre, $this->proprietaire, 'Premier message');
+        $premier = Message::first();
+
+        // Le propriétaire a la conversation ouverte (dernier message affiché : le premier).
+        $this->actingAs($this->proprietaire)->get($this->url($this->membre))
+            ->assertSee('data-dernier-id="'.$premier->id.'"', false)
+            ->assertSee($this->url($this->membre).'/nouveaux');
+
+        $this->envoyer($this->membre, $this->proprietaire, 'Deuxième message');
+        $deuxieme = Message::latest('id')->first();
+
+        $this->actingAs($this->proprietaire)
+            ->getJson($this->url($this->membre).'/nouveaux?apres='.$premier->id)
+            ->assertOk()
+            ->assertJsonCount(1, 'messages')
+            ->assertJsonPath('messages.0.id', $deuxieme->id)
+            ->assertJsonPath('messages.0.contenu', 'Deuxième message')
+            ->assertJsonPath('messages.0.deMoi', false);
+
+        // Lu à l'arrivée, et sa notification aussi.
+        $this->assertTrue($deuxieme->fresh()->lu);
+        $this->assertSame(0, $this->proprietaire->notifications()->where('lue', false)->count());
+    }
+
+    public function test_les_nouveaux_messages_restent_prives(): void
+    {
+        // Visiteur non connecté (avant tout actingAs).
+        $this->getJson($this->url($this->membre).'/nouveaux')->assertUnauthorized();
+
+        $this->envoyer($this->membre, $this->proprietaire);
+        $intrus = Utilisateur::factory()->create();
+
+        $this->actingAs($intrus)->getJson($this->url($this->membre).'/nouveaux')->assertForbidden();
+    }
+
+    public function test_les_nouveaux_messages_sont_envoyes_en_texte_brut(): void
+    {
+        $this->envoyer($this->membre, $this->proprietaire, '<script>alert(1)</script>');
+
+        // Le JSON garde le texte tel quel ; messages.js l'affiche avec textContent (jamais en HTML).
+        $this->actingAs($this->proprietaire)->getJson($this->url($this->membre).'/nouveaux?apres=0')
+            ->assertJsonPath('messages.0.contenu', '<script>alert(1)</script>');
     }
 }
