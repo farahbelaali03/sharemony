@@ -60,7 +60,11 @@
                     @endif
                 </div>
 
-                <div class="fil-messages" id="fil-messages">
+                {{-- messages.js demande les nouveaux messages toutes les 20 s et les ajoute en bas --}}
+                <div class="fil-messages" id="fil-messages"
+                     data-url-nouveaux="{{ url('/Messages/'.$objet->id.'/'.$autre->id.'/nouveaux') }}"
+                     data-dernier-id="{{ $messages->last()?->id ?? 0 }}"
+                     data-dernier-jour="{{ $messages->last()?->date_envoi->toDateString() }}">
                     @forelse ($messages as $message)
                         @if ($loop->first || ! $message->date_envoi->isSameDay($messages[$loop->index - 1]->date_envoi))
                             <p class="jour muet petit">{{ $message->date_envoi->isToday() ? 'Aujourd’hui' : $message->date_envoi->translatedFormat('j F Y') }}</p>

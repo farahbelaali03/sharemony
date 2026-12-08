@@ -35,6 +35,10 @@ class MessagesController extends Controller
             ->where('id_destinataire', $moi->id)->where('lu', false)
             ->update(['lu' => true]);
 
+        // Et la notification « Nouveau message » qui mène à cette conversation aussi.
+        $moi->notifications()->where('lien', '/Messages/'.$objet->id.'/'.$utilisateur->id)
+            ->where('lue', false)->update(['lue' => true]);
+
         $objet->load('photos');
 
         return view('messages.index', [
@@ -43,6 +47,36 @@ class MessagesController extends Controller
             'autre' => $utilisateur,
             'messages' => $messages,
             'peutEcrire' => $this->peutEcrire($objet, $messages->isNotEmpty()),
+        ]);
+    }
+
+    // Appel AJAX toutes les 20 s (public/js/messages.js) : messages arrivés après le dernier affiché.
+    public function nouveaux(Request $request, Objet $objet, Utilisateur $utilisateur)
+    {
+        $moi = $request->user();
+        $this->verifierAcces($moi, $objet, $utilisateur);
+
+        $messages = Message::conversation($objet->id, $moi->id, $utilisateur->id)
+            ->where('id', '>', (int) $request->query('apres', 0))
+            ->orderBy('id')->get();
+
+        // La conversation est ouverte : les messages reçus et leur notification sont lus.
+        if ($messages->isNotEmpty()) {
+            Message::whereIn('id', $messages->pluck('id'))
+                ->where('id_destinataire', $moi->id)->update(['lu' => true]);
+            $moi->notifications()->where('lien', '/Messages/'.$objet->id.'/'.$utilisateur->id)
+                ->where('lue', false)->update(['lue' => true]);
+        }
+
+        // Texte brut : le script l'insère avec textContent, donc rien n'est interprété comme du HTML.
+        return response()->json([
+            'messages' => $messages->map(fn ($m) => [
+                'id' => $m->id,
+                'contenu' => $m->contenu,
+                'heure' => $m->date_envoi->format('H:i'),
+                'jour' => $m->date_envoi->toDateString(),
+                'deMoi' => (int) $m->id_expediteur === (int) $moi->id,
+            ])->values(),
         ]);
     }
 
