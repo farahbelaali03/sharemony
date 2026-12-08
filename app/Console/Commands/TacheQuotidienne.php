@@ -16,13 +16,14 @@ class TacheQuotidienne extends Command
 {
     protected $signature = 'sharemony:quotidienne';
 
-    protected $description = 'Termine les locations échues, refuse les demandes expirées, arrête les premiums finis et publie les avis en attente';
+    protected $description = 'Termine les locations échues, refuse les demandes expirées, arrête les premiums finis, relance les avis et publie les avis en attente';
 
     public function handle(Agent $agent): int
     {
         $this->info('Locations terminées : '.$this->terminerLocations($agent));
         $this->info('Demandes expirées refusées : '.$this->refuserDemandesExpirees($agent));
         $this->info('Premiums terminés : '.$this->terminerPremiums($agent));
+        $this->info('Relances d\'avis envoyées : '.$this->relancerAvis($agent));
         $this->info('Avis publiés : '.$this->publierAvisEnAttente($agent));
 
         return self::SUCCESS;
@@ -93,7 +94,44 @@ class TacheQuotidienne extends Command
         return $premiums->count();
     }
 
-    // 4. avis toujours en attente une semaine après la fin de la location -> publie = 1 (RG-09)
+    // 4. rappels « Donnez votre avis » : 1er à J+3, 2e à J+6 après la fin de la location
+    // (seulement à ceux qui n'ont pas encore donné leur avis, et jamais après le délai de 7 jours)
+    private function relancerAvis(Agent $agent): int
+    {
+        $reservations = Reservation::with('objet.partenaire', 'client', 'avis')
+            ->where('statut', 'terminee')
+            ->where('nb_relances', '<', 2)
+            ->get();
+
+        $envoyees = 0;
+
+        foreach ($reservations as $reservation) {
+            $jours = (int) $reservation->date_fin->diffInDays(today());
+
+            $aRelancer = ($reservation->nb_relances == 0 && $jours >= 3)
+                || ($reservation->nb_relances == 1 && $jours >= 6);
+
+            if (! $aRelancer || $jours >= Avis::DELAI_JOURS) {
+                continue;
+            }
+
+            // le client et le propriétaire, sauf celui qui a déjà répondu
+            $auteurs = $reservation->avis->pluck('id_auteur')->all();
+            foreach ([$reservation->client, $reservation->objet->partenaire] as $personne) {
+                if (! in_array($personne->id, $auteurs)) {
+                    $agent->relancerAvis($reservation, $personne);
+                    $envoyees++;
+                }
+            }
+
+            $reservation->nb_relances = $reservation->nb_relances + 1;
+            $reservation->save();
+        }
+
+        return $envoyees;
+    }
+
+    // 5. avis toujours en attente une semaine après la fin de la location -> publie = 1 (RG-09)
     // (l'autre personne n'a pas répondu à temps, l'avis reçu est quand même publié)
     private function publierAvisEnAttente(Agent $agent): int
     {

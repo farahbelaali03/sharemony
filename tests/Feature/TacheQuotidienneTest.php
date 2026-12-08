@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Avis;
+use App\Models\Notification;
 use App\Models\Objet;
 use App\Models\Premium;
 use App\Models\Reservation;
@@ -161,5 +162,94 @@ class TacheQuotidienneTest extends TestCase
         $this->artisan('schedule:list')
             ->expectsOutputToContain('sharemony:quotidienne')
             ->assertSuccessful();
+    }
+
+    // --- Relances d'avis J+3 et J+6 ---
+
+    // location terminée le 10 décembre, on lance la tâche le jour voulu
+    private function locationFinieLe10(): Reservation
+    {
+        return $this->reservation(Objet::factory()->create(), 'terminee', '2026-12-08', '2026-12-10');
+    }
+
+    private function nbRelances(Reservation $reservation, int $idPersonne): int
+    {
+        return Notification::where('id_utilisateur', $idPersonne)
+            ->where('lien', '/Avis/evaluer/'.$reservation->id)
+            ->count();
+    }
+
+    public function test_pas_de_relance_a_j_plus_2(): void
+    {
+        $reservation = $this->locationFinieLe10();
+        Carbon::setTestNow('2026-12-12 01:00:00');
+
+        $this->artisan('sharemony:quotidienne')
+            ->expectsOutput('Relances d\'avis envoyées : 0')
+            ->assertSuccessful();
+
+        $this->assertSame(0, $reservation->fresh()->nb_relances);
+        $this->assertDatabaseCount('notification', 0);
+    }
+
+    public function test_premiere_relance_a_j_plus_3_au_client_et_au_proprietaire(): void
+    {
+        $reservation = $this->locationFinieLe10();
+        Carbon::setTestNow('2026-12-13 01:00:00');
+
+        $this->artisan('sharemony:quotidienne')
+            ->expectsOutput('Relances d\'avis envoyées : 2')
+            ->assertSuccessful();
+
+        $this->assertSame(1, $reservation->fresh()->nb_relances);
+        $this->assertSame(1, $this->nbRelances($reservation, $reservation->id_client));
+        $this->assertSame(1, $this->nbRelances($reservation, $reservation->objet->id_partenaire));
+    }
+
+    public function test_deuxieme_relance_a_j_plus_6(): void
+    {
+        $reservation = $this->locationFinieLe10();
+        Carbon::setTestNow('2026-12-13 01:00:00');
+        $this->artisan('sharemony:quotidienne')->assertSuccessful();
+
+        // J+4 et J+5 : rien de nouveau
+        Carbon::setTestNow('2026-12-15 01:00:00');
+        $this->artisan('sharemony:quotidienne')->assertSuccessful();
+        $this->assertSame(1, $reservation->fresh()->nb_relances);
+
+        Carbon::setTestNow('2026-12-16 01:00:00');
+        $this->artisan('sharemony:quotidienne')->assertSuccessful();
+
+        $this->assertSame(2, $reservation->fresh()->nb_relances);
+        $this->assertSame(2, $this->nbRelances($reservation, $reservation->id_client));
+    }
+
+    public function test_pas_de_troisieme_relance(): void
+    {
+        $reservation = $this->locationFinieLe10();
+        $reservation->nb_relances = 2;
+        $reservation->save();
+        Carbon::setTestNow('2026-12-20 01:00:00');
+
+        $this->artisan('sharemony:quotidienne')
+            ->expectsOutput('Relances d\'avis envoyées : 0')
+            ->assertSuccessful();
+
+        $this->assertSame(2, $reservation->fresh()->nb_relances);
+        $this->assertSame(0, $this->nbRelances($reservation, $reservation->id_client));
+    }
+
+    public function test_celui_qui_a_deja_donne_son_avis_n_est_pas_relance(): void
+    {
+        $reservation = $this->locationFinieLe10();
+        $this->avisEnAttente($reservation); // le client a déjà répondu
+        Carbon::setTestNow('2026-12-13 01:00:00');
+
+        $this->artisan('sharemony:quotidienne')
+            ->expectsOutput('Relances d\'avis envoyées : 1')
+            ->assertSuccessful();
+
+        $this->assertSame(0, $this->nbRelances($reservation, $reservation->id_client));
+        $this->assertSame(1, $this->nbRelances($reservation, $reservation->objet->id_partenaire));
     }
 }
