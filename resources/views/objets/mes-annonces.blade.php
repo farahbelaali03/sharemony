@@ -62,6 +62,15 @@
                             <p class="petit statut-retiree">Retirée par l'administration</p>
                         @endif
 
+                        @if ($objet->statut === 'archivee')
+                            <div class="boutons">
+                                <form method="POST" action="{{ url('/Objets/republier/'.$objet->id) }}">
+                                    @csrf
+                                    <button type="submit" class="btn btn-petit">Republier</button>
+                                </form>
+                            </div>
+                        @endif
+
                         @if ($objet->statut === 'active')
                             <div class="boutons">
                                 <a href="{{ url('/Objets/premium/'.$objet->id) }}" class="btn btn-petit btn-or">{{ $premium ? 'Prolonger' : 'Premium' }}</a>

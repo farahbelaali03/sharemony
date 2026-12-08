@@ -6,6 +6,8 @@ use App\Mail\NouvelleDemande;
 use App\Mail\CodeConnexion;
 use App\Mail\DecisionReservation;
 use App\Mail\ReservationAnnulee;
+use App\Mail\LienMotDePasse;
+use App\Mail\RelanceAvis;
 use App\Models\Utilisateur;
 use App\Models\Notification;
 use App\Models\Reservation;
@@ -88,6 +90,22 @@ class Agent
             'Nouveau message : '.$message->expediteur->surnom.' : « '.Str::limit($message->contenu, 80).' »',
             '/Messages/'.$message->id_objet.'/'.$message->id_expediteur,
             new NouveauMessage($message),
+        );
+    }
+            // B-MDP (Amal) : lien de réinitialisation du mot de passe (EF-04)
+    public function envoyerLienMotDePasse(Utilisateur $utilisateur, string $token): void
+    {
+        Mail::to($utilisateur->email)->send(new LienMotDePasse($utilisateur, $token));
+    }
+
+    // Rappel J+3 et J+6 à la personne qui n'a pas encore donné son avis (EF-25)
+    public function relancerAvis(Reservation $reservation, Utilisateur $personne): void
+    {
+        $this->notifier(
+            $personne,
+            'Donnez votre avis : « '.$reservation->objet->titre.' », location terminée le '.$reservation->date_fin->format('d/m').'.',
+            '/Avis/evaluer/'.$reservation->id,
+            new RelanceAvis($reservation),
         );
     }
 }

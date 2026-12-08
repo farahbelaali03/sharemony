@@ -2,6 +2,12 @@
 
 use App\Http\Controllers\AccueilController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AvisController;
+use App\Http\Controllers\ClientsController;
+use App\Http\Controllers\MembresController;
+use App\Http\Controllers\MessagesController;
+use App\Http\Controllers\MotDePasseController;
+use App\Http\Controllers\NotificationsController;
 use App\Http\Controllers\ObjetsController;
 use App\Http\Controllers\PhotosController;
 use App\Http\Controllers\PremiumController;
@@ -9,11 +15,6 @@ use App\Http\Controllers\RechercheController;
 use App\Http\Controllers\ReservationsController;
 use App\Http\Controllers\UtilisateursController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ClientsController;
-use App\Http\Controllers\MembresController;
-use App\Http\Controllers\NotificationsController;
-use App\Http\Controllers\AvisController;
-use App\Http\Controllers\MessagesController;
 use App\Http\Controllers\ProfilController;
 
 // --- Consultation et recherche (Souraya) ---
@@ -41,7 +42,14 @@ Route::middleware('guest')->group(function () {
     Route::get('/Utilisateurs/code', [UtilisateursController::class, 'afficherCode'])->name('code');
     Route::post('/Utilisateurs/code', [UtilisateursController::class, 'verifierCode'])->middleware('throttle:5,1');
     Route::post('/Utilisateurs/code/renvoyer', [UtilisateursController::class, 'renvoyerCode'])->middleware('throttle:3,1');
-  });
+    Route::get('/Utilisateurs/motDePasseOublie', [MotDePasseController::class, 'afficherDemande'])
+        ->name('password.request');
+    Route::post('/Utilisateurs/motDePasseOublie', [MotDePasseController::class, 'envoyerLien'])
+        ->middleware('throttle:3,1');
+    Route::get('/Utilisateurs/reinitialiser/{token}', [MotDePasseController::class, 'afficherReinitialisation'])
+        ->name('password.reset');
+    Route::post('/Utilisateurs/reinitialiser', [MotDePasseController::class, 'reinitialiser']);
+});
 
 Route::post('/Utilisateurs/deconnexion', [UtilisateursController::class, 'deconnexion'])
     ->middleware('auth')
@@ -61,7 +69,7 @@ Route::middleware(['auth', 'role:membre'])->group(function () {
     Route::post('/Reservations/reserver/{objet}', [ReservationsController::class, 'reserver']);
     Route::get('/Reservations/mesReservations', [ReservationsController::class, 'mesReservations'])
         ->name('reservations.mes');
-        Route::post('/Reservations/annuler/{reservation}', [ReservationsController::class, 'annuler'])
+    Route::post('/Reservations/annuler/{reservation}', [ReservationsController::class, 'annuler'])
         ->name('reservations.annuler');
 });
 
@@ -79,6 +87,7 @@ Route::middleware(['auth', 'role:membre'])->group(function () {
     Route::get('/Objets/modifier/{objet}', [ObjetsController::class, 'afficherModification'])->name('objets.modifier');
     Route::post('/Objets/modifier/{objet}', [ObjetsController::class, 'modifier']);
     Route::post('/Objets/archiver/{objet}', [ObjetsController::class, 'archiver'])->name('objets.archiver');
+    Route::post('/Objets/republier/{objet}', [ObjetsController::class, 'republier'])->name('objets.republier');
     Route::get('/Objets/premium/{objet}', [PremiumController::class, 'afficher'])->name('objets.premium');
     Route::post('/Objets/premium/{objet}', [PremiumController::class, 'activer']);
 });
@@ -107,7 +116,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/Notifications/lire/{notification}', [NotificationsController::class, 'lire'])
         ->name('notifications.lire');
     Route::post('/Notifications/toutLire', [NotificationsController::class, 'toutLire'])
-             ->name('notifications.toutLire');
+        ->name('notifications.toutLire');
 });
 
 // --- Avis (Chaimaa) ---
