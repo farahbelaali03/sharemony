@@ -79,6 +79,7 @@ Route::middleware(['auth', 'role:membre'])->group(function () {
     Route::get('/Objets/modifier/{objet}', [ObjetsController::class, 'afficherModification'])->name('objets.modifier');
     Route::post('/Objets/modifier/{objet}', [ObjetsController::class, 'modifier']);
     Route::post('/Objets/archiver/{objet}', [ObjetsController::class, 'archiver'])->name('objets.archiver');
+    Route::post('/Objets/republier/{objet}', [ObjetsController::class, 'republier'])->name('objets.republier');
     Route::get('/Objets/premium/{objet}', [PremiumController::class, 'afficher'])->name('objets.premium');
     Route::post('/Objets/premium/{objet}', [PremiumController::class, 'activer']);
 });

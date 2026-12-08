@@ -16,7 +16,7 @@ class Reservation extends Model
 
     protected $fillable = [
         'id_objet', 'id_client', 'date_debut', 'date_fin',
-        'prix_total', 'livraison', 'adresse_livraison',
+        'prix_total', 'livraison', 'adresse_livraison', 'nb_relances',
     ];
 
     protected function casts(): array
@@ -26,6 +26,7 @@ class Reservation extends Model
             'date_fin' => 'date',
             'prix_total' => 'decimal:2',
             'livraison' => 'boolean',
+            'nb_relances' => 'integer',
         ];
     }
 
