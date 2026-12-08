@@ -15,7 +15,7 @@
 .hero-etiquette-prix { text-align: right; }
 
 .section { margin-top: 88px; }
-.section-titre { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.section-titre { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
 .section h2 { margin-bottom: 28px; }
 .section-titre h2 { margin-bottom: 28px; }
 
@@ -39,7 +39,7 @@
 .barre-recherche { display: flex; align-items: center; gap: 0; margin-top: 56px; padding: 10px 10px 10px 24px; background: #fff; border: 1px solid var(--lin); border-radius: 18px; }
 .barre-champ { display: flex; flex-direction: column; flex: 1; gap: 0; padding-right: 16px; margin-right: 20px; border-right: 1px solid var(--lin); min-width: 0; }
 .barre-champ label { font-size: .8rem; color: var(--muet); }
-.barre-champ input, .barre-champ select { padding: 2px 0; border: 0; background: transparent; font: inherit; font-weight: 600; font-size: .95rem; color: var(--charbon); min-width: 0; }
+.barre-champ input, .barre-champ select { width: 100%; padding: 2px 0; border: 0; background: transparent; font: inherit; font-weight: 600; font-size: .95rem; color: var(--charbon); min-width: 0; }
 .barre-champ input:focus, .barre-champ select:focus { outline: none; }
 .barre-recherche .bouton { flex: none; }
 
@@ -47,7 +47,7 @@
 .recherche-formulaire { margin-bottom: 32px; }
 .recherche-formulaire .barre-recherche { margin-top: 0; }
 .filtres { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 20px; }
-.filtre { display: flex; flex-direction: column; gap: 2px; font-size: .8rem; color: var(--muet); }
+.filtre { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; color: var(--muet); }
 .filtre input[type="number"], .filtre select { height: 40px; padding: 0 16px; border: 1px solid var(--bord); border-radius: 999px; background: #fff; font: inherit; font-weight: 600; font-size: .9rem; color: var(--charbon); width: 150px; }
 .filtre-case { flex-direction: row; align-items: center; gap: 8px; padding-top: 18px; color: var(--charbon); font-size: .95rem; }
 
@@ -60,7 +60,7 @@
 #liste-resultats .resultat:first-child { border-top: 0; padding-top: 0; }
 .resultat-photo { width: 136px; height: 150px; background: var(--pierre); border-radius: 14px; overflow: hidden; }
 .resultat-photo img { width: 100%; height: 100%; object-fit: contain; filter: sepia(.1) brightness(1.02); }
-.resultat-corps { display: flex; flex-direction: column; gap: 4px; }
+.resultat-corps { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .resultat-meta { font-size: .9rem; font-weight: 600; color: var(--laiton-fonce); margin: 0; }
 .resultat-titre { font-family: var(--police); font-size: 1.2rem; margin: 0; }
 .resultat-ligne { font-size: .9rem; margin: 0; }
@@ -70,32 +70,50 @@
 .resultat-prix span { font-size: .9rem; color: var(--muet); }
 .resultat-prix .bouton { margin-top: 6px; }
 
-.pagination { display: flex; justify-content: center; gap: 8px; margin-top: 48px; }
+.pagination { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 48px; }
 .pagination button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; font: inherit; font-weight: 600; cursor: pointer; }
 .pagination button[aria-current="page"] { background: var(--charbon); color: #fff; }
 .pagination button:disabled { opacity: .35; cursor: default; }
 
 .resultats-carte { position: sticky; top: 112px; }
 
+/* ---------- Tablette (<= 1100px) ---------- */
 @media (max-width: 1100px) {
     .hero { grid-template-columns: 1fr; gap: 32px; }
     .familles { grid-template-columns: repeat(3, 1fr); }
     .grille-cartes { grid-template-columns: repeat(2, 1fr); }
+    .resultats:has(.resultats-carte:not([hidden])) { grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; }
 }
+
+/* ---------- Mobile large & tablette portrait (<= 860px) ---------- */
 @media (max-width: 860px) {
     .hero-titre { font-size: 2.5rem; }
     .hero-photo { height: 360px; }
-    .barre-recherche { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px; }
+    .section { margin-top: 56px; }
+    .barre-recherche { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px; margin-top: 32px; }
     .barre-champ { border-right: 0; border-bottom: 1px solid var(--lin); margin-right: 0; padding: 0 0 8px; }
+    .barre-recherche .bouton { width: 100%; }
+    .filtres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .filtre input[type="number"], .filtre select { width: 100%; }
+    .filtre-case { grid-column: 1 / -1; padding-top: 4px; }
     .resultats:has(.resultats-carte:not([hidden])) { grid-template-columns: 1fr; }
     .resultats-carte { position: static; order: -1; }
-    .resultat { grid-template-columns: 96px 1fr; gap: 16px; }
+    .resultats-compteur { font-size: 1.4rem; }
+    .resultat { grid-template-columns: 96px 1fr; gap: 14px; }
     .resultat-photo { width: 96px; height: 110px; }
-    .resultat-prix { grid-column: 1 / -1; align-items: flex-start; }
+    .resultat-prix { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; padding-top: 6px; }
+    .resultat-prix .bouton { margin-top: 0; }
 }
+
+/* ---------- Petit téléphone (<= 560px, ex. 375px) ---------- */
 @media (max-width: 560px) {
-    .familles { grid-template-columns: repeat(2, 1fr); }
-    .famille-photo { height: 150px; }
+    .hero-titre { font-size: 2.1rem; }
+    .hero-photo { height: 300px; }
+    .hero-etiquette { left: 14px; right: 14px; bottom: 14px; padding: 12px 14px; }
+    .familles { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .famille-photo { height: 140px; }
     .grille-cartes { grid-template-columns: 1fr; }
-    .carte-objet-photo { height: 260px; }
+    .carte-objet-photo { height: 240px; }
+    .filtres { grid-template-columns: 1fr; }
+    .resultat-prix .bouton { width: 100%; }
 }

@@ -93,23 +93,43 @@ class ReservationsController extends Controller
         return view('reservations.demandes', compact('demandes'));
     }
 
-    public function accepter(Reservation $reservation)
+        // POST /Reservations/accepter/{reservation} : EF-10, EF-24
+    public function accepter(Reservation $reservation, Agent $agent)
     {
-        Gate::authorize('repondre', $reservation); // RG-13
+        Gate::authorize('repondre', $reservation);
 
         $reservation->statut = 'confirmee';
         $reservation->save();
 
+        $agent->notifierDecision($reservation);
+
         return back()->with('succes', 'Demande acceptée.');
     }
 
-    public function refuser(Reservation $reservation)
+    // POST /Reservations/refuser/{reservation} : EF-10, EF-24
+    public function refuser(Reservation $reservation, Agent $agent)
     {
-        Gate::authorize('repondre', $reservation); // RG-13
+        Gate::authorize('repondre', $reservation);
 
         $reservation->statut = 'refusee';
         $reservation->save();
 
+        $agent->notifierDecision($reservation);
+
         return back()->with('succes', 'Demande refusée.');
+    }
+
+    // POST /Reservations/annuler/{reservation} : RG-07
+    public function annuler(Reservation $reservation, Agent $agent)
+    {
+        Gate::authorize('annuler', $reservation);
+
+        $reservation->statut = 'annulee';
+        $reservation->save();
+
+        $agent->notifierAnnulation($reservation);
+
+        return redirect()->route('reservations.mes')
+            ->with('succes', 'Réservation annulée. Les dates sont de nouveau libres.');
     }
 }

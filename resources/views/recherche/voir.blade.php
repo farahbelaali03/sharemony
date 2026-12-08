@@ -74,6 +74,10 @@
                     @if ($peutReserver)
                         <a class="bouton bouton-plein bouton-large" href="{{ $lienReservation }}">Réserver</a>
                     @endif
+                    {{-- Messagerie (Chaimaa, EF-20) : question au propriétaire avant de réserver --}}
+                    @if (! $estMonAnnonce && ! auth()->user()?->estAdmin())
+                        <a class="bouton bouton-large" style="margin-top:8px" href="{{ url('/Messages/'.$objet->id.'/'.$objet->id_partenaire) }}">Poser une question</a>
+                    @endif
                     @if (! $encoreDisponible)
                         <p class="muet petit fiche-note">Cette annonce n'est plus disponible à la location.</p>
                     @endif
@@ -89,15 +93,22 @@
         </div>
 
         <div class="fiche-bas">
-            <div class="fiche-proprietaire">
+            <a class="fiche-proprietaire" href="{{ url('/Membres/'.$objet->id_partenaire) }}">
                 <span class="avatar">{{ mb_strtoupper(mb_substr((string) $surnom, 0, 1)) }}</span>
                 <span>
                     <strong class="fiche-proprietaire-nom">{{ $surnom }}</strong><br>
-                    Sympathie <x-etoiles :note="$objet->note_partenaire" />
+                    Sympathie <x-etoiles :note="$objet->note_partenaire" /><br>
+                    <span class="muet petit">Voir le profil →</span>
                 </span>
-            </div>
+            </a>
             <div>
                 <p class="muet petit">{{ $objet->ville }}. L'adresse précise est communiquée après confirmation de la réservation.</p>
+                @if ($objet->latitude !== null && $objet->longitude !== null)
+                    <div id="carte-fiche" class="carte-fiche"
+                         data-latitude="{{ round((float) $objet->latitude, 2) }}"
+                         data-longitude="{{ round((float) $objet->longitude, 2) }}"
+                         data-titre="{{ $objet->titre }}" hidden></div>
+                @endif
             </div>
         </div>
 
@@ -125,3 +136,6 @@
     </div>
 @endsection
 
+@push('scripts')
+    @includeIf('partials.carte-scripts')
+@endpush

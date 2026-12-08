@@ -1,7 +1,7 @@
 /* Comptes et réservations : classes des maquettes (inscription, connexion, réserver, mes réservations, demandes reçues) */
 
 /* mise en page */
-.row { display: flex; align-items: center; }
+.row { display: flex; align-items: center; flex-wrap: wrap; }
 .col { display: flex; flex-direction: column; }
 .sb { justify-content: space-between; }
 .g8 { gap: 8px; }
@@ -12,7 +12,7 @@
 .card { background: #fff; border: 1px solid #E2DCD2; border-radius: 16px; }
 
 /* boutons et liens */
-.btn { height: 48px; padding: 0 24px; border-radius: 999px; background: #2A2724; color: #fff; border: 1px solid #2A2724; font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; cursor: pointer; font-family: inherit; }
+.btn { height: 48px; padding: 0 24px; border-radius: 999px; background: #2A2724; color: #fff; border: 1px solid #2A2724; font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; text-decoration: none; cursor: pointer; font-family: inherit; }
 .btn.s { height: 40px; padding: 0 18px; font-size: 14px; }
 .btn.w { width: 100%; }
 .btn.g { background: #fff; color: #2A2724; border-color: #CFC7BA; }
@@ -34,3 +34,8 @@
 .st.re { color: #A8452F; }
 .st.an { color: #6B645A; }
 .st.te { color: #2A2724; }
+
+@media (max-width: 600px) {
+    .p32 { padding: 20px; }
+    .p24 { padding: 18px; }
+}

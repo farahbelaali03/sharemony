@@ -57,4 +57,9 @@ class Utilisateur extends Authenticatable
     {
         return $this->hasMany(Reservation::class, 'id_client');
     }
+
+    public function notifications()
+    {
+        return $this->hasMany(Notification::class, 'id_utilisateur');
+    }
 }

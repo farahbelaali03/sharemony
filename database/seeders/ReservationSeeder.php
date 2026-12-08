@@ -45,9 +45,13 @@ class ReservationSeeder extends Seeder
             [$chaimaa, $annonceA, 5, 7, 'en_attente'],
             [$farah, $annonceSouraya, 3, 4, 'en_attente'],
             [$studio, $annonceA, 14, 15, 'refusee'],
+            // location terminée il y a 2 jours, encore sans avis : formulaire d'évaluation (EF-22)
+            [$chaimaa, $annonceSouraya, -4, -2, 'terminee', false],
         ];
 
-        foreach ($liste as [$client, $objet, $debut, $fin, $statut]) {
+        foreach ($liste as $ligne) {
+            [$client, $objet, $debut, $fin, $statut] = $ligne;
+            $avecAvis = $ligne[5] ?? true;
             $reservation = new Reservation([
                 'id_objet' => $objet->id,
                 'id_client' => $client->id,
@@ -60,7 +64,7 @@ class ReservationSeeder extends Seeder
             $reservation->statut = $statut;
             $reservation->save();
 
-            if ($statut === 'terminee') {
+            if ($statut === 'terminee' && $avecAvis) {
                 $this->ajouterAvis($reservation, $client, $objet->id_partenaire);
             }
         }

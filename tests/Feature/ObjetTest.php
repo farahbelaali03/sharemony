@@ -179,4 +179,57 @@ class ObjetTest extends TestCase
         $reponse->assertOk();
         $this->assertSame(Storage::disk('local')->get($photo->chemin), $reponse->streamedContent());
     }
+
+    // --- Annonce retirée / archivée ---
+
+    public function test_annonce_retiree_ne_se_modifie_plus(): void
+    {
+        Storage::fake('local');
+        $moi = $this->creerUtilisateur('membre');
+        $objet = Objet::factory()->create(['id_partenaire' => $moi->id, 'statut' => 'retiree']);
+
+        $this->actingAs($moi)->get('/Objets/modifier/'.$objet->id)->assertForbidden();
+        $this->actingAs($moi)->post('/Objets/modifier/'.$objet->id, $this->donneesAnnonce(1))->assertForbidden();
+        $this->assertSame('Guitare acoustique', $objet->fresh()->titre);
+    }
+
+    public function test_republier_une_annonce_archivee_la_remet_dans_la_recherche(): void
+    {
+        $moi = $this->creerUtilisateur('membre');
+        $objet = Objet::factory()->create(['id_partenaire' => $moi->id, 'statut' => 'archivee']);
+        $recherche = '/Recherche/filtrer?'.http_build_query([
+            'ville' => 'Tétouan',
+            'debut' => now()->addDays(10)->toDateString(),
+            'fin' => now()->addDays(12)->toDateString(),
+        ]);
+
+        $this->getJson($recherche)->assertJsonCount(0, 'objets');
+
+        $this->actingAs($moi)->get('/Objets/mesAnnonces?onglet=archivees')->assertSee('Republier');
+        $this->actingAs($moi)->post('/Objets/republier/'.$objet->id)
+            ->assertRedirect('/Objets/mesAnnonces')
+            ->assertSessionHas('succes');
+
+        $this->assertSame('active', $objet->fresh()->statut);
+        $this->getJson($recherche)->assertJsonCount(1, 'objets');
+    }
+
+    public function test_republier_l_annonce_d_un_autre_ou_une_retiree_est_refuse(): void
+    {
+        $moi = $this->creerUtilisateur('membre');
+        $autre = $this->creerUtilisateur('membre');
+        $archivee = Objet::factory()->create(['id_partenaire' => $autre->id, 'statut' => 'archivee']);
+        $retiree = Objet::factory()->create(['id_partenaire' => $moi->id, 'statut' => 'retiree']);
+
+        $this->actingAs($moi)->post('/Objets/republier/'.$archivee->id)->assertForbidden();
+        $this->assertSame('archivee', $archivee->fresh()->statut);
+
+        $this->actingAs($moi)->post('/Objets/republier/'.$retiree->id)->assertSessionHas('erreur');
+        $this->assertSame('retiree', $retiree->fresh()->statut);
+
+        // pas de bouton Republier pour une annonce retirée
+        $this->actingAs($moi)->get('/Objets/mesAnnonces?onglet=archivees')
+            ->assertSee('Retirée par l\'administration', false)
+            ->assertDontSee('Republier');
+    }
 }

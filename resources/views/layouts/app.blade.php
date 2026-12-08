@@ -24,12 +24,14 @@
         ['Mes réservations', '/Reservations/mesReservations', 'Reservations/mes*'],
         ['Mes annonces', '/Objets/mesAnnonces', 'Objets/mesAnnonces*'],
         ['Demandes reçues', '/Reservations/demandes', 'Reservations/demandes*'],
+        ['Messagerie', '/Messages', 'Messages*'], // Chaimaa, EF-20
     ];
 
     $liens = match ($role) {
         'membre' => $liensMembre,
         'admin' => [
             ['Rechercher', '/Recherche', 'Recherche*'],
+            ['Administration', '/Admin', 'Admin*'],
         ],
         default => [
             ['Rechercher', '/Recherche', 'Recherche*'],
@@ -62,7 +64,15 @@
                     <a href="{{ url('/Utilisateurs/connexion') }}">Se connecter</a>
                     <a class="bouton bouton-plein bouton-petit" href="{{ url('/Utilisateurs/inscription') }}">S'inscrire</a>
                 @else
-                    <span class="compte-nom">{{ $utilisateur->surnom }}</span>
+                    {{-- Cloche des notifications (Chaimaa, EF-21, BA-04) : nombre de notifications non lues --}}
+                    @php($nbNonLues = $utilisateur->notifications()->where('lue', false)->count())
+                    <a class="icone-lien" id="cloche-notifs" href="{{ url('/Notifications') }}"
+                       data-url-non-lues="{{ url('/Notifications/nonLues') }}"
+                       aria-label="Notifications{{ $nbNonLues ? ', '.$nbNonLues.' non lue'.($nbNonLues > 1 ? 's' : '') : '' }}">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+                        @if ($nbNonLues)<span class="pastille" aria-hidden="true">{{ $nbNonLues > 9 ? '9+' : $nbNonLues }}</span>@endif
+                    </a>
+                    <a class="compte-nom" href="{{ route('profil') }}">Mon profil</a>
                     @if ($peutPublier)
                         <a class="bouton bouton-plein bouton-petit" href="{{ url('/Objets/ajouter') }}">+ Publier</a>
                     @endif
@@ -102,6 +112,9 @@
 </footer>
 
 <script src="{{ asset('js/gabarit.js') }}" defer></script>
+@auth
+    <script src="{{ asset('js/notifications.js') }}" defer></script>
+@endauth
 @stack('scripts')
 </body>
 </html>

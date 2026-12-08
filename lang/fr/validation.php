@@ -205,6 +205,7 @@ return [
         'role' => 'type de compte',
         'surnom' => 'surnom',
         'telephone' => 'téléphone',
+        'password' => 'mot de passe',
         'ville' => 'ville',
     ],
 

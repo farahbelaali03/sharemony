@@ -10,6 +10,10 @@
     <div class="card p32 col g20" style="max-width:480px;margin:40px auto">
         <h1 style="margin:0">Se connecter</h1>
 
+        @if (session('succes'))
+            <p>{{ session('succes') }}</p>
+        @endif
+
         <form method="POST" action="{{ url('/Utilisateurs/connexion') }}" class="col g16">
             @csrf
 
@@ -34,6 +38,7 @@
             <button type="submit" class="btn w">Se connecter</button>
         </form>
 
+        <p><a class="lk" href="{{ url('/Utilisateurs/motDePasseOublie') }}">Mot de passe oublié ?</a></p>
         <p>Pas encore de compte ? <a class="lk" href="{{ url('/Utilisateurs/inscription') }}">S'inscrire</a></p>
     </div>
 @endsection

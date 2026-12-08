@@ -43,6 +43,8 @@ class ObjetsController extends Controller
     public function afficherModification(Objet $objet)
     {
         abort_if($objet->id_partenaire != auth()->id(), 403);
+        // une annonce retirée par l'administration ne se modifie plus
+        abort_if($objet->statut === 'retiree', 403);
 
         $categories = Categorie::orderBy('nom')->get();
 
@@ -52,6 +54,8 @@ class ObjetsController extends Controller
     // EF-07 : enregistrer les modifications (les photos changent seulement si on en choisit de nouvelles)
     public function modifier(ModifierObjetRequest $request, Objet $objet)
     {
+        abort_if($objet->statut === 'retiree', 403);
+
         DB::transaction(function () use ($request, $objet) {
             $this->remplir($objet, $request);
             $objet->save();
@@ -135,6 +139,24 @@ class ObjetsController extends Controller
 
         return redirect('/Objets/mesAnnonces')
             ->with('succes', 'L\'annonce « '.$objet->titre.' » est archivée.');
+    }
+
+    // RG-11 : remettre en ligne une annonce archivée par son propriétaire
+    // (une annonce retirée par l'administration reste retirée)
+    public function republier(Objet $objet)
+    {
+        abort_if($objet->id_partenaire != auth()->id(), 403);
+
+        if ($objet->statut !== 'archivee') {
+            return redirect('/Objets/mesAnnonces?onglet=archivees')
+                ->with('erreur', 'L\'annonce « '.$objet->titre.' » ne peut pas être republiée.');
+        }
+
+        $objet->statut = 'active';
+        $objet->save();
+
+        return redirect('/Objets/mesAnnonces')
+            ->with('succes', 'Annonce republiée : « '.$objet->titre.' » est de nouveau visible dans la recherche.');
     }
 
     // champs du formulaire, communs à l'ajout et à la modification
