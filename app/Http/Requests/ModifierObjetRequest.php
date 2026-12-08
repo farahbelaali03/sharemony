@@ -8,7 +8,9 @@ class ModifierObjetRequest extends AjouterObjetRequest
     // seul le propriétaire de l'annonce peut la modifier
     public function authorize(): bool
     {
-        return $this->user() !== null && $this->route('objet')->id_partenaire == $this->user()->id;
+        // seulement le propriétaire, et pas si l'annonce est retirée par l'administration
+        return $this->user() !== null && $this->route('objet')->id_partenaire == $this->user()->id
+            && $this->route('objet')->statut !== 'retiree';
     }
 
     public function rules(): array
