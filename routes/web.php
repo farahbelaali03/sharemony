@@ -14,6 +14,7 @@ use App\Http\Controllers\MembresController;
 use App\Http\Controllers\NotificationsController;
 use App\Http\Controllers\AvisController;
 use App\Http\Controllers\MessagesController;
+use App\Http\Controllers\ProfilController;
 
 // --- Consultation et recherche (Souraya) ---
 Route::get('/', [AccueilController::class, 'index'])->name('accueil');
@@ -45,6 +46,13 @@ Route::middleware('guest')->group(function () {
 Route::post('/Utilisateurs/deconnexion', [UtilisateursController::class, 'deconnexion'])
     ->middleware('auth')
     ->name('logout');
+    
+// --- Profil (Souraya, EF-05) ---
+Route::middleware('auth')->group(function () {
+    Route::get('/Utilisateurs/profil', [ProfilController::class, 'afficher'])->name('profil');
+    Route::post('/Utilisateurs/profil', [ProfilController::class, 'modifier']);
+    Route::post('/Utilisateurs/profil/motDePasse', [ProfilController::class, 'changerMotDePasse']);
+});
 
 // --- Réservations (Amal) ---
 Route::middleware(['auth', 'role:membre'])->group(function () {
