@@ -11,7 +11,6 @@ use App\Http\Controllers\NotificationsController;
 use App\Http\Controllers\ObjetsController;
 use App\Http\Controllers\PhotosController;
 use App\Http\Controllers\PremiumController;
-use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\RechercheController;
 use App\Http\Controllers\ReservationsController;
 use App\Http\Controllers\UtilisateursController;
@@ -54,12 +53,6 @@ Route::middleware('guest')->group(function () {
 Route::post('/Utilisateurs/deconnexion', [UtilisateursController::class, 'deconnexion'])
     ->middleware('auth')
     ->name('logout');
-
-// --- Mon profil (Amal, EF-05) : tous les comptes connectés ---
-Route::middleware('auth')->group(function () {
-    Route::get('/Utilisateurs/profil', [ProfilController::class, 'afficher'])->name('profil');
-    Route::post('/Utilisateurs/profil', [ProfilController::class, 'modifier']);
-});
 
 // --- Réservations (Amal) ---
 Route::middleware(['auth', 'role:membre'])->group(function () {
