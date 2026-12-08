@@ -150,4 +150,37 @@ class NotificationTest extends TestCase
             ->assertSee('Notifications, 1 non lue')
             ->assertSee('<span class="pastille" aria-hidden="true">1</span>', false);
     }
+
+    public function test_la_route_non_lues_renvoie_le_nombre_en_json(): void
+    {
+        $moi = Utilisateur::factory()->create();
+        $autre = Utilisateur::factory()->create();
+
+        $premiere = $this->notification($moi);
+        $derniere = $this->notification($moi);
+        $this->notification($autre);
+        $this->actingAs($moi)->post('/Notifications/lire/'.$premiere->id);
+
+        $this->actingAs($moi)->getJson('/Notifications/nonLues')
+            ->assertOk()
+            ->assertExactJson(['nbNonLues' => 1, 'dernierId' => $derniere->id]);
+    }
+
+    public function test_la_route_non_lues_demande_d_etre_connecte(): void
+    {
+        $this->getJson('/Notifications/nonLues')->assertUnauthorized();
+    }
+
+    public function test_les_pages_chargent_le_script_de_rafraichissement(): void
+    {
+        // Visiteur non connecté : pas de script.
+        $this->get('/Recherche')->assertOk()->assertDontSee('js/notifications.js');
+
+        $moi = Utilisateur::factory()->create();
+        $notification = $this->notification($moi);
+
+        $this->actingAs($moi)->get('/Notifications')
+            ->assertSee('js/notifications.js')
+            ->assertSee('data-dernier-id="'.$notification->id.'"', false);
+    }
 }

@@ -9,7 +9,7 @@
 
 @section('contenu')
 {{-- Maquette 21 : notifications du jour puis plus anciennes, non lues marquées d'un point --}}
-<div class="conteneur notifs">
+<div class="conteneur notifs" id="liste-notifs" data-dernier-id="{{ $dernierId }}">
     <div class="notifs-entete">
         <h1>Notifications</h1>
         <div class="onglets">
