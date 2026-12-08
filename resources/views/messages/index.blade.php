@@ -60,7 +60,7 @@
                     @endif
                 </div>
 
-                {{-- messages.js demande les nouveaux messages toutes les 20 s et les ajoute en bas --}}
+                {{-- messages.js demande les nouveaux messages toutes les 5 s et les ajoute en bas --}}
                 <div class="fil-messages" id="fil-messages"
                      data-url-nouveaux="{{ url('/Messages/'.$objet->id.'/'.$autre->id.'/nouveaux') }}"
                      data-dernier-id="{{ $messages->last()?->id ?? 0 }}"

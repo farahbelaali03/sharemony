@@ -1,5 +1,5 @@
 // Messagerie : la conversation s'ouvre sur le dernier message, puis on demande au serveur
-// les nouveaux messages toutes les 20 secondes (AJAX, même méthode que la cloche des notifications).
+// les nouveaux messages toutes les 5 secondes (AJAX, même méthode que la cloche, qui reste à 20 s).
 document.addEventListener('DOMContentLoaded', function () {
     var fil = document.getElementById('fil-messages');
     if (!fil) {
@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', function () {
         requete.send();
     }
 
-    setInterval(verifier, 20000);
+    setInterval(verifier, 5000); // conversation ouverte : on attend une réponse, donc 5 s
 
     // Quand on revient sur l'onglet, on vérifie tout de suite.
     document.addEventListener('visibilitychange', verifier);
