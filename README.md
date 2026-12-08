@@ -149,112 +149,23 @@ flowchart LR
 
 ### Cas d'utilisation
 
-Les cas en bleu sont disponibles dans la version bêta, ceux en gris pointillé sont prévus pour la version finale.
-
-<p align="center"><img src="docs/images/cas-utilisation.png" alt="Diagramme de cas d'utilisation" width="760"></p>
-
-### Modèle des données
-
-Neuf tables métier, créées par les migrations Laravel.
+Le diagramme de la conception : les cas en gris étaient prévus pour la bêta ou la version finale. Ceux de la bêta sont maintenant disponibles (voir le tableau des [fonctionnalités](#-fonctionnalités)).
 
 <details>
-<summary><b>Afficher le modèle des données</b> (tables, clés et relations)</summary>
+<summary><b>Afficher le diagramme de cas d'utilisation</b> (visiteur, membre, administrateur, système)</summary>
 <br>
-
-```mermaid
-erDiagram
-    UTILISATEUR ||--o{ OBJET : publie
-    CATEGORIE ||--o{ OBJET : classe
-    OBJET ||--|{ PHOTO : illustre
-    OBJET ||--o{ PREMIUM : "mis en avant"
-    OBJET ||--o{ RESERVATION : concerne
-    UTILISATEUR ||--o{ RESERVATION : demande
-    RESERVATION ||--o{ AVIS : "donne lieu à"
-    UTILISATEUR ||--o{ AVIS : ecrit
-    UTILISATEUR ||--o{ NOTIFICATION : recoit
-    OBJET ||--o{ MESSAGE : "au sujet de"
-    UTILISATEUR ||--o{ MESSAGE : "envoie, reçoit"
-
-    UTILISATEUR {
-        bigint id PK
-        varchar email UK
-        varchar mot_de_passe
-        enum role "membre, admin"
-        varchar surnom
-        varchar telephone
-        varchar ville
-        boolean actif
-    }
-    CATEGORIE {
-        bigint id PK
-        varchar nom UK
-    }
-    OBJET {
-        bigint id PK
-        bigint id_partenaire FK
-        bigint id_categorie FK
-        varchar titre
-        enum etat
-        decimal prix_jour
-        decimal caution
-        varchar ville
-        decimal latitude
-        decimal longitude
-        date date_debut_dispo
-        date date_fin_dispo
-        enum statut "active, archivee, retiree"
-    }
-    PHOTO {
-        bigint id PK
-        bigint id_objet FK
-        varchar chemin
-        tinyint ordre "1 à 5"
-    }
-    PREMIUM {
-        bigint id PK
-        bigint id_objet FK
-        tinyint duree_jours "7, 15, 30"
-        date date_debut
-        date date_fin
-        boolean actif
-    }
-    RESERVATION {
-        bigint id PK
-        bigint id_objet FK
-        bigint id_client FK
-        date date_debut
-        date date_fin
-        decimal prix_total
-        boolean livraison
-        enum statut
-    }
-    AVIS {
-        bigint id PK
-        bigint id_reservation FK
-        bigint id_auteur FK
-        enum type
-        tinyint note_etat
-        tinyint note_sympathie
-        boolean publie
-    }
-    NOTIFICATION {
-        bigint id PK
-        bigint id_utilisateur FK
-        varchar message
-        varchar lien
-        boolean lue
-    }
-    MESSAGE {
-        bigint id PK
-        bigint id_objet FK
-        bigint id_expediteur FK
-        bigint id_destinataire FK
-        text contenu
-        boolean lu
-    }
-```
-
+<p align="center"><img src="docs/images/cas-utilisation.png" alt="Diagramme de cas d'utilisation" width="760"></p>
 </details>
+
+### Modèle logique des données
+
+La bêta ajoute deux tables à ce schéma : `notification` (id_utilisateur, message, lien, lue) et `message` (id_objet, id_expediteur, id_destinataire, contenu, lu).
+
+<p align="center"><img src="docs/images/mld.png" alt="Modèle logique des données" width="820"></p>
+
+### Séquence « Publier une annonce »
+
+<p align="center"><img src="docs/images/sequence-publier.png" alt="Diagramme de séquence Publier une annonce" width="900"></p>
 
 ### Séquence « Réserver un instrument »
 
@@ -264,21 +175,9 @@ La réservation se fait dans une transaction : l'annonce est verrouillée, puis 
 
 ### Cycle de vie d'une réservation
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> en_attente : demande du client
-    en_attente --> confirmee : acceptée par le propriétaire
-    en_attente --> refusee : refusée ou sans réponse
-    en_attente --> annulee : annulée par le client
-    confirmee --> annulee : annulée avant le début
-    confirmee --> terminee : date de fin passée
-    refusee --> [*]
-    annulee --> [*]
-    terminee --> [*] : avis croisés
-```
+<p align="center"><img src="docs/images/etats-reservation.png" alt="Diagramme d'états de la réservation" width="820"></p>
 
-Une demande restée sans réponse à la date de début passe à `refusee`, et une location confirmée passe à `terminee` après sa date de fin : ces deux changements sont faits chaque nuit par la tâche quotidienne. Une demande est aussi refusée automatiquement si le propriétaire archive son annonce.
+Les transitions marquées « prévu » sont réalisées dans la bêta : annulation par le client et tâche quotidienne (fin des locations, demandes sans réponse).
 
 ## 🛠️ Technologies
 
