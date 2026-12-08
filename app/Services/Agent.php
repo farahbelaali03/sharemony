@@ -6,6 +6,7 @@ use App\Mail\NouvelleDemande;
 use App\Mail\CodeConnexion;
 use App\Mail\DecisionReservation;
 use App\Mail\ReservationAnnulee;
+use App\Mail\LienMotDePasse;
 use App\Models\Utilisateur;
 use App\Models\Notification;
 use App\Models\Reservation;
@@ -89,5 +90,10 @@ class Agent
             '/Messages/'.$message->id_objet.'/'.$message->id_expediteur,
             new NouveauMessage($message),
         );
+    }
+        // B-MDP (Amal) : lien de réinitialisation du mot de passe (EF-04)
+    public function envoyerLienMotDePasse(Utilisateur $utilisateur, string $token): void
+    {
+        Mail::to($utilisateur->email)->send(new LienMotDePasse($utilisateur, $token));
     }
 }
