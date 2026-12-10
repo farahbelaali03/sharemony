@@ -45,8 +45,9 @@ class ReservationSeeder extends Seeder
             [$chaimaa, $annonceA, 5, 7, 'en_attente'],
             [$farah, $annonceSouraya, 3, 4, 'en_attente'],
             [$studio, $annonceA, 14, 15, 'refusee'],
-            // location terminée il y a 2 jours, encore sans avis : formulaire d'évaluation (EF-22)
-            [$chaimaa, $annonceSouraya, -4, -2, 'terminee', false],
+            // location terminée il y a 3 jours, encore sans avis : formulaire d'évaluation (EF-22)
+            // et première relance « Donnez votre avis » à la prochaine tâche quotidienne (EF-25, J+3)
+            [$chaimaa, $annonceSouraya, -5, -3, 'terminee', false],
         ];
 
         foreach ($liste as $ligne) {
