@@ -50,7 +50,10 @@
         </a>
 
         <button type="button" class="menu-bouton" id="menu-bouton" aria-controls="menu-principal"
-                aria-expanded="false" aria-label="Ouvrir le menu">☰</button>
+                aria-expanded="false" aria-label="Ouvrir le menu">
+            <x-icone nom="menu" taille="20" />
+            <x-icone nom="fermer" taille="20" />
+        </button>
 
         <nav class="menu" id="menu-principal" aria-label="Navigation principale">
             <div class="menu-liens">
@@ -86,14 +89,18 @@
     </div>
 </header>
 
-<main class="contenu">
-    @if (session('succes'))
-        <div class="conteneur"><x-alerte type="succes">{{ session('succes') }}</x-alerte></div>
-    @endif
-    @if (session('erreur'))
-        <div class="conteneur"><x-alerte type="erreur">{{ session('erreur') }}</x-alerte></div>
-    @endif
+@if (session('succes') || session('erreur'))
+    <div class="zone-toasts" id="zone-toasts" aria-live="polite">
+        @if (session('succes'))
+            <x-alerte type="succes">{{ session('succes') }}</x-alerte>
+        @endif
+        @if (session('erreur'))
+            <x-alerte type="erreur">{{ session('erreur') }}</x-alerte>
+        @endif
+    </div>
+@endif
 
+<main class="contenu">
     @yield('contenu')
 </main>
 
@@ -107,7 +114,7 @@
             @endif
             <a href="{{ asset('CREDITS-PHOTOS.txt') }}">Crédits photos</a>
         </span>
-        <span>© 2026 · ENSA Tétouan</span>
+        <span>© 2026 · Sharemony</span>
     </div>
 </footer>
 
