@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AjouterObjetRequest;
 use App\Http\Requests\ModifierObjetRequest;
-use App\Models\Avis;
 use App\Models\Categorie;
 use App\Models\Objet;
 use Illuminate\Http\Request;
@@ -54,8 +53,6 @@ class ObjetsController extends Controller
     // EF-07 : enregistrer les modifications (les photos changent seulement si on en choisit de nouvelles)
     public function modifier(ModifierObjetRequest $request, Objet $objet)
     {
-        abort_if($objet->statut === 'retiree', 403);
-
         DB::transaction(function () use ($request, $objet) {
             $this->remplir($objet, $request);
             $objet->save();
@@ -89,18 +86,13 @@ class ObjetsController extends Controller
             $mesObjets->where('statut', '!=', 'active');
         }
 
-        $objets = $mesObjets->with(['photos', 'premiums'])
+        // avecNotes() : même calcul de note que la recherche (note_objet), en une seule requête
+        $objets = $mesObjets->avecNotes()
+            ->with(['photos', 'premiums'])
             ->orderByDesc('date_creation')
             ->get();
 
-        // note de chaque objet : moyenne des notes « état » des avis publiés des clients
-        $notes = [];
-        foreach ($objets as $objet) {
-            $notes[$objet->id] = Avis::where('publie', true)
-                ->where('type', 'client_vers_partenaire')
-                ->whereHas('reservation', fn ($q) => $q->where('id_objet', $objet->id))
-                ->avg('note_etat');
-        }
+        $notes = $objets->pluck('note_objet', 'id');
 
         return view('objets.mes-annonces', [
             'objets' => $objets,

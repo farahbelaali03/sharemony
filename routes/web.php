@@ -11,11 +11,11 @@ use App\Http\Controllers\NotificationsController;
 use App\Http\Controllers\ObjetsController;
 use App\Http\Controllers\PhotosController;
 use App\Http\Controllers\PremiumController;
+use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\RechercheController;
 use App\Http\Controllers\ReservationsController;
 use App\Http\Controllers\UtilisateursController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ProfilController;
 
 // --- Consultation et recherche (Souraya) ---
 Route::get('/', [AccueilController::class, 'index'])->name('accueil');
@@ -54,7 +54,7 @@ Route::middleware('guest')->group(function () {
 Route::post('/Utilisateurs/deconnexion', [UtilisateursController::class, 'deconnexion'])
     ->middleware('auth')
     ->name('logout');
-    
+
 // --- Profil (Souraya, EF-05) ---
 Route::middleware('auth')->group(function () {
     Route::get('/Utilisateurs/profil', [ProfilController::class, 'afficher'])->name('profil');

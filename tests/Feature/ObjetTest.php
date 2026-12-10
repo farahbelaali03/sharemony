@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\Avis;
 use App\Models\Categorie;
 use App\Models\Objet;
+use App\Models\Reservation;
 use App\Models\Utilisateur;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -231,5 +233,46 @@ class ObjetTest extends TestCase
         $this->actingAs($moi)->get('/Objets/mesAnnonces?onglet=archivees')
             ->assertSee('Retirée par l\'administration', false)
             ->assertDontSee('Republier');
+    }
+
+    // la note d'une annonce = moyenne des notes « état » des avis publiés des clients
+    public function test_mes_annonces_affiche_la_note_moyenne_des_avis_publies(): void
+    {
+        $moi = $this->creerUtilisateur('membre');
+        $objet = Objet::factory()->create(['id_partenaire' => $moi->id]);
+
+        // 4 et 5 comptent ; l'avis non publié (1) et l'avis du propriétaire ne comptent pas
+        foreach ([[4, true], [5, true], [1, false]] as [$note, $publie]) {
+            $client = $this->creerUtilisateur('membre');
+            $reservation = Reservation::create([
+                'id_objet' => $objet->id,
+                'id_client' => $client->id,
+                'date_debut' => today()->subDays(10),
+                'date_fin' => today()->subDays(8),
+                'prix_total' => 100,
+            ]);
+            $reservation->statut = 'terminee';
+            $reservation->save();
+
+            Avis::create([
+                'id_reservation' => $reservation->id,
+                'id_auteur' => $client->id,
+                'type' => 'client_vers_partenaire',
+                'note_etat' => $note,
+                'note_sympathie' => $note,
+                'publie' => $publie,
+            ]);
+            Avis::create([
+                'id_reservation' => $reservation->id,
+                'id_auteur' => $moi->id,
+                'type' => 'partenaire_vers_client',
+                'note_sympathie' => 1,
+                'publie' => true,
+            ]);
+        }
+
+        $this->actingAs($moi)->get('/Objets/mesAnnonces')
+            ->assertOk()
+            ->assertSee('<span class="etoile">★</span> 4,5', false);
     }
 }

@@ -35,7 +35,7 @@ trait Recherchable
     private static function sqlPremium(): string
     {
         return '(select count(*) from premium p where p.id_objet = objet.id and p.actif = 1 '
-                        .'and current_date between p.date_debut and p.date_fin)';
+            .'and current_date between p.date_debut and p.date_fin)';
     }
 
     /**

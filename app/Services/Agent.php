@@ -2,19 +2,19 @@
 
 namespace App\Services;
 
-use App\Mail\NouvelleDemande;
 use App\Mail\CodeConnexion;
 use App\Mail\DecisionReservation;
-use App\Mail\ReservationAnnulee;
 use App\Mail\LienMotDePasse;
+use App\Mail\NouveauMessage;
+use App\Mail\NouvelleDemande;
 use App\Mail\RelanceAvis;
-use App\Models\Utilisateur;
+use App\Mail\ReservationAnnulee;
+use App\Models\Message;
 use App\Models\Notification;
 use App\Models\Reservation;
+use App\Models\Utilisateur;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Mail;
-use App\Mail\NouveauMessage;
-use App\Models\Message;
 use Illuminate\Support\Str;
 
 // Acteur « Système » : tous les messages automatiques passent par ici (jamais de Mail:: dans un contrôleur).
@@ -49,8 +49,9 @@ class Agent
             new NouvelleDemande($reservation),
         );
     }
-        // B2 (Amal) : code de connexion à six chiffres envoyé par email (EF-03, RG-14)
-        public function envoyerCode(Utilisateur $utilisateur, string $code): void
+
+    // Code de connexion à six chiffres envoyé par email (EF-03, RG-14)
+    public function envoyerCode(Utilisateur $utilisateur, string $code): void
     {
         Mail::to($utilisateur->email)->send(new CodeConnexion($utilisateur, $code));
     }
@@ -92,7 +93,8 @@ class Agent
             new NouveauMessage($message),
         );
     }
-            // B-MDP (Amal) : lien de réinitialisation du mot de passe (EF-04)
+
+    // Lien de réinitialisation du mot de passe (EF-04)
     public function envoyerLienMotDePasse(Utilisateur $utilisateur, string $token): void
     {
         Mail::to($utilisateur->email)->send(new LienMotDePasse($utilisateur, $token));
