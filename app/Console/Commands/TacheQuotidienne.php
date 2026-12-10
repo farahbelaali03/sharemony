@@ -101,6 +101,7 @@ class TacheQuotidienne extends Command
         $reservations = Reservation::with('objet.partenaire', 'client', 'avis')
             ->where('statut', 'terminee')
             ->where('nb_relances', '<', 2)
+            ->whereDate('date_fin', '>', today()->subDays(Avis::DELAI_JOURS)) // après 7 jours on ne relance plus
             ->get();
 
         $envoyees = 0;

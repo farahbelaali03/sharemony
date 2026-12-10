@@ -5,12 +5,13 @@ namespace App\Http\Requests;
 // mêmes règles que l'ajout, avec deux différences pour la modification
 class ModifierObjetRequest extends AjouterObjetRequest
 {
-    // seul le propriétaire de l'annonce peut la modifier
+    // seulement le propriétaire, et pas si l'annonce est retirée par l'administration
     public function authorize(): bool
     {
-        // seulement le propriétaire, et pas si l'annonce est retirée par l'administration
-        return $this->user() !== null && $this->route('objet')->id_partenaire == $this->user()->id
-            && $this->route('objet')->statut !== 'retiree';
+        $objet = $this->route('objet');
+
+        return $this->user() !== null && $objet->id_partenaire == $this->user()->id
+            && $objet->statut !== 'retiree';
     }
 
     public function rules(): array
