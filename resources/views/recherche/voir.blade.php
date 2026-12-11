@@ -110,6 +110,7 @@
             <div>
                 <p class="muet petit">{{ $objet->ville }}. L'adresse précise est communiquée après confirmation de la réservation.</p>
                 @if ($objet->latitude !== null && $objet->longitude !== null)
+                    {{-- S-03 : textContent est utilisé dans carte.js pour afficher data-titre sans injection HTML. --}}
                     <div id="carte-fiche" class="carte-fiche"
                          data-latitude="{{ round((float) $objet->latitude, 2) }}"
                          data-longitude="{{ round((float) $objet->longitude, 2) }}"

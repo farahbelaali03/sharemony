@@ -61,7 +61,7 @@
         @endif
 
         {{-- Barre de recherche remontée directement sous le haut de page (EF-12) --}}
-        <form class="barre-recherche barre-recherche-accueil" method="get" action="{{ url('/Recherche') }}">
+        <form id="barre-recherche" class="barre-recherche barre-recherche-accueil" method="get" action="{{ url('/Recherche') }}">
             <div class="barre-champ">
                 <label for="categorie">Famille</label>
                 <select id="categorie" name="categorie">
@@ -101,7 +101,7 @@
             <option value="Al Hoceïma">
         </datalist>
 
-        <section class="section apparait">
+        <section id="familles" class="section apparait">
             <h2>Les familles d'instruments</h2>
             <div class="familles">
                 @foreach ($categories as $categorie)
@@ -118,7 +118,7 @@
         </section>
 
         @if ($premium->isNotEmpty())
-            <section class="section apparait">
+            <section id="a-la-une" class="section apparait">
                 <div class="section-titre">
                     <h2>À la une</h2>
                     <span class="badge-premium"><x-icone nom="etoile" taille="14" /> Annonces premium</span>
