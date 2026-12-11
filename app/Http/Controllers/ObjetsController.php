@@ -6,6 +6,7 @@ use App\Http\Requests\AjouterObjetRequest;
 use App\Http\Requests\ModifierObjetRequest;
 use App\Models\Categorie;
 use App\Models\Objet;
+use App\Services\Agent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -33,6 +34,8 @@ class ObjetsController extends Controller
 
             return $objet;
         });
+
+        app(Agent::class)->notifierAbonnes($objet, nouvelle: true); // alertes (EF-23)
 
         return redirect('/Objets/mesAnnonces')
             ->with('succes', 'Votre annonce « '.$objet->titre.' » est publiée.');
@@ -66,6 +69,8 @@ class ObjetsController extends Controller
                 $this->enregistrerPhotos($objet, $request->file('photos'));
             }
         });
+
+        app(Agent::class)->notifierAbonnes($objet, nouvelle: false); // alertes (EF-23)
 
         return redirect('/Objets/mesAnnonces')
             ->with('succes', 'Votre annonce « '.$objet->titre.' » est modifiée.');

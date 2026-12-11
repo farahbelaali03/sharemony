@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AbonnementsController;
 use App\Http\Controllers\AccueilController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AvisController;
@@ -125,6 +126,14 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'role:membre'])->group(function () {
     Route::get('/Avis/evaluer/{reservation}', [AvisController::class, 'afficher'])->name('avis.evaluer');
     Route::post('/Avis/evaluer/{reservation}', [AvisController::class, 'enregistrer']);
+});
+
+// --- Alertes (Chaimaa, EF-19) ---
+Route::middleware(['auth', 'role:membre'])->group(function () {
+    Route::get('/Abonnements', [AbonnementsController::class, 'index'])->name('abonnements.index');
+    Route::post('/Abonnements', [AbonnementsController::class, 'ajouter']);
+    Route::post('/Abonnements/supprimer/{abonnement}', [AbonnementsController::class, 'supprimer'])
+        ->name('abonnements.supprimer');
 });
 
 // --- Messagerie (Chaimaa) ---
