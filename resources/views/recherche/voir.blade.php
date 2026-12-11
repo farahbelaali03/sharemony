@@ -8,9 +8,7 @@
 
 @section('contenu')
     @php
-        // Tout membre peut réserver, sauf sa propre annonce ; l'admin ne réserve pas.
         $estMonAnnonce = auth()->check() && auth()->user()->possede($objet);
-        // une annonce dont la période de disponibilité est finie ne se réserve plus
         $encoreDisponible = $objet->date_fin_dispo->gte(today());
         $peutReserver = $encoreDisponible && (! auth()->check() || (auth()->user()->estMembre() && ! $estMonAnnonce));
         $lienReservation = url('/Reservations/reserver/'.$objet->id).($periode ? '?'.http_build_query($periode) : '');
@@ -25,11 +23,20 @@
         </p>
 
         <div class="fiche">
-            {{-- Photos : la première en grand, les autres en vignettes (1 à 5 photos) --}}
+            {{-- Photos : la première en grand, les autres en vignettes cliquables --}}
             <div class="fiche-photos">
                 @forelse ($objet->photos as $photo)
-                    <img class="{{ $loop->first ? 'photo-principale' : 'photo-vignette' }}"
-                         src="{{ url('/Photos/'.$photo->id) }}" alt="{{ $objet->titre }}, photo {{ $loop->iteration }}">
+                    @if ($loop->first)
+                        <img id="photo-principale" class="photo-principale"
+                             src="{{ url('/Photos/'.$photo->id) }}" alt="{{ $objet->titre }}, photo 1">
+                    @endif
+                    @if ($objet->photos->count() > 1)
+                        <button type="button" class="vignette-bouton {{ $loop->first ? 'active' : '' }}"
+                                data-src="{{ url('/Photos/'.$photo->id) }}"
+                                aria-label="Afficher la photo {{ $loop->iteration }}">
+                            <img class="photo-vignette" src="{{ url('/Photos/'.$photo->id) }}" alt="">
+                        </button>
+                    @endif
                 @empty
                     <div class="photo-principale"><span class="photo-vide">Photo à venir</span></div>
                 @endforelse
@@ -37,7 +44,7 @@
 
             <div class="fiche-infos">
                 <p class="petit">
-                    @if ($objet->est_premium)<span class="badge-premium">Premium</span> @endif
+                    @if ($objet->est_premium)<span class="badge-premium"><x-icone nom="etoile" taille="14" /> Premium</span> @endif
                     <span class="muet">· {{ $objet->categorie?->nom }} · {{ $objet->libelleEtat() }}</span>
                 </p>
                 <h1>{{ $objet->titre }}</h1>
@@ -74,7 +81,6 @@
                     @if ($peutReserver)
                         <a class="bouton bouton-plein bouton-large" href="{{ $lienReservation }}">Réserver</a>
                     @endif
-                    {{-- Messagerie (Chaimaa, EF-20) : question au propriétaire avant de réserver --}}
                     @if (! $estMonAnnonce && ! auth()->user()?->estAdmin())
                         <a class="bouton bouton-large" style="margin-top:8px" href="{{ url('/Messages/'.$objet->id.'/'.$objet->id_partenaire) }}">Poser une question</a>
                     @endif
@@ -92,7 +98,7 @@
             </div>
         </div>
 
-        <div class="fiche-bas">
+        <div class="fiche-bas apparait">
             <a class="fiche-proprietaire" href="{{ url('/Membres/'.$objet->id_partenaire) }}">
                 <span class="avatar">{{ mb_strtoupper(mb_substr((string) $surnom, 0, 1)) }}</span>
                 <span>
@@ -112,7 +118,7 @@
             </div>
         </div>
 
-        <section class="fiche-avis">
+        <section class="fiche-avis apparait">
             <div class="fiche-avis-entete">
                 <h2>Avis</h2>
                 <span>État de l'objet <x-etoiles :note="$objet->note_objet" /></span>
@@ -134,8 +140,38 @@
             </div>
         </section>
     </div>
+
+    {{-- Barre fixe en bas sur téléphone --}}
+    @if ($peutReserver)
+        <div class="barre-reservation-mobile">
+            <div>
+                <strong>{{ number_format((float) $objet->prix_jour, 0, ',', ' ') }} DH</strong>
+                <span class="muet petit">/ jour</span>
+            </div>
+            <a class="bouton bouton-plein" href="{{ $lienReservation }}">Réserver</a>
+        </div>
+    @endif
 @endsection
 
 @push('scripts')
     @includeIf('partials.carte-scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var principale = document.getElementById('photo-principale');
+            var vignettes = document.querySelectorAll('.vignette-bouton');
+            if (!principale || !vignettes.length) return;
+
+            vignettes.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    vignettes.forEach(function (v) { v.classList.remove('active'); });
+                    btn.classList.add('active');
+                    principale.style.opacity = '0.35';
+                    setTimeout(function () {
+                        principale.src = btn.dataset.src;
+                        principale.style.opacity = '1';
+                    }, 120);
+                });
+            });
+        });
+    </script>
 @endpush

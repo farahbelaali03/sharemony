@@ -1,4 +1,4 @@
-// Carte Leaflet (tuiles OpenStreetMap) : résultats de recherche et position sur la fiche (EF-15).
+// Carte Leaflet (tuiles OpenStreetMap) : résultats de recherche, sélection de ville et fiche (EF-15).
 // Tout texte venu de la base est inséré avec textContent, y compris dans les fenêtres (S-03).
 // Aucune coordonnée personnelle n'est affichée (RG-06).
 (function () {
@@ -11,6 +11,8 @@
     var TUILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
     var ATTRIBUTION = '&copy; contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
     var TETOUAN = [35.5785, -5.3684];
+    var cacheVilles = {};
+    var requeteGeoEnCours = null;
 
     function nouvelleCarte(conteneur, centre, zoom, zoomControl) {
         var carte = L.map(conteneur, { zoomControl: zoomControl }).setView(centre, zoom);
@@ -24,6 +26,67 @@
         boite.className = 'repere';
         boite.textContent = Number(objet.prixJour).toLocaleString('fr-FR') + ' DH';
         return L.divIcon({ className: '', html: boite, iconSize: [76, 32], iconAnchor: [38, 16] });
+    }
+
+    // Sélectionne une ville depuis la carte et met à jour le champ #ville de la recherche.
+    function appliquerVilleDepuisCarte(ville, latlng, carteInstance) {
+        if (!ville) {
+            return;
+        }
+        var champVille = document.getElementById('ville');
+        if (champVille && champVille.value.trim().toLowerCase() !== ville.trim().toLowerCase()) {
+            champVille.value = ville;
+            champVille.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        if (carteInstance && latlng) {
+            var popup = document.createElement('div');
+            popup.textContent = 'Ville sélectionnée : ' + ville;
+            L.popup().setLatLng(latlng).setContent(popup).openOn(carteInstance);
+        }
+    }
+
+    // Géocodage inversé (Nominatim) avec cache mémoire et annulation de la requête précédente pour éviter tout 429.
+    function detecterVilleParClic(latlng, carteInstance) {
+        var cle = latlng.lat.toFixed(2) + ',' + latlng.lng.toFixed(2);
+        if (cacheVilles[cle]) {
+            appliquerVilleDepuisCarte(cacheVilles[cle], latlng, carteInstance);
+            return;
+        }
+
+        if (requeteGeoEnCours) {
+            requeteGeoEnCours.abort();
+        }
+
+        var xhr = new XMLHttpRequest();
+        requeteGeoEnCours = xhr;
+        var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='
+            + encodeURIComponent(latlng.lat.toFixed(4))
+            + '&lon=' + encodeURIComponent(latlng.lng.toFixed(4))
+            + '&zoom=10&accept-language=fr';
+
+        xhr.open('GET', url);
+        xhr.setRequestHeader('Accept', 'application/json');
+        xhr.onload = function () {
+            requeteGeoEnCours = null;
+            if (xhr.status !== 200) {
+                return;
+            }
+            try {
+                var data = JSON.parse(xhr.responseText);
+                var addr = data.address || {};
+                var ville = addr.city || addr.town || addr.village || addr.municipality || addr.state_district;
+                if (ville) {
+                    cacheVilles[cle] = ville;
+                    appliquerVilleDepuisCarte(ville, latlng, carteInstance);
+                }
+            } catch (e) {
+                // Réponse ignorée si malformée
+            }
+        };
+        xhr.onerror = function () {
+            requeteGeoEnCours = null;
+        };
+        xhr.send();
     }
 
     // ---------- Carte des résultats ----------
@@ -49,34 +112,53 @@
             return boite;
         }
 
+        function initialiserCarteSiBesoin() {
+            if (carte !== null) {
+                return;
+            }
+            carte = nouvelleCarte(conteneurCarte, TETOUAN, 7, true);
+            calque = L.layerGroup().addTo(carte);
+
+            // Clic libre sur la carte : détecte la ville et remplit le champ #ville.
+            carte.on('click', function (evenement) {
+                detecterVilleParClic(evenement.latlng, carte);
+            });
+        }
+
         function afficherPoints(objets) {
             var points = objets.filter(function (o) {
                 return o.latitude !== null && o.longitude !== null;
             });
 
-            // Aucun point à montrer : la zone reste masquée et la liste prend toute la largeur.
+            zone.hidden = false;
+            initialiserCarteSiBesoin();
+            calque.clearLayers();
+
             if (points.length === 0) {
-                zone.hidden = true;
+                carte.invalidateSize();
                 return;
             }
 
-            zone.hidden = false;
-            if (carte === null) {
-                carte = nouvelleCarte(conteneurCarte, TETOUAN, 12, true);
-                calque = L.layerGroup().addTo(carte);
-            }
-
-            calque.clearLayers();
             var limites = [];
             points.forEach(function (objet) {
                 var position = [objet.latitude, objet.longitude];
-                L.marker(position, { icon: repere(objet) }).addTo(calque).bindPopup(fenetre(objet));
+                var marqueur = L.marker(position, { icon: repere(objet) })
+                    .addTo(calque)
+                    .bindPopup(fenetre(objet));
+
+                // Cliquer sur un repère affiche aussi sa ville dans le champ #ville.
+                marqueur.on('click', function () {
+                    var champVille = document.getElementById('ville');
+                    if (champVille && objet.ville) {
+                        champVille.value = objet.ville;
+                    }
+                });
+
                 limites.push(position);
             });
 
-            // La zone vient d'être affichée : Leaflet doit recalculer sa taille.
             carte.invalidateSize();
-            carte.fitBounds(limites, { padding: [40, 40], maxZoom: 15 });
+            carte.fitBounds(limites, { padding: [40, 40], maxZoom: 14 });
         }
 
         // recherche.js publie cet évènement après chaque mise à jour de la liste.
@@ -96,7 +178,6 @@
             conteneurFiche.hidden = false;
             var carteFiche = nouvelleCarte(conteneurFiche, [latitude, longitude], 15, false);
 
-            // S-03 : le titre est un élément rempli avec textContent, jamais du HTML.
             var popup = document.createElement('div');
             popup.textContent = conteneurFiche.dataset.titre || '';
 

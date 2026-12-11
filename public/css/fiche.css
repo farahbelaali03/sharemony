@@ -1,65 +1,74 @@
-/* Fiche annonce (maquette 03) et fiche client (maquette 20) — mêmes noms de classes qu'avant */
+/* Fiche annonce (maquette 03) et fiche client (maquette 20) */
 .conteneur-etroit { max-width: 792px; }
 .fiche-retour { display: inline-block; margin-bottom: 16px; text-decoration: none; }
-.fiche-fil { margin: 0 0 24px; }
+.fiche-fil { margin: 0 0 20px; }
 .fiche-fil a { text-decoration: none; }
 .fiche-fil-actuel { color: var(--charbon); }
 .petit { font-size: .9rem; }
 
-.fiche { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
-.fiche-photos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
-.photo-principale { grid-column: 1 / -1; width: 100%; aspect-ratio: 4 / 4.2; object-fit: contain; background: var(--pierre); border-radius: 20px; filter: sepia(.1) brightness(1.02); }
-.photo-vignette { width: 100%; height: 104px; object-fit: contain; background: var(--pierre); border-radius: 14px; }
+.fiche { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 56px); align-items: start; }
+.fiche-photos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.photo-principale { grid-column: 1 / -1; width: 100%; aspect-ratio: 4 / 3.8; max-height: 500px; object-fit: contain; background: var(--pierre); border-radius: 20px; filter: sepia(.1) brightness(1.02); transition: opacity var(--duree) var(--courbe); }
+.vignette-bouton { padding: 0; border: 2px solid transparent; border-radius: 14px; background: none; cursor: pointer; overflow: hidden; transition: border-color var(--duree), transform var(--duree); }
+.vignette-bouton.active { border-color: var(--charbon); }
+.vignette-bouton:hover { transform: translateY(-2px); }
+.photo-vignette { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: var(--pierre); }
 
 .fiche-infos { min-width: 0; }
-.fiche-infos h1 { margin: 10px 0 12px; }
-.fiche-description-courte { margin: 18px 0 20px; }
+.fiche-infos h1 { margin: 8px 0 10px; }
+.fiche-description-courte { margin: 14px 0 18px; }
 .fiche-liste { display: grid; grid-template-columns: auto 1fr; margin: 0; }
-.fiche-liste dt, .fiche-liste dd { margin: 0; padding: 12px 0; border-top: 1px solid var(--lin); font-size: .95rem; }
+.fiche-liste dt, .fiche-liste dd { margin: 0; padding: 10px 0; border-top: 1px solid var(--lin); font-size: .95rem; }
 .fiche-liste dt { color: var(--muet); padding-right: 32px; }
 .fiche-liste dd { text-align: right; font-weight: 500; }
 
-.fiche-prix { margin-top: 20px; padding: 24px; background: #fff; border: 1px solid var(--lin); border-radius: var(--rayon); }
-.fiche-prix p { margin: 0 0 14px; }
-.fiche-prix .bouton { margin-top: 10px; }
-.fiche-prix-montant { font-family: var(--police-logo); font-size: 1.9rem; font-weight: 600; color: var(--charbon); }
+.fiche-prix { margin-top: 18px; padding: 20px 24px; background: #fff; border: 1px solid var(--lin); border-radius: var(--rayon); }
+.fiche-prix p { margin: 0 0 12px; }
+.fiche-prix .bouton { margin-top: 8px; }
+.fiche-prix-montant { font-family: var(--police-logo); font-size: 1.8rem; font-weight: 600; color: var(--charbon); }
 .fiche-note { margin: 12px 0 0; }
 
-.fiche-bas { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 56px; align-items: center; }
-.fiche-proprietaire { display: flex; align-items: center; gap: 20px; padding: 32px; background: var(--pierre); border-radius: var(--rayon); text-decoration: none; min-width: 0; }
-.fiche-proprietaire-nom { font-family: var(--police-logo); font-size: 1.5rem; }
-.avatar { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--charbon); color: #fff; font-weight: 600; font-size: 1.4rem; flex: none; }
+.fiche-bas { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 56px); margin-top: var(--espace-6); align-items: center; }
+.fiche-proprietaire { display: flex; align-items: center; gap: 20px; padding: 28px; background: var(--pierre); border-radius: var(--rayon); text-decoration: none; min-width: 0; transition: outline var(--duree), transform var(--duree); }
+.fiche-proprietaire-nom { font-family: var(--police-logo); font-size: 1.45rem; }
+.avatar { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: var(--charbon); color: #fff; font-weight: 600; font-size: 1.35rem; flex: none; }
 .carte-fiche { height: 188px; border-radius: var(--rayon); border: 1px solid var(--lin); margin-bottom: 8px; }
 
-.fiche-avis { margin-top: 56px; }
-.fiche-avis-entete { display: flex; align-items: baseline; gap: 24px; flex-wrap: wrap; margin-bottom: 24px; }
+.fiche-avis { margin-top: var(--espace-6); }
+.fiche-avis-entete { display: flex; align-items: baseline; gap: 24px; flex-wrap: wrap; margin-bottom: 20px; }
 .fiche-avis-entete h2 { margin: 0; }
 .fiche-avis-liste { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; }
-.avis { padding: 20px 0; border-top: 1px solid var(--lin); }
+.avis { padding: 18px 0; border-top: 1px solid var(--lin); }
 .avis p { margin: 0 0 6px; }
 
 .fiche-chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin: 24px 0; }
 .chiffre { display: flex; flex-direction: column; gap: 2px; padding: 16px; background: #fff; border: 1px solid var(--lin); border-radius: var(--rayon); }
 .chiffre strong { font-size: 1.4rem; }
 
-/* Profil public du propriétaire (EF-09) */
-.profil-entete { margin-bottom: 8px; }
 a.fiche-proprietaire { color: inherit; }
 a.fiche-proprietaire:hover { outline: 1px solid var(--charbon); }
 
+.barre-reservation-mobile { display: none; }
+
+@media (max-height: 760px) and (min-width: 861px) {
+    .photo-principale { max-height: 56vh; }
+    .fiche-prix { padding: 16px 20px; }
+}
+
 @media (max-width: 860px) {
     .fiche, .fiche-bas, .fiche-avis-liste { grid-template-columns: 1fr; gap: 24px; }
-    .fiche-bas, .fiche-avis { margin-top: 40px; }
-    .photo-principale { aspect-ratio: 4 / 3.2; }
-    .photo-vignette { height: 76px; }
+    .photo-principale { aspect-ratio: 4 / 3; max-height: 360px; }
     .fiche-proprietaire { padding: 20px; gap: 16px; }
     .avatar { width: 56px; height: 56px; font-size: 1.2rem; }
     .fiche-proprietaire-nom { font-size: 1.3rem; }
+    .barre-reservation-mobile { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; background: #fff; border-top: 1px solid var(--lin); box-shadow: 0 -6px 20px rgba(42, 39, 36, .10); }
+    .barre-reservation-mobile strong { font-family: var(--police-logo); font-size: 1.35rem; }
+    .pied { padding-bottom: 72px; }
 }
 
 @media (max-width: 480px) {
     .fiche-photos { grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .photo-vignette { height: 64px; border-radius: 10px; }
+    .vignette-bouton { border-radius: 10px; }
     .fiche-prix { padding: 18px; }
     .fiche-liste dt { padding-right: 16px; }
 }
