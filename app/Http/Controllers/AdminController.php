@@ -129,6 +129,9 @@ class AdminController extends Controller
         $objet->statut = 'retiree';
         $objet->save();
 
+        // RG-07 : comme pour l'archivage, les demandes encore en attente sont refusées
+        $objet->reservations()->where('statut', 'en_attente')->update(['statut' => 'refusee']);
+
         // une annonce retirée ne garde pas son option premium (RG-12)
         Premium::where('id_objet', $objet->id)->update(['actif' => false]);
 

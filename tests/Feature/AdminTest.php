@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Categorie;
 use App\Models\Objet;
 use App\Models\Premium;
+use App\Models\Reservation;
 use App\Models\Utilisateur;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -188,5 +189,27 @@ class AdminTest extends TestCase
             ->assertOk()
             ->assertSee('Batterie retirée')
             ->assertDontSee('Piano en ligne');
+    }
+
+    public function test_retirer_une_annonce_refuse_les_demandes_en_attente(): void
+    {
+        $objet = Objet::factory()->create();
+        $client = Utilisateur::factory()->create();
+        $demande = Reservation::create([
+            'id_objet' => $objet->id,
+            'id_client' => $client->id,
+            'date_debut' => today()->addDays(5),
+            'date_fin' => today()->addDays(7),
+            'prix_total' => 90,
+        ]);
+        $demande->statut = 'en_attente';
+        $demande->save();
+
+        $this->actingAs($this->admin())
+            ->post('/Admin/objets/retirer/'.$objet->id, ['raison' => 'Annonce non conforme'])
+            ->assertSessionHas('succes');
+
+        $this->assertSame('retiree', $objet->fresh()->statut);
+        $this->assertSame('refusee', $demande->fresh()->statut);
     }
 }
