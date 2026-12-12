@@ -19,24 +19,31 @@
     $utilisateur = auth()->user();
     $role = $utilisateur?->role;
 
+    $liensAccueil = request()->is('/') ? [
+        ['Rechercher vite', '#barre-recherche', ''],
+        ['Familles', '#familles', ''],
+        ['À la une', '#a-la-une', ''],
+    ] : [];
+
     $liensMembre = [
         ['Rechercher', '/Recherche', 'Recherche*'],
         ['Mes réservations', '/Reservations/mesReservations', 'Reservations/mes*'],
         ['Mes annonces', '/Objets/mesAnnonces', 'Objets/mesAnnonces*'],
         ['Demandes reçues', '/Reservations/demandes', 'Reservations/demandes*'],
         ['Messagerie', '/Messages', 'Messages*'], // Chaimaa, EF-20
+        ['Alertes', '/Abonnements', 'Abonnements*'], // Chaimaa, EF-22
     ];
 
     $liens = match ($role) {
-        'membre' => $liensMembre,
-        'admin' => [
+        'membre' => array_merge($liensAccueil, $liensMembre),
+        'admin' => array_merge($liensAccueil, [
             ['Rechercher', '/Recherche', 'Recherche*'],
             ['Administration', '/Admin', 'Admin*'],
-        ],
-        default => [
+        ]),
+        default => array_merge($liensAccueil, [
             ['Rechercher', '/Recherche', 'Recherche*'],
             ['Proposer un instrument', '/Objets/ajouter', 'Objets/ajouter*'],
-        ],
+        ]),
     };
 
     $peutPublier = $role === 'membre';
@@ -58,7 +65,9 @@
         <nav class="menu" id="menu-principal" aria-label="Navigation principale">
             <div class="menu-liens">
                 @foreach ($liens as $lien)
-                    <a href="{{ url($lien[1]) }}" @class(['actif' => request()->is($lien[2])])>{{ $lien[0] }}</a>
+                    @php($estAncre = str_starts_with($lien[1], '#'))
+                    <a href="{{ $estAncre ? $lien[1] : url($lien[1]) }}"
+                       @class(['actif' => ! $estAncre && $lien[2] !== '' && request()->is($lien[2])])>{{ $lien[0] }}</a>
                 @endforeach
             </div>
 

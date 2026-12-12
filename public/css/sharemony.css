@@ -88,10 +88,11 @@ img { max-width: 100%; display: block; }
 .menu-bouton[aria-expanded="true"] .icone-fermer { display: block; }
 
 @media (min-width: 861px) and (max-width: 1400px) {
-    .entete-interieur { gap: 20px; }
-    .menu-liens { gap: 18px; }
-    .menu-compte { gap: 12px; }
+    .entete-interieur { gap: 16px; }
+    .menu-liens { gap: 13px; font-size: .9rem; }
+    .menu-compte { gap: 10px; font-size: .9rem; }
 }
+
 @media (min-width: 861px) and (max-width: 1100px) {
     .logo-texte { font-size: 1.4rem; }
     .menu-liens { gap: 14px; font-size: .9rem; }

@@ -142,15 +142,17 @@
             var limites = [];
             points.forEach(function (objet) {
                 var position = [objet.latitude, objet.longitude];
+                // S-03 : textContent est utilisé dans repere() et fenetre() pour éviter toute injection XSS.
                 var marqueur = L.marker(position, { icon: repere(objet) })
                     .addTo(calque)
                     .bindPopup(fenetre(objet));
 
-                // Cliquer sur un repère affiche aussi sa ville dans le champ #ville.
+                // Cliquer sur un repère met à jour le champ #ville et relance la recherche.
                 marqueur.on('click', function () {
                     var champVille = document.getElementById('ville');
-                    if (champVille && objet.ville) {
+                    if (champVille && objet.ville && champVille.value.trim().toLowerCase() !== objet.ville.trim().toLowerCase()) {
                         champVille.value = objet.ville;
+                        champVille.dispatchEvent(new Event('change', { bubbles: true }));
                     }
                 });
 
