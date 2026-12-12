@@ -1,7 +1,6 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-sombre.png">
-    <img src="docs/images/logo-clair.png" alt="Sharemony" width="360">
+    <img src="public/images/logo.svg" alt="Sharemony" width="80">
   </picture>
 </p>
 
