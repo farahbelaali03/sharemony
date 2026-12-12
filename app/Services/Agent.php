@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Mail\AlerteAnnonce;
 use App\Mail\CodeConnexion;
 use App\Mail\DecisionReservation;
 use App\Mail\LienMotDePasse;
@@ -9,8 +10,10 @@ use App\Mail\NouveauMessage;
 use App\Mail\NouvelleDemande;
 use App\Mail\RelanceAvis;
 use App\Mail\ReservationAnnulee;
+use App\Models\Abonnement;
 use App\Models\Message;
 use App\Models\Notification;
+use App\Models\Objet;
 use App\Models\Reservation;
 use App\Models\Utilisateur;
 use Illuminate\Mail\Mailable;
@@ -92,6 +95,40 @@ class Agent
             '/Messages/'.$message->id_objet.'/'.$message->id_expediteur,
             new NouveauMessage($message),
         );
+    }
+
+    /**
+     * Alertes (EF-23, RG-15) : prévient les membres abonnés à la famille et/ou à la ville
+     * d'une annonce publiée ou modifiée. Une seule notification par membre, même s'il a
+     * plusieurs alertes qui correspondent ; jamais le propriétaire lui-même, jamais un compte désactivé.
+     */
+    public function notifierAbonnes(Objet $objet, bool $nouvelle): int
+    {
+        // relu en base : une annonce qui vient d'être créée n'a pas encore son statut par défaut en mémoire
+        $objet->refresh()->load('partenaire', 'categorie');
+
+        // une annonce archivée, retirée ou d'un compte désactivé n'est pas visible : personne n'est prévenu
+        if ($objet->statut !== 'active' || ! $objet->partenaire->actif) {
+            return 0;
+        }
+
+        $abonnes = Abonnement::with('utilisateur')
+            ->where('id_utilisateur', '!=', $objet->id_partenaire)
+            ->where(fn ($requete) => $requete->whereNull('id_categorie')->orWhere('id_categorie', $objet->id_categorie))
+            ->whereHas('utilisateur', fn ($requete) => $requete->where('actif', true))
+            ->get()
+            ->filter(fn (Abonnement $abonnement) => $abonnement->concerne($objet))
+            ->unique('id_utilisateur')
+            ->pluck('utilisateur');
+
+        $message = ($nouvelle ? 'Nouvelle annonce : ' : 'Annonce modifiée : ')
+            .'« '.$objet->titre.' » à '.$objet->ville.', '.rtrim(rtrim(number_format((float) $objet->prix_jour, 2, ',', ''), '0'), ',').' DH/jour';
+
+        foreach ($abonnes as $abonne) {
+            $this->notifier($abonne, $message, '/Annonces/'.$objet->id, new AlerteAnnonce($objet, $nouvelle));
+        }
+
+        return $abonnes->count();
     }
 
     // Lien de réinitialisation du mot de passe (EF-04)
