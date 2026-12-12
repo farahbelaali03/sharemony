@@ -1,6 +1,7 @@
 /* Accueil et résultats de recherche (maquettes 01, 02, 29) */
 .petit { font-size: .9rem; }
 .etoile { color: var(--laiton); }
+#barre-recherche, #familles, #a-la-une { scroll-margin-top: calc(var(--entete) + 24px); }
 
 /* ---------- Accueil ---------- */
 .hero { display: grid; grid-template-columns: 1fr minmax(360px, 460px); gap: clamp(24px, 4vw, 56px); align-items: center; padding-top: 8px; }
