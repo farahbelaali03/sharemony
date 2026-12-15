@@ -23,3 +23,23 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# Sécurité (docs/securite.md) : HTTPS obligatoire, pas d'affichage dans un cadre, fenêtre isolée.
+# Pas de Content-Security-Policy : mal réglée, elle bloquerait la carte Leaflet et les polices Google.
+<IfModule mod_headers.c>
+    Header always set Strict-Transport-Security "max-age=31536000"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Cross-Origin-Opener-Policy "same-origin"
+</IfModule>
+
+# Cache du navigateur pour les images, qui changent peu. Le CSS et le JS n'ont pas de cache long :
+# leurs adresses ne changent pas à chaque version, une correction ne serait pas vue tout de suite.
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+</IfModule>

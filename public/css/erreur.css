@@ -3,7 +3,7 @@
 .erreur-photo { width: 100%; height: auto; }
 .erreur-corps { padding: 40px 48px 48px; }
 .erreur-corps h1 { margin-bottom: 16px; }
-.erreur-code { margin-bottom: 16px; color: var(--laiton); font-weight: 600; }
+.erreur-code { margin-bottom: 16px; color: var(--laiton-fonce); font-weight: 600; } /* contraste 4,5 sur la carte */
 .erreur-texte { margin-bottom: 24px; font-size: 17px; }
 .erreur-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .erreur-actions form { margin: 0; }
