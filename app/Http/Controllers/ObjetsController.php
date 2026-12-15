@@ -56,12 +56,16 @@ class ObjetsController extends Controller
     // EF-07 : enregistrer les modifications (on retire ou on ajoute les photos une par une)
     public function modifier(ModifierObjetRequest $request, Objet $objet)
     {
-        DB::transaction(function () use ($request, $objet) {
+        $modifiee = false;
+
+        DB::transaction(function () use ($request, $objet, &$modifiee) {
             $this->remplir($objet, $request);
+            $modifiee = $objet->isDirty();
             $objet->save();
 
             // photos retirées avec × (seulement celles de cette annonce)
             $retirees = $objet->photos()->whereIn('id', $request->input('photos_supprimees', []))->get();
+            $modifiee = $modifiee || $retirees->isNotEmpty() || $request->hasFile('photos');
             foreach ($retirees as $photo) {
                 Storage::delete($photo->chemin);
                 $photo->delete();
@@ -73,7 +77,10 @@ class ObjetsController extends Controller
             }
         });
 
-        app(Agent::class)->notifierAbonnes($objet, nouvelle: false); // alertes (EF-23)
+        // alertes (EF-23) : seulement si l'annonce a vraiment changé (champ, photo ajoutée ou retirée)
+        if ($modifiee) {
+            app(Agent::class)->notifierAbonnes($objet, nouvelle: false);
+        }
 
         return redirect('/Objets/mesAnnonces')
             ->with('succes', 'Votre annonce « '.$objet->titre.' » est modifiée.');

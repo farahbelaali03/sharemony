@@ -229,6 +229,41 @@ class AbonnementTest extends TestCase
         Mail::assertSent(AlerteAnnonce::class, fn (AlerteAnnonce $mail) => $mail->hasTo($abonne->email) && ! $mail->nouvelle);
     }
 
+    public function test_enregistrer_une_annonce_sans_rien_changer_ne_previent_personne(): void
+    {
+        $abonne = Utilisateur::factory()->create();
+        $this->abonner($abonne, $this->cordes, 'Tétouan');
+        $objet = Objet::factory()->create(['id_categorie' => $this->cordes->id, 'ville' => 'Tétouan']);
+        $donnees = $this->annonce($this->cordes, 'Tétouan');
+        unset($donnees['photos']);
+
+        // premier enregistrement : l'annonce change, l'abonné est prévenu
+        $this->actingAs($objet->partenaire)->post("/Objets/modifier/{$objet->id}", $donnees)->assertRedirect('/Objets/mesAnnonces');
+        $this->assertSame(1, $abonne->notifications()->count());
+
+        // mêmes données renvoyées (clic sur Enregistrer sans rien toucher) : personne n'est prévenu
+        $this->actingAs($objet->partenaire)->post("/Objets/modifier/{$objet->id}", $donnees)->assertRedirect('/Objets/mesAnnonces');
+        $this->assertSame(1, $abonne->notifications()->count());
+        Mail::assertSent(AlerteAnnonce::class, 1);
+    }
+
+    public function test_ajouter_une_photo_previent_les_abonnes_meme_si_les_champs_sont_identiques(): void
+    {
+        $abonne = Utilisateur::factory()->create();
+        $this->abonner($abonne, $this->cordes, 'Tétouan');
+        $objet = Objet::factory()->create(['id_categorie' => $this->cordes->id, 'ville' => 'Tétouan']);
+        $donnees = $this->annonce($this->cordes, 'Tétouan');
+        $sansPhoto = $donnees;
+        unset($sansPhoto['photos']);
+
+        $this->actingAs($objet->partenaire)->post("/Objets/modifier/{$objet->id}", $sansPhoto);
+        $this->assertSame(1, $abonne->notifications()->count());
+
+        // champs identiques mais une nouvelle photo : l'annonce a changé
+        $this->actingAs($objet->partenaire)->post("/Objets/modifier/{$objet->id}", $donnees);
+        $this->assertSame(2, $abonne->notifications()->count());
+    }
+
     public function test_un_membre_avec_plusieurs_alertes_qui_correspondent_n_est_prevenu_qu_une_fois(): void
     {
         $proprietaire = Utilisateur::factory()->create();
