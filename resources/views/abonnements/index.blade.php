@@ -6,6 +6,10 @@
     <link rel="stylesheet" href="{{ asset('css/alertes.css') }}">
 @endpush
 
+@push('scripts')
+    <script src="{{ asset('js/alertes.js') }}" defer></script>
+@endpush
+
 @php
     // même photo de famille que sur l'accueil
     $photosFamilles = ['cord' => 'violoncelle', 'vent' => 'clarinette', 'percu' => 'caisse-claire', 'clavier' => 'touches', 'tradi' => 'qanoun', 'sono' => 'micro'];
@@ -19,6 +23,11 @@
 
         return asset('images/violon.webp');
     };
+
+    // liste des villes du formulaire, comme sur « Publier » : les villes principales, puis « Autre… » pour en taper une autre
+    $villesPrincipales = ['Tétouan', 'Tanger', 'Rabat', 'Casablanca', 'Fès', 'Marrakech'];
+    $villeSaisie = trim((string) old('ville'));
+    $estAutreVille = $villeSaisie !== '' && ! in_array($villeSaisie, $villesPrincipales, true);
 @endphp
 
 @section('contenu')
@@ -90,9 +99,17 @@
                 </div>
 
                 <div @class(['champ', 'champ-erreur' => $errors->has('ville')])>
-                    <label for="ville">Ville</label>
+                    <label for="choix-ville">Ville</label>
+                    <select id="choix-ville">
+                        <option value="">Toutes les villes</option>
+                        @foreach ($villesPrincipales as $ville)
+                            <option value="{{ $ville }}" @selected(! $estAutreVille && $villeSaisie === $ville)>{{ $ville }}</option>
+                        @endforeach
+                        <option value="__autre__" @selected($estAutreVille)>Autre…</option>
+                    </select>
                     <input type="text" id="ville" name="ville" list="villes" maxlength="100" autocomplete="off"
-                           placeholder="Toutes les villes" value="{{ old('ville') }}"
+                           aria-label="Autre ville" placeholder="Tapez une ville (ex. Agadir)" value="{{ $villeSaisie }}"
+                           style="margin-top: 8px; {{ $estAutreVille ? '' : 'display: none;' }}"
                            @error('ville') aria-invalid="true" aria-describedby="erreur-ville" @enderror>
                     <datalist id="villes">
                         @foreach ($villes as $ville)
