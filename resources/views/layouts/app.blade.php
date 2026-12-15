@@ -14,32 +14,39 @@
 </head>
 <body>
 @php
-    // Gabarit commun (maquette D00) : un seul menu pour tout compte connecté,
-    // car un même membre peut louer (client) et publier (partenaire).
+    // Gabarit commun (maquette D00) : menu allégé pour éviter tout débordement à 100 % / 125 %.
     $utilisateur = auth()->user();
     $role = $utilisateur?->role;
 
-    $liensAccueil = request()->is('/') ? [
+    // Les raccourcis d'ancres d'accueil sont affichés uniquement aux visiteurs non connectés.
+    $liensAccueil = (! $utilisateur && request()->is('/')) ? [
         ['Rechercher vite', '#barre-recherche', ''],
         ['Familles', '#familles', ''],
         ['À la une', '#a-la-une', ''],
     ] : [];
 
-    $liensMembre = [
-        ['Rechercher', '/Recherche', 'Recherche*'],
+    // Liens regroupés dans le menu déroulant « Mon espace » pour les membres connectés.
+    $liensEspaceMembre = [
         ['Mes réservations', '/Reservations/mesReservations', 'Reservations/mes*'],
         ['Mes annonces', '/Objets/mesAnnonces', 'Objets/mesAnnonces*'],
         ['Demandes reçues', '/Reservations/demandes', 'Reservations/demandes*'],
         ['Messagerie', '/Messages', 'Messages*'], // Chaimaa, EF-20
         ['Alertes', '/Abonnements', 'Abonnements*'], // Chaimaa, EF-22
+        ['Mon profil', '/Utilisateurs/profil', 'Utilisateurs/profil*'],
     ];
 
+    $espaceActif = collect($liensEspaceMembre)->contains(
+        fn ($lien) => $lien[2] !== '' && request()->is($lien[2])
+    );
+
     $liens = match ($role) {
-        'membre' => array_merge($liensAccueil, $liensMembre),
-        'admin' => array_merge($liensAccueil, [
+        'membre' => [
+            ['Rechercher', '/Recherche', 'Recherche*'],
+        ],
+        'admin' => [
             ['Rechercher', '/Recherche', 'Recherche*'],
             ['Administration', '/Admin', 'Admin*'],
-        ]),
+        ],
         default => array_merge($liensAccueil, [
             ['Rechercher', '/Recherche', 'Recherche*'],
             ['Proposer un instrument', '/Objets/ajouter', 'Objets/ajouter*'],
@@ -69,6 +76,26 @@
                     <a href="{{ $estAncre ? $lien[1] : url($lien[1]) }}"
                        @class(['actif' => ! $estAncre && $lien[2] !== '' && request()->is($lien[2])])>{{ $lien[0] }}</a>
                 @endforeach
+
+                @if ($role === 'membre')
+                    <div class="menu-deroulant" id="menu-espace">
+                        <button type="button"
+                                class="menu-deroulant-bouton {{ $espaceActif ? 'actif' : '' }}"
+                                id="bouton-espace"
+                                aria-expanded="false"
+                                aria-controls="panneau-espace">
+                            <span>Mon espace</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div class="menu-deroulant-panneau" id="panneau-espace" role="menu">
+                            @foreach ($liensEspaceMembre as $item)
+                                <a href="{{ url($item[1]) }}"
+                                   role="menuitem"
+                                   @class(['actif' => $item[2] !== '' && request()->is($item[2])])>{{ $item[0] }}</a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
             </div>
 
             <div class="menu-compte">
@@ -84,7 +111,6 @@
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
                         @if ($nbNonLues)<span class="pastille" aria-hidden="true">{{ $nbNonLues > 9 ? '9+' : $nbNonLues }}</span>@endif
                     </a>
-                    <a class="compte-nom" href="{{ route('profil') }}">Mon profil</a>
                     @if ($peutPublier)
                         <a class="bouton bouton-plein bouton-petit" href="{{ url('/Objets/ajouter') }}">+ Publier</a>
                     @endif

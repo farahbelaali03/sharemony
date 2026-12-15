@@ -22,6 +22,10 @@
         @endif
     </form>
 
+    @error('raison')
+        <x-alerte type="erreur">{{ $message }}</x-alerte>
+    @enderror
+
     <div class="admin-defile">
         <table class="admin-tableau">
             <thead>
@@ -53,6 +57,10 @@
                                 <form method="POST" action="{{ url('/Admin/utilisateurs/activer/'.$membre->id) }}"
                                       onsubmit="return confirm('{{ $membre->actif ? 'Désactiver' : 'Réactiver' }} ce compte ?')">
                                     @csrf
+                                    @if ($membre->actif)
+                                        <input type="text" name="raison" class="entree" maxlength="255"
+                                               placeholder="Raison" aria-label="Raison de la désactivation" required>
+                                    @endif
                                     <button type="submit" @class(['bouton', 'bouton-petit', 'bouton-danger' => $membre->actif])>
                                         {{ $membre->actif ? 'Désactiver' : 'Réactiver' }}
                                     </button>

@@ -224,6 +224,26 @@ class TacheQuotidienneTest extends TestCase
         $this->assertSame(2, $this->nbRelances($reservation, $reservation->id_client));
     }
 
+    public function test_tache_manquee_jusqu_a_j_plus_6_une_seule_relance_meme_lancee_deux_fois(): void
+    {
+        $reservation = $this->locationFinieLe10();
+        Carbon::setTestNow('2026-12-16 01:00:00'); // J+6 : aucune relance n'est encore partie
+
+        $this->artisan('sharemony:quotidienne')
+            ->expectsOutput('Relances d\'avis envoyées : 2')
+            ->assertSuccessful();
+
+        // relancée à la main le même jour : pas de doublon (R-51)
+        Carbon::setTestNow('2026-12-16 10:00:00');
+        $this->artisan('sharemony:quotidienne')
+            ->expectsOutput('Relances d\'avis envoyées : 0')
+            ->assertSuccessful();
+
+        $this->assertSame(2, $reservation->fresh()->nb_relances);
+        $this->assertSame(1, $this->nbRelances($reservation, $reservation->id_client));
+        $this->assertSame(1, $this->nbRelances($reservation, $reservation->objet->id_partenaire));
+    }
+
     public function test_pas_de_troisieme_relance(): void
     {
         $reservation = $this->locationFinieLe10();
