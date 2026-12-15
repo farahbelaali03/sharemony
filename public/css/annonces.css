@@ -105,6 +105,10 @@
 .duree { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 32px 12px; background: #fff; border: 1px solid var(--bordure); border-radius: 14px; text-align: center; cursor: pointer; }
 .duree:has(input:checked) { border: 2px solid var(--encre); padding: 31px 11px; }
 .duree-jours { font: 600 34px/1.1 'Fraunces', Georgia, serif; white-space: nowrap; }
+/* prix prévu barré et offre de lancement */
+.duree-prix { font-size: 14px; font-weight: 600; color: var(--or); }
+.duree-prix s { color: var(--gris); font-weight: 400; margin-right: 4px; }
+.choix-premium .offre-lancement { margin: 0 0 16px; font-size: 14px; color: var(--gris); }
 /* bouton radio rond comme la maquette */
 .duree input { appearance: none; width: 20px; height: 20px; margin: 0; border-radius: 50%; border: 1.5px solid var(--bordure); cursor: pointer; }
 .duree input:checked { border: 6px solid var(--encre); }
