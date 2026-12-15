@@ -64,6 +64,27 @@ class ObjetTest extends TestCase
         Storage::disk('local')->assertExists($objet->photos->first()->chemin);
     }
 
+    public function test_membre_publie_une_annonce_avec_une_ville_autre(): void
+    {
+        Storage::fake('local');
+        $partenaire = $this->creerUtilisateur('membre');
+
+        $donnees = $this->donneesAnnonce(1);
+        $donnees['ville'] = 'Chefchaouen';
+
+        $reponse = $this->actingAs($partenaire)->post('/Objets/ajouter', $donnees);
+
+        $reponse->assertRedirect('/Objets/mesAnnonces');
+        $objet = Objet::first();
+        $this->assertSame('Chefchaouen', $objet->ville);
+
+        // Vérifie aussi que le formulaire de modification présélectionne bien « Autre… »
+        $this->actingAs($partenaire)->get('/Objets/modifier/'.$objet->id)
+            ->assertOk()
+            ->assertSee('value="__autre__" selected', false)
+            ->assertSee('Chefchaouen');
+    }
+
     // seul l'administrateur ne publie pas : tout membre peut publier
     public function test_admin_ne_peut_pas_publier(): void
     {
