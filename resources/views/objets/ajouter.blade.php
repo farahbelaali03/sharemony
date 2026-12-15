@@ -75,12 +75,9 @@
                         <h2>Les photos</h2>
                         <span class="muet" id="compteur-photos">0 sur 5</span>
                     </div>
-                    @if ($modification)
-                        <p class="muet petit">Choisissez de nouvelles photos seulement si vous voulez remplacer celles-ci.</p>
-                    @endif
-                    {{-- photos déjà enregistrées (modification), affichées par ajouter-annonce.js --}}
+                    {{-- photos déjà enregistrées (modification) : numéro et adresse, affichées par ajouter-annonce.js --}}
                     <div class="grille-photos" id="grille-photos"
-                         data-photos="{{ $modification ? $objet->photos->map(fn ($p) => url('/Photos/'.$p->id))->implode(' ') : '' }}">
+                         data-photos="{{ $modification ? $objet->photos->map(fn ($p) => ['id' => $p->id, 'url' => url('/Photos/'.$p->id)])->toJson() : '[]' }}">
                         <label class="case-photo case-ajout" for="photos">+</label>
                     </div>
                     <input type="file" id="photos" name="photos[]" accept=".jpg,.jpeg,.png,.webp" multiple hidden>

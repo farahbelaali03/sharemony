@@ -5,10 +5,10 @@ const champPhotos = document.getElementById('photos');
 const grille = document.getElementById('grille-photos');
 const compteur = document.getElementById('compteur-photos');
 
-// en modification : adresses des photos déjà enregistrées
-const photosExistantes = grille.dataset.photos ? grille.dataset.photos.split(' ') : [];
+// en modification : photos déjà enregistrées ({ id, url }), qu'on peut retirer une par une
+let photosExistantes = JSON.parse(grille.dataset.photos || '[]');
 
-// photos choisies : chaque nouveau choix s'ajoute aux précédents (5 au maximum)
+// photos choisies : chaque nouveau choix s'ajoute aux précédents (5 au maximum en tout)
 let selection = [];
 
 // le champ fichier envoie seulement les photos de « selection »
@@ -27,65 +27,68 @@ function caseAjout() {
     return ajout;
 }
 
+// une case avec la photo et un bouton × qui appelle « retirer »
+function casePhoto(source, retirer) {
+    const caseImg = document.createElement('div');
+    caseImg.className = 'case-photo';
+    const img = document.createElement('img');
+    img.src = source;
+    const bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.className = 'retirer-photo';
+    bouton.textContent = '×';
+    bouton.setAttribute('aria-label', 'Retirer cette photo');
+    bouton.addEventListener('click', retirer);
+    caseImg.appendChild(img);
+    caseImg.appendChild(bouton);
+    return caseImg;
+}
+
 function afficherPhotos() {
     grille.innerHTML = '';
 
-    // en modification, sans nouveau choix : on montre les photos déjà enregistrées
-    // (un clic dessus permet d'en choisir de nouvelles qui les remplaceront)
-    if (selection.length === 0 && photosExistantes.length > 0) {
-        photosExistantes.forEach(function (source) {
-            const caseImg = caseAjout();
-            caseImg.className = 'case-photo';
-            caseImg.textContent = '';
-            const img = document.createElement('img');
-            img.src = source;
-            caseImg.appendChild(img);
-            grille.appendChild(caseImg);
-        });
-        for (let i = photosExistantes.length; i < 5; i++) {
-            grille.appendChild(caseAjout());
-        }
-        compteur.textContent = photosExistantes.length + ' sur 5';
-        return;
-    }
+    // d'abord les photos déjà enregistrées
+    photosExistantes.forEach(function (photo) {
+        grille.appendChild(casePhoto(photo.url, function () {
+            // le numéro de la photo part avec le formulaire, le serveur la supprimera
+            const cache = document.createElement('input');
+            cache.type = 'hidden';
+            cache.name = 'photos_supprimees[]';
+            cache.value = photo.id;
+            champPhotos.after(cache);
 
-    // photos choisies, chacune avec un bouton × pour la retirer
+            photosExistantes = photosExistantes.filter(function (p) { return p.id !== photo.id; });
+            afficherPhotos();
+        }));
+    });
+
+    // puis les nouvelles photos choisies
     selection.forEach(function (fichier, numero) {
-        const caseImg = document.createElement('div');
-        caseImg.className = 'case-photo';
-        const img = document.createElement('img');
-        img.src = URL.createObjectURL(fichier);
-        const retirer = document.createElement('button');
-        retirer.type = 'button';
-        retirer.className = 'retirer-photo';
-        retirer.textContent = '×';
-        retirer.setAttribute('aria-label', 'Retirer cette photo');
-        retirer.addEventListener('click', function () {
+        grille.appendChild(casePhoto(URL.createObjectURL(fichier), function () {
             selection.splice(numero, 1);
             mettreAJourChamp();
             afficherPhotos();
-        });
-        caseImg.appendChild(img);
-        caseImg.appendChild(retirer);
-        grille.appendChild(caseImg);
+        }));
     });
 
-    for (let i = selection.length; i < 5; i++) {
+    const total = photosExistantes.length + selection.length;
+    for (let i = total; i < 5; i++) {
         grille.appendChild(caseAjout());
     }
 
-    compteur.textContent = selection.length + ' sur 5';
+    compteur.textContent = total + ' sur 5';
 }
 
 champPhotos.addEventListener('change', function () {
     const nouvelles = Array.from(champPhotos.files);
+    const places = 5 - photosExistantes.length;
 
-    if (selection.length + nouvelles.length > 5) {
+    if (selection.length + nouvelles.length > places) {
         alert('5 photos au maximum.');
     }
 
-    // on ajoute les nouvelles photos à la suite, sans dépasser 5
-    selection = selection.concat(nouvelles).slice(0, 5);
+    // on ajoute les nouvelles photos à la suite, sans dépasser 5 en tout
+    selection = selection.concat(nouvelles).slice(0, places);
     mettreAJourChamp();
     afficherPhotos();
 });
