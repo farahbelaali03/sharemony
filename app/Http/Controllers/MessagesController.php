@@ -50,7 +50,7 @@ class MessagesController extends Controller
         ]);
     }
 
-    // Appel AJAX toutes les 20 s (public/js/messages.js) : messages arrivés après le dernier affiché.
+    // Appel AJAX toutes les 5 s (public/js/messages.js) : messages arrivés après le dernier affiché.
     public function nouveaux(Request $request, Objet $objet, Utilisateur $utilisateur)
     {
         $moi = $request->user();
