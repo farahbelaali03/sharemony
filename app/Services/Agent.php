@@ -91,7 +91,12 @@ class Agent
      */
     public function notifierRetrait(Objet $objet, string $raison, Collection $demandes, Collection $aVenir): void
     {
-        $annulees = $aVenir->count() > 0 ? ' ('.$aVenir->count().' réservation(s) à venir annulée(s))' : '';
+        $nb = $aVenir->count();
+        $annulees = match (true) {
+            $nb === 1 => ' (1 réservation à venir annulée)',
+            $nb > 1 => ' ('.$nb.' réservations à venir annulées)',
+            default => '',
+        };
 
         $this->notifier(
             $objet->partenaire,

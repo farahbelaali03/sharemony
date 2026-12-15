@@ -24,11 +24,17 @@ class AnnonceRetiree extends Mailable
         $titre = e($this->objet->titre);
         $raison = e($this->raison);
 
-        $html = "<p>Nous sommes désolés, votre annonce « {$titre} » a été retirée par l'administration.</p>"
+        $surnom = e($this->objet->partenaire->surnom);
+
+        $html = "<p>Bonjour {$surnom},</p>"
+            ."<p>Nous sommes désolés, votre annonce « {$titre} » a été retirée par l'administration.</p>"
             ."<p>Raison : {$raison}</p>";
 
-        if ($this->nbAnnulees > 0) {
-            $html .= "<p>{$this->nbAnnulees} réservation(s) à venir ont été annulées et les clients ont été prévenus.</p>";
+        // singulier pour 1 réservation, pluriel au-delà
+        if ($this->nbAnnulees === 1) {
+            $html .= '<p>1 réservation à venir a été annulée et le client a été prévenu.</p>';
+        } elseif ($this->nbAnnulees > 1) {
+            $html .= "<p>{$this->nbAnnulees} réservations à venir ont été annulées et les clients ont été prévenus.</p>";
         }
 
         $html .= '<p>Pour toute question, répondez à cet email.</p>';

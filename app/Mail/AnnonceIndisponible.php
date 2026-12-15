@@ -25,7 +25,10 @@ class AnnonceIndisponible extends Mailable
         $dates = $this->reservation->date_debut->format('d/m/Y').' au '.$this->reservation->date_fin->format('d/m/Y');
         $lien = e($this->lienSimilaires);
 
-        return new Content(htmlString: "<p>Nous sommes désolés, votre réservation de « {$titre} » du {$dates} "
+        $surnom = e($this->reservation->client->surnom);
+
+        return new Content(htmlString: "<p>Bonjour {$surnom},</p>"
+            ."<p>Nous sommes désolés, votre réservation de « {$titre} » du {$dates} "
             .'a été annulée car l’annonce n’est plus disponible.</p>'
             ."<p>Vous pouvez trouver un instrument proche ici : <a href=\"{$lien}\">annonces similaires</a>.</p>");
     }
