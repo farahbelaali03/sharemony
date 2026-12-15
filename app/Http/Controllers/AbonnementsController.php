@@ -11,6 +11,14 @@ use Illuminate\Http\Request;
 // Abonnements aux alertes (EF-19, maquette 22) : la notification des abonnés est faite par l'Agent (EF-23).
 class AbonnementsController extends Controller
 {
+    // Villes proposées pendant la saisie d'une alerte (les mêmes que pour publier une annonce).
+    // On peut aussi taper une autre ville : le champ reste libre.
+    private const VILLES_MAROC = [
+        'Tétouan', 'Tanger', 'Rabat', 'Casablanca', 'Fès', 'Marrakech', 'Agadir', 'Meknès', 'Oujda', 'Kénitra',
+        'Martil', 'M\'diq', 'Fnideq', 'Chefchaouen', 'Larache', 'Al Hoceïma', 'Nador', 'Mohammédia', 'El Jadida',
+        'Safi', 'Essaouira', 'Béni Mellal', 'Ouarzazate', 'Laâyoune', 'Dakhla',
+    ];
+
     public function index(Request $request)
     {
         $abonnements = Abonnement::de($request->user())
@@ -21,8 +29,12 @@ class AbonnementsController extends Controller
 
         $categories = Categorie::orderBy('nom')->get();
 
-        // villes déjà présentes dans les annonces, proposées pendant la saisie
-        $villes = Objet::visibles()->distinct()->orderBy('objet.ville')->pluck('objet.ville');
+        // les villes de la liste, plus celles déjà saisies librement dans des annonces (sans doublon)
+        $villes = collect(self::VILLES_MAROC)
+            ->merge(Objet::visibles()->distinct()->pluck('objet.ville'))
+            ->unique(fn ($ville) => Abonnement::normaliser($ville))
+            ->sortBy(fn ($ville) => Abonnement::normaliser($ville))
+            ->values();
 
         return view('abonnements.index', compact('abonnements', 'categories', 'villes'));
     }

@@ -99,6 +99,7 @@
                             <option value="{{ $ville }}"></option>
                         @endforeach
                     </datalist>
+                    <p class="muet petit">Choisissez dans la liste ou tapez une autre ville.</p>
                     @error('ville')
                         <p class="message-erreur" id="erreur-ville">{{ $message }}</p>
                     @enderror

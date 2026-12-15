@@ -127,6 +127,32 @@ class AbonnementTest extends TestCase
         $this->assertDatabaseCount('abonnement', 1);
     }
 
+    public function test_la_liste_des_villes_propose_les_villes_du_maroc_et_celles_des_annonces_sans_doublon(): void
+    {
+        $membre = Utilisateur::factory()->create();
+        Objet::factory()->create(['ville' => 'Taza']);
+        Objet::factory()->create(['ville' => 'Tetouan']); // sans accent : déjà dans la liste
+
+        $page = $this->actingAs($membre)->get('/Abonnements')->assertOk()->getContent();
+
+        $this->assertStringContainsString('<option value="Agadir">', $page);
+        $this->assertStringContainsString('<option value="Dakhla">', $page);
+        $this->assertStringContainsString('<option value="Taza">', $page);
+        $this->assertSame(1, substr_count($page, '<option value="Tétouan">'));
+        $this->assertStringNotContainsString('<option value="Tetouan">', $page);
+        $this->assertStringContainsString('tapez une autre ville', $page);
+    }
+
+    public function test_un_membre_peut_s_abonner_a_une_ville_qui_n_est_pas_dans_la_liste(): void
+    {
+        $membre = Utilisateur::factory()->create();
+
+        $this->actingAs($membre)->post('/Abonnements', ['id_categorie' => $this->cordes->id, 'ville' => 'ifrane'])
+            ->assertRedirect('/Abonnements');
+
+        $this->assertDatabaseHas('abonnement', ['id_utilisateur' => $membre->id, 'ville' => 'Ifrane']);
+    }
+
     public function test_un_membre_se_desabonne(): void
     {
         $membre = Utilisateur::factory()->create();
