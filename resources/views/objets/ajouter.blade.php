@@ -7,6 +7,10 @@
     // prix sans « .00 » (110 au lieu de 110.00)
     $prix = fn ($champ) => old($champ, $modification ? $objet->$champ + 0 : '');
     $date = fn ($champ) => old($champ, $modification ? $objet->$champ?->format('Y-m-d') : '');
+
+    $villesProposees = ['Tétouan', 'Tanger', 'Rabat', 'Casablanca', 'Fès', 'Marrakech'];
+    $villeActuelle = trim((string) $valeur('ville', 'Tétouan'));
+    $estAutreVille = $villeActuelle !== '' && ! in_array($villeActuelle, $villesProposees, true);
 @endphp
 
 @section('titre', $modification ? 'Modifier une annonce' : 'Publier une annonce')
@@ -149,12 +153,48 @@
 
                     <div class="ligne-2">
                         <div class="champ @error('ville') champ-erreur @enderror">
-                            <label for="ville">Ville</label>
-                            <select id="ville" name="ville">
-                                @foreach (['Tétouan', 'Tanger', 'Rabat', 'Casablanca', 'Fès', 'Marrakech'] as $ville)
-                                    <option value="{{ $ville }}" @selected($valeur('ville', 'Tétouan') == $ville)>{{ $ville }}</option>
+                            <label for="choix-ville">Ville</label>
+                            <select id="choix-ville">
+                                @foreach ($villesProposees as $ville)
+                                    <option value="{{ $ville }}" @selected(! $estAutreVille && $villeActuelle === $ville)>{{ $ville }}</option>
                                 @endforeach
+                                <option value="__autre__" @selected($estAutreVille)>Autre…</option>
                             </select>
+                            <input type="text"
+                                   id="ville"
+                                   name="ville"
+                                   list="villes-maroc"
+                                   value="{{ $villeActuelle ?: 'Tétouan' }}"
+                                   placeholder="Tapez une ville (ex. Agadir)"
+                                   autocomplete="off"
+                                   style="margin-top: 8px; {{ $estAutreVille ? '' : 'display: none;' }}">
+                            <datalist id="villes-maroc">
+                                <option value="Tétouan">
+                                <option value="Tanger">
+                                <option value="Rabat">
+                                <option value="Casablanca">
+                                <option value="Fès">
+                                <option value="Marrakech">
+                                <option value="Agadir">
+                                <option value="Meknès">
+                                <option value="Oujda">
+                                <option value="Kénitra">
+                                <option value="Martil">
+                                <option value="M'diq">
+                                <option value="Fnideq">
+                                <option value="Chefchaouen">
+                                <option value="Larache">
+                                <option value="Al Hoceïma">
+                                <option value="Nador">
+                                <option value="Mohammédia">
+                                <option value="El Jadida">
+                                <option value="Safi">
+                                <option value="Essaouira">
+                                <option value="Béni Mellal">
+                                <option value="Ouarzazate">
+                                <option value="Laâyoune">
+                                <option value="Dakhla">
+                            </datalist>
                             @error('ville') <p class="message-erreur">{{ $message }}</p> @enderror
                         </div>
                         <div class="champ @error('quartier') champ-erreur @enderror">
