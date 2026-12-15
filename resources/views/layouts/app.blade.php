@@ -46,6 +46,7 @@
         'admin' => [
             ['Rechercher', '/Recherche', 'Recherche*'],
             ['Administration', '/Admin', 'Admin*'],
+            ['Mon profil', '/Utilisateurs/profil', 'Utilisateurs/profil*'],
         ],
         default => array_merge($liensAccueil, [
             ['Rechercher', '/Recherche', 'Recherche*'],
@@ -144,8 +145,8 @@
         <span>Chaque instrument mérite d'être joué.</span>
         <span class="pied-liens">
             <a href="{{ url('/Recherche') }}">Rechercher</a>
-            @if (! $utilisateur?->estAdmin())
-                <a href="{{ url('/Objets/ajouter') }}">Proposer un instrument</a>
+            @if ($utilisateur?->estAdmin())
+                <a href="{{ url('/Admin') }}">Administration</a>
             @endif
             <a href="{{ asset('CREDITS-PHOTOS.txt') }}">Crédits photos</a>
         </span>
