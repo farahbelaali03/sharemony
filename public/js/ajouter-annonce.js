@@ -79,16 +79,6 @@ const cacheGeocode = {};
 let minuteurRechercheVille = null;
 let requeteGeo = null;
 
-function placerRepere(latlng) {
-    if (point) {
-        point.setLatLng(latlng);
-    } else {
-        point = L.marker(latlng, { icon: icone }).addTo(carte);
-    }
-    champLat.value = Number(latlng.lat).toFixed(7);
-    champLng.value = Number(latlng.lng).toFixed(7);
-}
-
 function centrerCarteSurVille(nomVille) {
     const cle = (nomVille || '').trim().toLowerCase();
     if (cle.length < 2) {
@@ -138,26 +128,6 @@ function centrerCarteSurVille(nomVille) {
     xhr.send();
 }
 
-function synchroniserDepuisNomVille(nomVille) {
-    if (!nomVille) {
-        return;
-    }
-    const nettoye = nomVille.trim();
-    const optionCorrespondante = Array.from(selectVille.options).find(function (opt) {
-        return opt.value !== '__autre__' && opt.value.toLowerCase() === nettoye.toLowerCase();
-    });
-
-    if (optionCorrespondante) {
-        selectVille.value = optionCorrespondante.value;
-        champVille.value = optionCorrespondante.value;
-        champVille.style.display = 'none';
-    } else {
-        selectVille.value = '__autre__';
-        champVille.value = nettoye;
-        champVille.style.display = '';
-    }
-}
-
 // Changement dans la liste déroulante
 selectVille.addEventListener('change', function () {
     if (selectVille.value === '__autre__') {
@@ -185,34 +155,15 @@ champVille.addEventListener('change', function () {
     centrerCarteSurVille(champVille.value);
 });
 
-// Clic sur la carte : place le point et détecte automatiquement la ville
+// Clic sur la carte : place uniquement le marqueur GPS (sans écraser la ville choisie)
 carte.on('click', function (e) {
-    placerRepere(e.latlng);
-
-    const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='
-        + encodeURIComponent(e.latlng.lat.toFixed(4))
-        + '&lon=' + encodeURIComponent(e.latlng.lng.toFixed(4))
-        + '&zoom=10&accept-language=fr';
-
-    const xhr = new XMLHttpRequest();
-    xhr.open('GET', url);
-    xhr.setRequestHeader('Accept', 'application/json');
-    xhr.onload = function () {
-        if (xhr.status !== 200) {
-            return;
-        }
-        try {
-            const data = JSON.parse(xhr.responseText);
-            const addr = data.address || {};
-            const ville = addr.city || addr.town || addr.village || addr.municipality || addr.state_district;
-            if (ville) {
-                synchroniserDepuisNomVille(ville);
-            }
-        } catch (err) {
-            // Réponse ignorée si malformée
-        }
-    };
-    xhr.send();
+    if (point) {
+        point.setLatLng(e.latlng);
+    } else {
+        point = L.marker(e.latlng, { icon: icone }).addTo(carte);
+    }
+    champLat.value = e.latlng.lat.toFixed(7);
+    champLng.value = e.latlng.lng.toFixed(7);
 });
 
 // Au chargement : si une ville personnalisée est déjà saisie (modification), centrer la carte dessus
