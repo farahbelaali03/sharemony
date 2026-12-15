@@ -142,9 +142,11 @@ class MessagesController extends Controller
             ->get();
 
         $derniers = Message::with(['objet.photos'])->whereIn('id', $lignes->pluck('id_dernier'))->get()->keyBy('id');
-        $personnes = Utilisateur::whereIn('id', $lignes->pluck('id_autre'))->get()->keyBy('id');
+        // Un compte désactivé n'est plus proposé : sa conversation s'ouvrirait sur une erreur 404.
+        // Elle réapparaît si le compte est réactivé.
+        $personnes = Utilisateur::whereIn('id', $lignes->pluck('id_autre'))->where('actif', true)->get()->keyBy('id');
 
-        return $lignes->map(fn ($ligne) => (object) [
+        return $lignes->filter(fn ($ligne) => $personnes->has($ligne->id_autre))->map(fn ($ligne) => (object) [
             'objet' => $derniers[$ligne->id_dernier]->objet,
             'autre' => $personnes[$ligne->id_autre],
             'dernier' => $derniers[$ligne->id_dernier],
