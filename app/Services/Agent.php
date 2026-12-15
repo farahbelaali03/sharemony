@@ -36,7 +36,25 @@ class Agent
         ]);
 
         if ($email !== null) {
-            Mail::to($destinataire->email)->send($email);
+            $this->envoyer($destinataire->email, $email);
+        }
+    }
+
+    /**
+     * Envoie un email sans jamais faire échouer la page : en cas de panne (SMTP, quota Gmail),
+     * l'erreur est écrite dans storage/logs/laravel.log et la méthode renvoie false.
+     * La notification dans l'application est déjà enregistrée à ce stade.
+     */
+    private function envoyer(string $adresse, Mailable $email): bool
+    {
+        try {
+            Mail::to($adresse)->send($email);
+
+            return true;
+        } catch (\Throwable $erreur) {
+            report($erreur);
+
+            return false;
         }
     }
 
