@@ -144,6 +144,22 @@ class MessageTest extends TestCase
             ->assertSee('&lt;script&gt;', false);
     }
 
+    public function test_une_conversation_avec_un_compte_desactive_n_est_plus_proposee(): void
+    {
+        $this->envoyer($this->membre, $this->proprietaire);
+        $lien = $this->url($this->proprietaire);
+
+        $this->actingAs($this->membre)->get('/Messages')->assertOk()->assertSee($lien);
+
+        // Compte désactivé : la ligne disparaît de la liste (au lieu de mener à une 404).
+        $this->proprietaire->update(['actif' => false]);
+        $this->actingAs($this->membre)->get('/Messages')->assertOk()->assertDontSee($lien);
+
+        // Compte réactivé : la conversation réapparaît.
+        $this->proprietaire->update(['actif' => true]);
+        $this->actingAs($this->membre)->get('/Messages')->assertOk()->assertSee($lien);
+    }
+
     public function test_les_nouveaux_messages_arrivent_en_json_et_sont_lus(): void
     {
         $this->envoyer($this->membre, $this->proprietaire, 'Premier message');
