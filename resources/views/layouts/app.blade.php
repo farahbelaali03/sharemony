@@ -147,6 +147,8 @@
             <a href="{{ url('/Recherche') }}">Rechercher</a>
             @if ($utilisateur?->estAdmin())
                 <a href="{{ url('/Admin') }}">Administration</a>
+            @else
+                <a href="{{ url('/Objets/ajouter') }}">Proposer un instrument</a>
             @endif
             <a href="{{ asset('CREDITS-PHOTOS.txt') }}">Crédits photos</a>
         </span>
