@@ -138,9 +138,12 @@ class AbonnementTest extends TestCase
         $this->assertStringContainsString('<option value="Agadir">', $page);
         $this->assertStringContainsString('<option value="Dakhla">', $page);
         $this->assertStringContainsString('<option value="Taza">', $page);
-        $this->assertSame(1, substr_count($page, '<option value="Tétouan">'));
-        $this->assertStringNotContainsString('<option value="Tetouan">', $page);
-        $this->assertStringContainsString('tapez une autre ville', $page);
+        $this->assertSame(1, substr_count($page, '<option value="Tétouan"></option>')); // une fois dans les suggestions
+        $this->assertStringNotContainsString('<option value="Tetouan"></option>', $page);
+        // comme sur « Publier » : liste « Toutes les villes » … « Autre… », et le script qui affiche le champ de saisie
+        $this->assertStringContainsString('Toutes les villes</option>', $page);
+        $this->assertStringContainsString('value="__autre__"', $page);
+        $this->assertStringContainsString('js/alertes.js', $page);
     }
 
     public function test_un_membre_peut_s_abonner_a_une_ville_qui_n_est_pas_dans_la_liste(): void
