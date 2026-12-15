@@ -294,6 +294,13 @@ class AdminTest extends TestCase
         // le propriétaire : notification avec la raison + email
         $this->assertDatabaseHas('notification', ['id_utilisateur' => $objet->id_partenaire]);
         Mail::assertSent(AnnonceRetiree::class, fn ($mail) => $mail->hasTo($objet->partenaire->email) && $mail->nbAnnulees === 1);
+        $this->assertDatabaseHas('notification', [
+            'id_utilisateur' => $objet->id_partenaire,
+            'message' => 'Annonce retirée : nous sommes désolés, « Oud Mostafa » a été retirée par l\'administration (1 réservation à venir annulée). Raison : Annonce non conforme',
+        ]);
+        Mail::assertSent(AnnonceRetiree::class, fn ($mail) => str_contains($mail->render(), 'Bonjour ')
+            && str_contains($mail->render(), '1 réservation à venir a été annulée et le client a été prévenu.'));
+        Mail::assertSent(AnnonceIndisponible::class, fn ($mail) => str_contains($mail->render(), 'Bonjour '.$aVenir->client->surnom));
 
         // les clients touchés : notification sans la raison, email seulement pour la réservation annulée
         $this->assertDatabaseHas('notification', ['id_utilisateur' => $demande->id_client]);
