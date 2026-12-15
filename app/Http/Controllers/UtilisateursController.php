@@ -48,8 +48,13 @@ class UtilisateursController extends Controller
                 ->onlyInput('email');
         }
 
-        $utilisateur = Utilisateur::where('email', $request->email)->firstOrFail();
-        $this->preparerCode($request, $utilisateur, $agent);
+               $utilisateur = Utilisateur::where('email', $request->email)->firstOrFail();
+
+        if (! $this->preparerCode($request, $utilisateur, $agent)) {
+            return back()
+                ->withErrors(['email' => 'L’email de connexion n’a pas pu être envoyé. Réessayez dans quelques minutes.'])
+                ->onlyInput('email');
+        }
 
         return redirect('/Utilisateurs/code');
     }
@@ -101,11 +106,16 @@ class UtilisateursController extends Controller
             return $this->retourConnexion($request, 'Connectez-vous d’abord avec votre email et votre mot de passe.');
         }
 
-        $utilisateur = Utilisateur::findOrFail($request->session()->get('2fa_id'));
-        $this->preparerCode($request, $utilisateur, $agent);
+                $utilisateur = Utilisateur::findOrFail($request->session()->get('2fa_id'));
+
+        if (! $this->preparerCode($request, $utilisateur, $agent)) {
+            return back()->withErrors(['code' => 'Le code n’a pas pu être envoyé. Réessayez dans quelques minutes.']);
+        }
 
         return back()->with('succes', 'Un nouveau code vient de vous être envoyé.');
-    }
+    
+        }
+
 
     public function deconnexion(Request $request)
     {
@@ -116,8 +126,7 @@ class UtilisateursController extends Controller
         return redirect('/');
     }
 
-    // Génère un code, le garde haché dans la session avec son heure d'expiration, puis l'envoie.
-    private function preparerCode(Request $request, Utilisateur $utilisateur, Agent $agent): void
+        private function preparerCode(Request $request, Utilisateur $utilisateur, Agent $agent): bool
     {
         $code = (string) random_int(100000, 999999);
 
@@ -127,7 +136,13 @@ class UtilisateursController extends Controller
             '2fa_expire' => now()->addMinutes(10)->timestamp,
         ]);
 
-        $agent->envoyerCode($utilisateur, $code);
+        if ($agent->envoyerCode($utilisateur, $code)) {
+            return true;
+        }
+
+        $this->oublierCode($request); // un code jamais reçu ne doit pas rester valable
+
+        return false;
     }
 
     private function oublierCode(Request $request): void

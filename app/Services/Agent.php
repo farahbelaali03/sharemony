@@ -27,9 +27,25 @@ use Illuminate\Support\Str;
 // Acteur « Système » : tous les messages automatiques passent par ici (jamais de Mail:: dans un contrôleur).
 class Agent
 {
+    // B1 (audit) : un email qui échoue ne doit jamais provoquer une erreur 500.
+    // Retourne true si l'email est parti, false sinon (l'erreur est écrite dans le journal).
+    private function envoyer(string $destinataire, Mailable $email): bool
+    {
+        try {
+            Mail::to($destinataire)->send($email);
+
+            return true;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
+    }
+
     /**
      * Notification dans l'application et, si un email est donné, envoi de l'email (EF-21).
      * Message au format « Titre : détail », par exemple « Nouvelle demande : Guitare, du 10/12 au 12/12 ».
+     * La notification est enregistrée même si l'email échoue.
      */
     public function notifier(Utilisateur $destinataire, string $message, ?string $lien = null, ?Mailable $email = null): void
     {
@@ -40,7 +56,7 @@ class Agent
         ]);
 
         if ($email !== null) {
-            Mail::to($destinataire->email)->send($email);
+            $this->envoyer($destinataire->email, $email);
         }
     }
 
@@ -55,6 +71,12 @@ class Agent
             '/Reservations/demandes',
             new NouvelleDemande($reservation),
         );
+    }
+
+    // Code de connexion à six chiffres envoyé par email (EF-03, RG-14). Retourne false si l'envoi a échoué.
+    public function envoyerCode(Utilisateur $utilisateur, string $code): bool
+    {
+        return $this->envoyer($utilisateur->email, new CodeConnexion($utilisateur, $code));
     }
 
     // Compte désactivé ou réactivé par l'admin (EF-26) : email seulement.
@@ -104,17 +126,7 @@ class Agent
     // un email qui ne part pas ne doit pas bloquer l'action de l'admin ni faire planter la page
     private function envoyerSansBloquer(Utilisateur $destinataire, Mailable $email): void
     {
-        try {
-            Mail::to($destinataire->email)->send($email);
-        } catch (\Throwable $e) {
-            report($e);
-        }
-    }
-
-    // Code de connexion à six chiffres envoyé par email (EF-03, RG-14)
-    public function envoyerCode(Utilisateur $utilisateur, string $code): void
-    {
-        Mail::to($utilisateur->email)->send(new CodeConnexion($utilisateur, $code));
+        $this->envoyer($destinataire->email, $email);
     }
 
     // Décision du propriétaire, prévenue au client (EF-24)
@@ -189,10 +201,10 @@ class Agent
         return $abonnes->count();
     }
 
-    // Lien de réinitialisation du mot de passe (EF-04)
-    public function envoyerLienMotDePasse(Utilisateur $utilisateur, string $token): void
+    // Lien de réinitialisation du mot de passe (EF-04). Retourne false si l'envoi a échoué.
+    public function envoyerLienMotDePasse(Utilisateur $utilisateur, string $token): bool
     {
-        Mail::to($utilisateur->email)->send(new LienMotDePasse($utilisateur, $token));
+        return $this->envoyer($utilisateur->email, new LienMotDePasse($utilisateur, $token));
     }
 
     // Rappel J+3 et J+6 à la personne qui n'a pas encore donné son avis (EF-25)
