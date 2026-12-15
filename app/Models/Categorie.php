@@ -19,4 +19,10 @@ class Categorie extends Model
     {
         return $this->hasMany(Objet::class, 'id_categorie');
     }
+
+    // Critères d'évaluation de la famille (avis personnalisés).
+    public function criteres()
+    {
+        return $this->hasMany(Critere::class, 'id_categorie')->orderBy('id');
+    }
 }

@@ -19,13 +19,24 @@ class AvisRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        $regles = [
             'note_etat' => $this->estClient()
                 ? ['required', 'integer', 'between:1,5']
                 : ['prohibited'],
             'note_sympathie' => ['required', 'integer', 'between:1,5'],
             'commentaire' => ['nullable', 'string', 'max:1000'],
+            'criteres' => ['prohibited'],
         ];
+
+        // le client note chaque critère de la famille de l'instrument ; un identifiant d'une autre famille est ignoré
+        if ($this->estClient()) {
+            unset($regles['criteres']);
+            foreach ($this->route('reservation')->objet->categorie->criteres as $critere) {
+                $regles['criteres.'.$critere->id] = ['required', 'integer', 'between:1,5'];
+            }
+        }
+
+        return $regles;
     }
 
     public function messages(): array
@@ -36,6 +47,8 @@ class AvisRequest extends FormRequest
             'note_sympathie.required' => 'Choisissez une note de sympathie.',
             'note_sympathie.between' => 'La note va de 1 à 5 étoiles.',
             'commentaire.max' => 'Le commentaire ne doit pas dépasser 1000 caractères.',
+            'criteres.*.required' => 'Choisissez une note pour chaque critère.',
+            'criteres.*.between' => 'La note va de 1 à 5 étoiles.',
         ];
     }
 }
