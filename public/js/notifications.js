@@ -1,4 +1,4 @@
-// Cloche des notifications : on redemande au serveur le nombre de non lues toutes les 20 secondes (AJAX),
+// Cloche des notifications : on redemande au serveur le nombre de non lues toutes les 10 secondes (AJAX),
 // sans recharger la page. Même méthode que la recherche : XMLHttpRequest -> GET /Notifications/nonLues -> JSON.
 document.addEventListener('DOMContentLoaded', function () {
     var cloche = document.getElementById('cloche-notifs');
@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', function () {
         requete.send();
     }
 
-    setInterval(verifier, 20000);
+    setInterval(verifier, 10000);
 
     // Quand on revient sur l'onglet, on vérifie tout de suite.
     document.addEventListener('visibilitychange', verifier);
