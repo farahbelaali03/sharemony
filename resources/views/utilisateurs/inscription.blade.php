@@ -18,7 +18,7 @@
                     ['surnom', 'Surnom public', 'text'],
                     ['nom', 'Nom', 'text'],
                     ['prenom', 'Prénom', 'text'],
-                    ['telephone', 'Téléphone (ex. 0612345678)', 'tel'],
+                    ['telephone', 'Téléphone', 'tel'],
                     ['email', 'Email', 'email'],
                     ['adresse', 'Adresse', 'text'],
                     ['ville', 'Ville', 'text'],

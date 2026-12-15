@@ -48,7 +48,7 @@ class UtilisateursController extends Controller
                 ->onlyInput('email');
         }
 
-               $utilisateur = Utilisateur::where('email', $request->email)->firstOrFail();
+        $utilisateur = Utilisateur::where('email', $request->email)->firstOrFail();
 
         if (! $this->preparerCode($request, $utilisateur, $agent)) {
             return back()
@@ -106,16 +106,14 @@ class UtilisateursController extends Controller
             return $this->retourConnexion($request, 'Connectez-vous d’abord avec votre email et votre mot de passe.');
         }
 
-                $utilisateur = Utilisateur::findOrFail($request->session()->get('2fa_id'));
+        $utilisateur = Utilisateur::findOrFail($request->session()->get('2fa_id'));
 
         if (! $this->preparerCode($request, $utilisateur, $agent)) {
             return back()->withErrors(['code' => 'Le code n’a pas pu être envoyé. Réessayez dans quelques minutes.']);
         }
 
         return back()->with('succes', 'Un nouveau code vient de vous être envoyé.');
-    
-        }
-
+    }
 
     public function deconnexion(Request $request)
     {
@@ -126,7 +124,7 @@ class UtilisateursController extends Controller
         return redirect('/');
     }
 
-        private function preparerCode(Request $request, Utilisateur $utilisateur, Agent $agent): bool
+    private function preparerCode(Request $request, Utilisateur $utilisateur, Agent $agent): bool
     {
         $code = (string) random_int(100000, 999999);
 
