@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\RechercheRequest;
 use App\Models\Avis;
 use App\Models\Categorie;
+use App\Models\Critere;
 use App\Models\Objet;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -81,7 +82,10 @@ class RechercheController extends Controller
             ->limit(10)
             ->get();
 
-        return view('recherche.voir', compact('objet', 'periode', 'jours', 'avis'));
+        // Moyenne de chaque critère de la famille, sur les avis publiés.
+        $criteres = Critere::moyennesPourObjet($objet->id);
+
+        return view('recherche.voir', compact('objet', 'periode', 'jours', 'avis', 'criteres'));
     }
 
     private function chercher(array $filtres): LengthAwarePaginator

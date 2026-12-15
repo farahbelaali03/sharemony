@@ -34,6 +34,12 @@ class Avis extends Model
         return $this->belongsTo(Utilisateur::class, 'id_auteur');
     }
 
+    // Notes par critère données par le client (vide pour l'avis du propriétaire).
+    public function notesCriteres()
+    {
+        return $this->hasMany(NoteCritere::class, 'id_avis');
+    }
+
     // Délai pour donner son avis : une semaine après la fin de la location (RG-09).
     public const DELAI_JOURS = 7;
 

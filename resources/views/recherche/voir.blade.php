@@ -127,6 +127,13 @@
                 <span>État de l'objet <x-etoiles :note="$objet->note_objet" /></span>
                 <span>Sympathie du partenaire <x-etoiles :note="$objet->note_partenaire" /></span>
             </div>
+            @if ($criteres->isNotEmpty())
+                <div class="fiche-avis-entete">
+                    @foreach ($criteres as $critere)
+                        <span>{{ $critere->nom }} <x-etoiles :note="$critere->moyenne" :nombre="$critere->nombre" /></span>
+                    @endforeach
+                </div>
+            @endif
             <div class="fiche-avis-liste">
                 @forelse ($avis as $unAvis)
                     <article class="avis">

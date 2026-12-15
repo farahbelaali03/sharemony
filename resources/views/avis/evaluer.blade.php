@@ -16,10 +16,17 @@
     $sousTitre = $estClient
         ? $objet->titre.', loué à '.$autre->surnom.' '.$periode
         : $objet->titre.', loué par '.$autre->surnom.' '.$periode;
-    // champ du formulaire => titre affiché
-    $lignes = $estClient
-        ? [['champ' => 'note_etat', 'titre' => 'État de l’objet'], ['champ' => 'note_sympathie', 'titre' => 'Sympathie de '.$autre->surnom]]
-        : [['champ' => 'note_sympathie', 'titre' => 'Sympathie du client']];
+    // 'cle' : clé de validation (old et erreurs), 'nom' : nom du champ du formulaire, 'id' : début des identifiants HTML
+    $lignes = [];
+    if ($estClient) {
+        $lignes[] = ['cle' => 'note_etat', 'nom' => 'note_etat', 'id' => 'note_etat', 'titre' => 'État de l’objet'];
+        // critères de la famille de l'instrument (cordes : accordage, vents : embouchure…)
+        foreach ($criteres as $critere) {
+            $lignes[] = ['cle' => 'criteres.'.$critere->id, 'nom' => 'criteres['.$critere->id.']', 'id' => 'critere-'.$critere->id, 'titre' => $critere->nom];
+        }
+    }
+    $lignes[] = ['cle' => 'note_sympathie', 'nom' => 'note_sympathie', 'id' => 'note_sympathie',
+        'titre' => $estClient ? 'Sympathie de '.$autre->surnom : 'Sympathie du client'];
 @endphp
 
 <div class="conteneur evaluation">
@@ -42,14 +49,14 @@
                 <legend>{{ $ligne['titre'] }}</legend>
                 <div class="etoiles-saisie">
                     @for ($n = 5; $n >= 1; $n--)
-                        <input type="radio" id="{{ $ligne['champ'] }}-{{ $n }}" name="{{ $ligne['champ'] }}" value="{{ $n }}"
-                               @checked((int) old($ligne['champ']) === $n) required>
-                        <label for="{{ $ligne['champ'] }}-{{ $n }}" title="{{ $n }} {{ $n > 1 ? 'étoiles' : 'étoile' }}">
+                        <input type="radio" id="{{ $ligne['id'] }}-{{ $n }}" name="{{ $ligne['nom'] }}" value="{{ $n }}"
+                               @checked((int) old($ligne['cle']) === $n) required>
+                        <label for="{{ $ligne['id'] }}-{{ $n }}" title="{{ $n }} {{ $n > 1 ? 'étoiles' : 'étoile' }}">
                             <span class="visuellement-cache">{{ $n }} {{ $n > 1 ? 'étoiles' : 'étoile' }}</span>★
                         </label>
                     @endfor
                 </div>
-                @error($ligne['champ'])<span class="err msg">{{ $message }}</span>@enderror
+                @error($ligne['cle'])<span class="err msg">{{ $message }}</span>@enderror
             </fieldset>
         @endforeach
 
