@@ -28,11 +28,29 @@ class Notification extends Model
     // Convention des messages : « Titre : détail ». Le titre est affiché en gras (maquette 21).
     public function titre(): string
     {
-        return str_contains($this->message, ' : ') ? strstr($this->message, ' : ', true) : $this->message;
+        $position = $this->positionSeparateur();
+
+        return $position === null ? $this->message : mb_substr($this->message, 0, $position);
     }
 
     public function detail(): string
     {
-        return str_contains($this->message, ' : ') ? substr(strstr($this->message, ' : '), 3) : '';
+        $position = $this->positionSeparateur();
+
+        return $position === null ? '' : mb_substr($this->message, $position + 3);
+    }
+
+    // Place du séparateur « : », seulement s'il vient avant le premier guillemet « : un titre d'annonce
+    // qui contient lui-même « : » (« Votre demande pour « Guitare : Fender » est acceptée. ») n'est pas coupé.
+    private function positionSeparateur(): ?int
+    {
+        $separateur = mb_strpos($this->message, ' : ');
+        $guillemet = mb_strpos($this->message, '«');
+
+        if ($separateur === false || ($guillemet !== false && $guillemet < $separateur)) {
+            return null;
+        }
+
+        return $separateur;
     }
 }

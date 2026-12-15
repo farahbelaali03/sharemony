@@ -68,6 +68,9 @@
                 </dl>
 
                 <div class="fiche-prix">
+                    @if ($estMonAnnonce)
+                        <span class="badge-mon-annonce">Votre annonce</span>
+                    @endif
                     <p>
                         <strong class="fiche-prix-montant">{{ number_format((float) $objet->prix_jour, 0, ',', ' ') }} DH</strong>
                         <span class="muet">/ jour</span>
@@ -89,7 +92,6 @@
                     @endif
                     @if ($estMonAnnonce)
                         <a class="bouton bouton-plein bouton-large" href="{{ url('/Objets/modifier/'.$objet->id) }}">Modifier mon annonce</a>
-                        <p class="muet petit fiche-note">C'est votre annonce : vous ne pouvez pas la réserver.</p>
                     @endif
                     @guest
                         <p class="muet petit fiche-note">La consultation est libre ; la réservation demande une connexion.</p>

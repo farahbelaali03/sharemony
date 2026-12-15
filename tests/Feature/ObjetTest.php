@@ -64,6 +64,27 @@ class ObjetTest extends TestCase
         Storage::disk('local')->assertExists($objet->photos->first()->chemin);
     }
 
+    public function test_membre_publie_une_annonce_avec_une_ville_autre(): void
+    {
+        Storage::fake('local');
+        $partenaire = $this->creerUtilisateur('membre');
+
+        $donnees = $this->donneesAnnonce(1);
+        $donnees['ville'] = 'Chefchaouen';
+
+        $reponse = $this->actingAs($partenaire)->post('/Objets/ajouter', $donnees);
+
+        $reponse->assertRedirect('/Objets/mesAnnonces');
+        $objet = Objet::first();
+        $this->assertSame('Chefchaouen', $objet->ville);
+
+        // Vérifie aussi que le formulaire de modification présélectionne bien « Autre… »
+        $this->actingAs($partenaire)->get('/Objets/modifier/'.$objet->id)
+            ->assertOk()
+            ->assertSee('value="__autre__" selected', false)
+            ->assertSee('Chefchaouen');
+    }
+
     // seul l'administrateur ne publie pas : tout membre peut publier
     public function test_admin_ne_peut_pas_publier(): void
     {
@@ -142,18 +163,85 @@ class ObjetTest extends TestCase
         $this->assertCount(2, $objet->photos);
     }
 
-    public function test_modifier_remplace_les_photos(): void
+    // annonce avec $nb photos, puis données du formulaire de modification sans photo
+    private function annonceAvecPhotos(Utilisateur $moi, int $nb): array
+    {
+        $this->actingAs($moi)->post('/Objets/ajouter', $this->donneesAnnonce($nb));
+        $donnees = $this->donneesAnnonce(0);
+        unset($donnees['photos']);
+
+        return [Objet::latest('id')->first(), $donnees];
+    }
+
+    public function test_modifier_ajoute_une_photo_aux_anciennes(): void
     {
         Storage::fake('local');
         $moi = $this->creerUtilisateur('membre');
-        $this->actingAs($moi)->post('/Objets/ajouter', $this->donneesAnnonce(3));
-        $objet = Objet::first();
-        $ancienChemin = $objet->photos->first()->chemin;
+        [$objet, $donnees] = $this->annonceAvecPhotos($moi, 3);
+        $anciens = $objet->photos->pluck('chemin');
 
-        $this->actingAs($moi)->post('/Objets/modifier/'.$objet->id, $this->donneesAnnonce(1))->assertRedirect('/Objets/mesAnnonces');
+        $donnees['photos'] = [UploadedFile::fake()->image('nouvelle.jpg')];
+        $this->actingAs($moi)->post('/Objets/modifier/'.$objet->id, $donnees)->assertRedirect('/Objets/mesAnnonces');
 
-        $this->assertCount(1, $objet->fresh()->photos);
-        Storage::disk('local')->assertMissing($ancienChemin);
+        $photos = $objet->fresh()->photos;
+        $this->assertCount(4, $photos);
+        $this->assertEquals([1, 2, 3, 4], $photos->pluck('ordre')->all());
+        foreach ($anciens as $chemin) {
+            Storage::disk('local')->assertExists($chemin);
+        }
+    }
+
+    public function test_modifier_retire_une_seule_photo(): void
+    {
+        Storage::fake('local');
+        $moi = $this->creerUtilisateur('membre');
+        [$objet, $donnees] = $this->annonceAvecPhotos($moi, 3);
+        $retiree = $objet->photos->first();
+
+        $donnees['photos_supprimees'] = [$retiree->id];
+        $this->actingAs($moi)->post('/Objets/modifier/'.$objet->id, $donnees)->assertRedirect('/Objets/mesAnnonces');
+
+        $this->assertCount(2, $objet->fresh()->photos);
+        $this->assertDatabaseMissing('photo', ['id' => $retiree->id]);
+        Storage::disk('local')->assertMissing($retiree->chemin);
+    }
+
+    public function test_modifier_plus_de_5_photos_refuse(): void
+    {
+        Storage::fake('local');
+        $moi = $this->creerUtilisateur('membre');
+        [$objet, $donnees] = $this->annonceAvecPhotos($moi, 4);
+
+        $donnees['photos'] = [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.jpg')];
+        $this->actingAs($moi)->post('/Objets/modifier/'.$objet->id, $donnees)->assertSessionHasErrors('photos');
+
+        $this->assertCount(4, $objet->fresh()->photos);
+    }
+
+    public function test_modifier_retirer_toutes_les_photos_sans_en_ajouter_refuse(): void
+    {
+        Storage::fake('local');
+        $moi = $this->creerUtilisateur('membre');
+        [$objet, $donnees] = $this->annonceAvecPhotos($moi, 2);
+
+        $donnees['photos_supprimees'] = $objet->photos->pluck('id')->all();
+        $this->actingAs($moi)->post('/Objets/modifier/'.$objet->id, $donnees)->assertSessionHasErrors('photos');
+
+        $this->assertCount(2, $objet->fresh()->photos);
+    }
+
+    public function test_modifier_ne_supprime_pas_la_photo_d_une_autre_annonce(): void
+    {
+        Storage::fake('local');
+        $moi = $this->creerUtilisateur('membre');
+        [$autreObjet] = $this->annonceAvecPhotos($this->creerUtilisateur('membre'), 1);
+        [$objet, $donnees] = $this->annonceAvecPhotos($moi, 2);
+
+        $donnees['photos_supprimees'] = [$autreObjet->photos->first()->id];
+        $this->actingAs($moi)->post('/Objets/modifier/'.$objet->id, $donnees)->assertRedirect('/Objets/mesAnnonces');
+
+        $this->assertCount(1, $autreObjet->fresh()->photos);
+        $this->assertCount(2, $objet->fresh()->photos);
     }
 
     public function test_pas_modifier_l_annonce_d_un_autre(): void

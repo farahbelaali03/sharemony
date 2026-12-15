@@ -27,6 +27,8 @@
 .fiche-prix .bouton { margin-top: 8px; }
 .fiche-prix-montant { font-family: var(--police-logo); font-size: 1.8rem; font-weight: 600; color: var(--charbon); }
 .fiche-note { margin: 12px 0 0; }
+/* petite étiquette « Votre annonce » quand le propriétaire regarde sa fiche */
+.badge-mon-annonce { display: inline-block; margin-bottom: 12px; padding: 4px 12px; border-radius: 999px; background: var(--pierre); color: var(--charbon); font-size: .8rem; font-weight: 600; }
 
 .fiche-bas { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 56px); margin-top: var(--espace-6); align-items: center; }
 .fiche-proprietaire { display: flex; align-items: center; gap: 20px; padding: 28px; background: var(--pierre); border-radius: var(--rayon); text-decoration: none; min-width: 0; transition: outline var(--duree), transform var(--duree); }
