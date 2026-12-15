@@ -2,12 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Mail\AnnonceIndisponible;
+use App\Mail\AnnonceRetiree;
+use App\Mail\EtatCompte;
 use App\Models\Categorie;
 use App\Models\Objet;
 use App\Models\Premium;
 use App\Models\Reservation;
 use App\Models\Utilisateur;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class AdminTest extends TestCase
@@ -97,7 +101,7 @@ class AdminTest extends TestCase
     {
         $membre = Utilisateur::factory()->create(['email' => 'membre@test.ma']);
 
-        $this->actingAs($this->admin())->post('/Admin/utilisateurs/activer/'.$membre->id)
+        $this->actingAs($this->admin())->post('/Admin/utilisateurs/activer/'.$membre->id, ['raison' => 'Annonces frauduleuses'])
             ->assertSessionHas('succes');
         $this->assertFalse($membre->fresh()->actif);
 
@@ -113,6 +117,50 @@ class AdminTest extends TestCase
         $this->actingAs($this->admin())->post('/Admin/utilisateurs/activer/'.$membre->id);
 
         $this->assertTrue($membre->fresh()->actif);
+    }
+
+    public function test_desactiver_un_compte_envoie_un_email_avec_la_raison(): void
+    {
+        Mail::fake();
+        $membre = Utilisateur::factory()->create(['email' => 'membre@test.ma']);
+
+        $this->actingAs($this->admin())->post('/Admin/utilisateurs/activer/'.$membre->id, ['raison' => 'Annonces frauduleuses'])
+            ->assertSessionHas('succes');
+
+        Mail::assertSent(EtatCompte::class, fn (EtatCompte $mail) => $mail->hasTo('membre@test.ma')
+            && $mail->raison === 'Annonces frauduleuses');
+    }
+
+    public function test_desactiver_sans_raison_est_refuse(): void
+    {
+        Mail::fake();
+        $membre = Utilisateur::factory()->create();
+
+        $this->actingAs($this->admin())->post('/Admin/utilisateurs/activer/'.$membre->id, ['raison' => ''])
+            ->assertSessionHasErrors('raison');
+        $this->assertTrue($membre->fresh()->actif);
+        Mail::assertNothingSent();
+    }
+
+    public function test_reactiver_un_compte_envoie_un_email(): void
+    {
+        Mail::fake();
+        $membre = Utilisateur::factory()->create(['email' => 'membre@test.ma', 'actif' => false]);
+
+        $this->actingAs($this->admin())->post('/Admin/utilisateurs/activer/'.$membre->id);
+
+        $this->assertTrue($membre->fresh()->actif);
+        Mail::assertSent(EtatCompte::class, fn (EtatCompte $mail) => $mail->hasTo('membre@test.ma'));
+    }
+
+    public function test_desactiver_marche_meme_si_l_email_ne_part_pas(): void
+    {
+        Mail::shouldReceive('to')->andThrow(new \RuntimeException('serveur mail indisponible'));
+        $membre = Utilisateur::factory()->create();
+
+        $this->actingAs($this->admin())->post('/Admin/utilisateurs/activer/'.$membre->id, ['raison' => 'Test'])
+            ->assertSessionHas('succes');
+        $this->assertFalse($membre->fresh()->actif);
     }
 
     public function test_l_admin_ne_peut_pas_se_desactiver(): void
@@ -211,5 +259,48 @@ class AdminTest extends TestCase
 
         $this->assertSame('retiree', $objet->fresh()->statut);
         $this->assertSame('refusee', $demande->fresh()->statut);
+    }
+
+    public function test_retirer_une_annonce_previent_le_proprietaire_et_les_clients(): void
+    {
+        Mail::fake();
+        $objet = Objet::factory()->create(['titre' => 'Oud Mostafa']);
+        $reservation = function (string $statut, int $debut, int $fin) use ($objet) {
+            $r = Reservation::create([
+                'id_objet' => $objet->id,
+                'id_client' => Utilisateur::factory()->create()->id,
+                'date_debut' => today()->addDays($debut),
+                'date_fin' => today()->addDays($fin),
+                'prix_total' => 90,
+            ]);
+            $r->statut = $statut;
+            $r->save();
+
+            return $r;
+        };
+        $demande = $reservation('en_attente', 5, 7);
+        $aVenir = $reservation('confirmee', 1, 3);
+        $enCours = $reservation('confirmee', -1, 2);
+
+        $this->actingAs($this->admin())
+            ->post('/Admin/objets/retirer/'.$objet->id, ['raison' => 'Annonce non conforme'])
+            ->assertSessionHas('succes');
+
+        // statuts : demande refusée, réservation à venir annulée, location en cours inchangée
+        $this->assertSame('refusee', $demande->fresh()->statut);
+        $this->assertSame('annulee', $aVenir->fresh()->statut);
+        $this->assertSame('confirmee', $enCours->fresh()->statut);
+
+        // le propriétaire : notification avec la raison + email
+        $this->assertDatabaseHas('notification', ['id_utilisateur' => $objet->id_partenaire]);
+        Mail::assertSent(AnnonceRetiree::class, fn ($mail) => $mail->hasTo($objet->partenaire->email) && $mail->nbAnnulees === 1);
+
+        // les clients touchés : notification sans la raison, email seulement pour la réservation annulée
+        $this->assertDatabaseHas('notification', ['id_utilisateur' => $demande->id_client]);
+        $this->assertDatabaseHas('notification', ['id_utilisateur' => $aVenir->id_client]);
+        $this->assertDatabaseMissing('notification', ['id_utilisateur' => $enCours->id_client]);
+        $this->assertDatabaseMissing('notification', ['id_utilisateur' => $aVenir->id_client, 'message' => 'Annonce non conforme']);
+        Mail::assertSent(AnnonceIndisponible::class, fn ($mail) => $mail->hasTo($aVenir->client->email));
+        Mail::assertSent(AnnonceIndisponible::class, 1);
     }
 }

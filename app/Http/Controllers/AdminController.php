@@ -79,14 +79,27 @@ class AdminController extends Controller
 
     // activer ou désactiver un compte (un compte désactivé ne peut plus se connecter
     // et ses annonces ne sont plus visibles dans la recherche)
-    public function activer(Utilisateur $utilisateur)
+    public function activer(Request $request, Utilisateur $utilisateur)
     {
         if ($utilisateur->id === auth()->id()) {
             return back()->with('erreur', 'Vous ne pouvez pas désactiver votre propre compte.');
         }
 
+        // pour désactiver, la raison est obligatoire (comme pour le retrait d'une annonce)
+        if ($utilisateur->actif) {
+            $request->validate([
+                'raison' => ['required', 'string', 'max:255'],
+            ], [
+                'raison.required' => 'Indiquez la raison de la désactivation.',
+                'raison.max' => 'La raison ne doit pas dépasser 255 caractères.',
+            ]);
+        }
+
         $utilisateur->actif = ! $utilisateur->actif;
         $utilisateur->save();
+
+        // on prévient le membre par email (désactivé, il ne peut plus voir ses notifications)
+        app(Agent::class)->prevenirCompte($utilisateur, $request->raison);
 
         $etat = $utilisateur->actif ? 'réactivé' : 'désactivé';
 
@@ -126,21 +139,26 @@ class AdminController extends Controller
             return back()->with('erreur', 'Cette annonce est déjà retirée.');
         }
 
+        // clients à prévenir, lus avant de changer les statuts
+        $demandes = $objet->reservations()->with('client')->where('statut', 'en_attente')->get();
+        $aVenir = $objet->reservations()->with('client')->where('statut', 'confirmee')
+            ->whereDate('date_debut', '>', today())->get();
+
         $objet->statut = 'retiree';
         $objet->save();
 
         // RG-07 : comme pour l'archivage, les demandes encore en attente sont refusées
         $objet->reservations()->where('statut', 'en_attente')->update(['statut' => 'refusee']);
 
+        // les réservations acceptées qui n'ont pas encore commencé sont annulées
+        // (une location déjà commencée n'est pas touchée : le client a l'instrument)
+        $objet->reservations()->whereIn('id', $aVenir->pluck('id'))->update(['statut' => 'annulee']);
+
         // une annonce retirée ne garde pas son option premium (RG-12)
         Premium::where('id_objet', $objet->id)->update(['actif' => false]);
 
-        // on prévient le propriétaire avec la raison (EF-21)
-        app(Agent::class)->notifier(
-            $objet->partenaire,
-            'Annonce retirée : « '.$objet->titre.' », '.$request->raison,
-            '/Objets/mesAnnonces?onglet=archivees'
-        );
+        // on prévient le propriétaire (avec la raison) et les clients touchés (EF-21)
+        app(Agent::class)->notifierRetrait($objet, $request->raison, $demandes, $aVenir);
 
         return back()->with('succes', 'Annonce « '.$objet->titre.' » retirée.');
     }
