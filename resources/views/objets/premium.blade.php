@@ -45,11 +45,14 @@
                         <label class="duree">
                             <span class="duree-jours">{{ $jours }} jours</span>
                             <span class="muet petit">jusqu'au {{ $depart->copy()->addDays($jours)->format('d/m/Y') }}</span>
+                            {{-- prix prévu (business model), offert pendant le lancement --}}
+                            <span class="duree-prix"><s>{{ [7 => 29, 15 => 49, 30 => 89][$jours] }} DH</s> Offert</span>
                             <input type="radio" name="duree" value="{{ $jours }}" @checked(old('duree', 15) == $jours)>
                         </label>
                     @endforeach
                 </div>
                 @error('duree') <p class="message-erreur">{{ $message }}</p> @enderror
+                <p class="offre-lancement">Offre de lancement : le premium est gratuit pendant la phase de lancement. Aucun paiement n'est demandé.</p>
 
                 <button type="submit" class="btn btn-or btn-large" id="bouton-activer">Activer le premium</button>
             </form>
