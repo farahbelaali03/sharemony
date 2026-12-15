@@ -174,6 +174,29 @@ class AbonnementTest extends TestCase
         Mail::assertSent(AlerteAnnonce::class, 3);
     }
 
+    public function test_une_ville_saisie_sans_accent_previent_quand_meme_l_abonne(): void
+    {
+        $proprietaire = Utilisateur::factory()->create();
+        $abonne = Utilisateur::factory()->create();
+        $this->abonner($abonne, $this->cordes, 'Tetouan');
+
+        $this->actingAs($proprietaire)->post('/Objets/ajouter', $this->annonce($this->cordes, 'Tétouan'));
+
+        $this->assertDatabaseHas('notification', ['id_utilisateur' => $abonne->id]);
+        Mail::assertSent(AlerteAnnonce::class, 1);
+    }
+
+    public function test_une_alerte_qui_ne_differe_que_par_les_accents_est_un_doublon(): void
+    {
+        $membre = Utilisateur::factory()->create();
+        $this->abonner($membre, $this->cordes, 'Tétouan');
+
+        $this->actingAs($membre)->post('/Abonnements', ['id_categorie' => $this->cordes->id, 'ville' => 'tetouan'])
+            ->assertSessionHasErrors('id_categorie');
+
+        $this->assertDatabaseCount('abonnement', 1);
+    }
+
     public function test_les_abonnes_d_une_autre_famille_ou_d_une_autre_ville_ne_sont_pas_prevenus(): void
     {
         $proprietaire = Utilisateur::factory()->create();
