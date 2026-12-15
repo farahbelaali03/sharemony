@@ -188,7 +188,7 @@ class RechercheTest extends TestCase
             ->assertRedirect('/')
             ->assertSessionHasErrors('fin');
     }
-    
+
     // Navigation rapide sur la page d'accueil (ancres #barre-recherche, #familles, #a-la-une) et suggestions de villes.
     public function test_l_accueil_affiche_les_ancres_de_navigation_rapide(): void
     {
@@ -222,7 +222,7 @@ class RechercheTest extends TestCase
     // Membre connecté : le menu regroupe les liens personnels dans « Mon espace » et masque les ancres d'accueil.
     public function test_un_membre_connecte_voit_le_menu_espace_sans_ancres_d_accueil(): void
     {
-        $membre = \App\Models\Utilisateur::factory()->create(['role' => 'membre']);
+        $membre = Utilisateur::factory()->create(['role' => 'membre']);
 
         $this->actingAs($membre)
             ->get('/')
@@ -232,5 +232,20 @@ class RechercheTest extends TestCase
             ->assertDontSee('href="#barre-recherche"', false)
             ->assertDontSee('href="#familles"', false)
             ->assertDontSee('href="#a-la-une"', false);
+    }
+
+    // Administrateur connecté : conserve le lien direct vers son profil dans le menu du haut.
+    public function test_un_admin_connecte_voit_le_lien_mon_profil(): void
+    {
+        $admin = Utilisateur::factory()->create(['role' => 'admin']);
+
+        $html = $this->actingAs($admin)
+            ->get('/')
+            ->assertOk()
+            ->getContent();
+
+        $entete = strstr($html, '</header>', true) ?: '';
+        $this->assertStringContainsString('href="'.url('/Admin').'"', $entete);
+        $this->assertStringContainsString('href="'.url('/Utilisateurs/profil').'"', $entete);
     }
 }
