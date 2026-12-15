@@ -1,4 +1,4 @@
-// Gabarit commun : menu téléphone, toasts et apparition au défilement.
+// Gabarit commun : menu téléphone, menu espace membre, toasts et apparition au défilement.
 document.addEventListener('DOMContentLoaded', function () {
     // 1. Menu mobile animé
     var bouton = document.getElementById('menu-bouton');
@@ -27,6 +27,36 @@ document.addEventListener('DOMContentLoaded', function () {
             if (evenement.key === 'Escape' && menu.classList.contains('ouvert')) {
                 fermerMenu();
                 bouton.focus();
+            }
+        });
+    }
+
+    // 1 bis. Menu déroulant « Mon espace » (membre connecté)
+    var menuEspace = document.getElementById('menu-espace');
+    var boutonEspace = document.getElementById('bouton-espace');
+
+    if (menuEspace && boutonEspace) {
+        function fermerEspace() {
+            menuEspace.classList.remove('ouvert');
+            boutonEspace.setAttribute('aria-expanded', 'false');
+        }
+
+        boutonEspace.addEventListener('click', function (evenement) {
+            evenement.stopPropagation();
+            var ouvert = menuEspace.classList.toggle('ouvert');
+            boutonEspace.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+        });
+
+        document.addEventListener('click', function (evenement) {
+            if (menuEspace.classList.contains('ouvert') && !menuEspace.contains(evenement.target)) {
+                fermerEspace();
+            }
+        });
+
+        document.addEventListener('keydown', function (evenement) {
+            if (evenement.key === 'Escape' && menuEspace.classList.contains('ouvert')) {
+                fermerEspace();
+                boutonEspace.focus();
             }
         });
     }
