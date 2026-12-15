@@ -53,20 +53,23 @@ class ObjetsController extends Controller
         return view('objets.ajouter', ['categories' => $categories, 'objet' => $objet->load('photos')]);
     }
 
-    // EF-07 : enregistrer les modifications (les photos changent seulement si on en choisit de nouvelles)
+    // EF-07 : enregistrer les modifications (on retire ou on ajoute les photos une par une)
     public function modifier(ModifierObjetRequest $request, Objet $objet)
     {
         DB::transaction(function () use ($request, $objet) {
             $this->remplir($objet, $request);
             $objet->save();
 
+            // photos retirées avec × (seulement celles de cette annonce)
+            $retirees = $objet->photos()->whereIn('id', $request->input('photos_supprimees', []))->get();
+            foreach ($retirees as $photo) {
+                Storage::delete($photo->chemin);
+                $photo->delete();
+            }
+
+            // les nouvelles photos s'ajoutent à la suite des anciennes
             if ($request->hasFile('photos')) {
-                // les nouvelles photos remplacent les anciennes
-                foreach ($objet->photos as $photo) {
-                    Storage::delete($photo->chemin);
-                    $photo->delete();
-                }
-                $this->enregistrerPhotos($objet, $request->file('photos'));
+                $this->enregistrerPhotos($objet, $request->file('photos'), (int) $objet->photos()->max('ordre'));
             }
         });
 
@@ -159,7 +162,7 @@ class ObjetsController extends Controller
     // champs du formulaire, communs à l'ajout et à la modification
     private function remplir(Objet $objet, AjouterObjetRequest $request): void
     {
-        $donnees = $request->safe()->except(['photos', 'quartier']);
+        $donnees = $request->safe()->except(['photos', 'photos_supprimees', 'quartier']);
         $donnees['livraison_possible'] = $request->boolean('livraison_possible');
         $donnees['frais_livraison'] = $donnees['livraison_possible'] ? ($request->frais_livraison ?? 0) : 0;
 
@@ -170,11 +173,12 @@ class ObjetsController extends Controller
     }
 
     // chaque photo va dans storage/app/private/photos/<id de l'objet>/ avec un nom aléatoire
-    private function enregistrerPhotos(Objet $objet, array $fichiers): void
+    // ($depart = ordre de la dernière photo déjà enregistrée, 0 pour une nouvelle annonce)
+    private function enregistrerPhotos(Objet $objet, array $fichiers, int $depart = 0): void
     {
         foreach (array_values($fichiers) as $numero => $fichier) {
             $chemin = $fichier->store('photos/'.$objet->id);
-            $objet->photos()->create(['chemin' => $chemin, 'ordre' => $numero + 1]);
+            $objet->photos()->create(['chemin' => $chemin, 'ordre' => $depart + $numero + 1]);
         }
     }
 }

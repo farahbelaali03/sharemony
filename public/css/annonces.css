@@ -110,6 +110,10 @@
 .duree input:checked { border: 6px solid var(--encre); }
 .btn-large { width: 100%; }
 label.case-photo { cursor: pointer; }
+/* bouton × pour retirer une photo choisie */
+.case-photo { position: relative; }
+.retirer-photo { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .6); color: #fff; font-size: 18px; line-height: 28px; cursor: pointer; }
+.retirer-photo:hover { background: rgba(0, 0, 0, .8); }
 
 @media (max-width: 900px) {
     .page-annonce { padding: 28px 24px 56px; }
