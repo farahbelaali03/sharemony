@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 // Abonnement aux alertes (EF-19) : famille et/ou ville suivies par un membre.
 class Abonnement extends Model
@@ -63,8 +64,10 @@ class Abonnement extends Model
             ->count();
     }
 
+    // Ville comparée sans majuscules ni accents (« Tetouan » = « Tétouan »), comme MySQL le fait
+    // pour le compteur nbNouvellesAnnonces() (B-08).
     public static function normaliser(?string $ville): string
     {
-        return mb_strtolower(trim((string) $ville));
+        return mb_strtolower(Str::ascii(trim((string) $ville)));
     }
 }

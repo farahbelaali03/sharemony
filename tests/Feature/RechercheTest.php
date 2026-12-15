@@ -218,4 +218,19 @@ class RechercheTest extends TestCase
             ->assertDontSee('href="#familles"', false)
             ->assertDontSee('href="#a-la-une"', false);
     }
+
+    // Membre connecté : le menu regroupe les liens personnels dans « Mon espace » et masque les ancres d'accueil.
+    public function test_un_membre_connecte_voit_le_menu_espace_sans_ancres_d_accueil(): void
+    {
+        $membre = \App\Models\Utilisateur::factory()->create(['role' => 'membre']);
+
+        $this->actingAs($membre)
+            ->get('/')
+            ->assertOk()
+            ->assertSee('id="bouton-espace"', false)
+            ->assertSee('href="'.url('/Abonnements').'"', false)
+            ->assertDontSee('href="#barre-recherche"', false)
+            ->assertDontSee('href="#familles"', false)
+            ->assertDontSee('href="#a-la-une"', false);
+    }
 }
