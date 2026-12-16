@@ -16,11 +16,11 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.2.0--beta-9A7B4F?style=for-the-badge" alt="Version bêta">
+  <img src="https://img.shields.io/badge/version-1.0.0-9A7B4F?style=for-the-badge" alt="Version 1.0.0">
   <img src="https://img.shields.io/badge/Laravel-13-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 13">
   <img src="https://img.shields.io/badge/PHP-8.4-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.4">
   <img src="https://img.shields.io/badge/MySQL-XAMPP-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL">
-  <img src="https://img.shields.io/badge/tests-154-2E7D32?style=for-the-badge" alt="154 tests">
+  <img src="https://img.shields.io/badge/tests-269-2E7D32?style=for-the-badge" alt="269 tests">
 </p>
 
 <p align="center">
@@ -53,35 +53,30 @@ Les instruments sont classés en six familles : Cordes, Vents, Percussions, Clav
 | Acteur | Ce qu'il peut faire |
 |---|---|
 | 🌐 **Visiteur** | Consulter l'accueil, rechercher des instruments, voir une annonce et le profil public de son propriétaire, créer un compte |
-| 🎸 **Membre** | Louer **et** publier : réserver, annuler, traiter les demandes reçues, gérer ses annonces et l'option premium, échanger des messages, évaluer après la location |
-| 🛡️ **Administrateur** | Gérer les familles d'instruments, activer ou désactiver un compte, retirer une annonce |
-| ⚙️ **Système** | Emails et notifications automatiques, tâche quotidienne (fin des locations, demandes expirées, fin des options premium, publication des avis) |
+| 🎸 **Membre** | Louer **et** publier : réserver, annuler, traiter les demandes reçues, gérer ses annonces, demander l'option premium, échanger des messages, évaluer après la location, créer des alertes, modifier son profil |
+| 🛡️ **Administrateur** | Valider ou refuser les nouvelles annonces, traiter les demandes premium, gérer les familles d'instruments, activer ou désactiver un compte, retirer une annonce |
+| ⚙️ **Système** | Emails et notifications automatiques, alertes aux abonnés, tâche quotidienne (fin des locations, demandes expirées, fin des options premium, relances et publication des avis) |
 
 ## ✨ Fonctionnalités
 
-| Module | Fonctionnalité | Version |
-|---|---|:---:|
-| Comptes | Inscription, connexion, déconnexion, un seul compte pour louer et publier | alpha |
-| Comptes | **Double authentification** : un code à six chiffres est envoyé par email à chaque connexion | **bêta** |
-| Recherche | Recherche par ville, dates et famille ; filtres de prix, de note et de livraison sans recharger la page | alpha |
-| Recherche | **Carte des résultats** et carte de la fiche (position approximative, l'adresse n'est jamais affichée) | **bêta** |
-| Annonces | Publier une annonce avec 1 à 5 photos, la modifier, l'archiver | alpha |
-| Annonces | Option premium de 7, 15 ou 30 jours pour apparaître en tête | alpha |
-| Annonces | Fiche détaillée d'une annonce et **profil public** du propriétaire (avis et annonces en ligne) | **bêta** |
-| Réservations | Réserver, avec un prix total calculé automatiquement et aucune double réservation possible | alpha |
-| Réservations | Accepter ou refuser une demande reçue | alpha |
-| Réservations | **Annulation** par le client avant la date de début | **bêta** |
-| Réservations | **Email de décision** au client ; téléphone du propriétaire communiqué après acceptation | **bêta** |
-| Échanges | **Notifications** avec le nombre de non lues dans le menu | **bêta** |
-| Échanges | **Messagerie** entre membres au sujet d'une annonce (« Poser une question ») | **bêta** |
-| Échanges | **Avis croisés** après la location, publiés quand les deux ont répondu ou une semaine après la fin | **bêta** |
-| Administration | **Espace administrateur** : familles d'instruments, comptes, retrait d'annonces | **bêta** |
-| Système | **Tâche quotidienne** `sharemony:quotidienne` | **bêta** |
-| Interface | Affichage adapté au téléphone et à la tablette, pages d'erreur en français | **bêta** |
+| Module | Fonctionnalités |
+|---|---|
+| Comptes | Inscription, connexion avec un **code à six chiffres** envoyé par email, mot de passe oublié, modification du profil et du mot de passe, un seul compte pour louer et publier |
+| Recherche | Recherche par ville, dates et famille ; filtres de prix, de note et de livraison sans recharger la page ; **carte des résultats** (position approximative, l'adresse n'est jamais affichée) |
+| Alertes | Abonnement à une famille d'instruments et/ou à une ville : le membre est prévenu quand une annonce qui l'intéresse est mise en ligne |
+| Annonces | Publication avec 1 à 5 photos, modification, archivage et republication ; chaque nouvelle annonce est **validée par l'administrateur** avant d'être visible |
+| Option premium | Demande de 7, 15 ou 30 jours pour apparaître en tête des résultats, traitée par l'administrateur ; offerte pendant le lancement (prix prévus : 29, 49 et 89 DH) |
+| Fiches | Fiche détaillée d'une annonce et **profil public** du propriétaire (avis et annonces en ligne) |
+| Réservations | Prix total calculé automatiquement, aucune double réservation possible, acceptation ou refus par le propriétaire, annulation par le client avant la date de début ; téléphone du propriétaire communiqué après acceptation |
+| Échanges | **Messagerie** entre membres au sujet d'une annonce, **notifications** avec le nombre de non lues, emails aux moments importants |
+| Avis | **Avis croisés** après la location, avec des **notes par critère** selon la famille (par exemple état des cordes et accordage pour les cordes) ; relances trois et six jours après la fin ; publication quand les deux ont répondu ou une semaine après la fin |
+| Administration | Validation des annonces et des demandes premium, familles d'instruments, activation et désactivation des comptes, retrait d'annonces avec sa raison ; le membre concerné est prévenu par email |
+| Système | Tâche quotidienne `sharemony:quotidienne` : fin des locations, demandes sans réponse, fin des options premium, relances et publication des avis |
+| Interface | Affichage adapté au téléphone et à la tablette, pages d'erreur en français |
 
-### Prévu pour la version finale
+### Perspectives
 
-Mise en ligne du site, mot de passe oublié, modification de son profil, alertes par famille et par ville, relances pour les avis.
+Paiement en ligne de l'option premium, signalement d'une annonce, compte professionnel pour les magasins de musique, application mobile.
 
 ## 📸 Aperçu
 
@@ -152,7 +147,7 @@ flowchart LR
 
 ### Cas d'utilisation
 
-Le diagramme de la conception : les cas en gris étaient prévus pour la bêta ou la version finale. Ceux de la bêta sont maintenant disponibles (voir le tableau des [fonctionnalités](#-fonctionnalités)).
+Ce que chaque acteur peut faire dans l'application.
 
 <details>
 <summary><b>Afficher le diagramme de cas d'utilisation</b> (visiteur, membre, administrateur, système)</summary>
@@ -161,8 +156,6 @@ Le diagramme de la conception : les cas en gris étaient prévus pour la bêta o
 </details>
 
 ### Modèle logique des données
-
-La bêta ajoute deux tables à ce schéma : `notification` (id_utilisateur, message, lien, lue) et `message` (id_objet, id_expediteur, id_destinataire, contenu, lu).
 
 <p align="center"><img src="docs/images/mld.png" alt="Modèle logique des données" width="820"></p>
 
@@ -180,8 +173,6 @@ La réservation se fait dans une transaction : l'annonce est verrouillée, puis 
 
 <p align="center"><img src="docs/images/etats-reservation.png" alt="Diagramme d'états de la réservation" width="820"></p>
 
-Les transitions marquées « prévu » sont réalisées dans la bêta : annulation par le client et tâche quotidienne (fin des locations, demandes sans réponse).
-
 ## 🛠️ Technologies
 
 | Couche | Choix |
@@ -191,7 +182,9 @@ Les transitions marquées « prévu » sont réalisées dans la bêta : annulati
 | Base de données | MySQL (XAMPP), migrations et seeders Laravel |
 | Vues | Blade, CSS et JavaScript sans framework (fichiers dans `public/`) |
 | Carte | Leaflet et OpenStreetMap |
-| Tests | PHPUnit (tests de fonctionnalités Laravel) |
+| Emails | Gmail (SMTP) en ligne, fichier de log en local |
+| Hébergement | alwaysdata |
+| Tests | PHPUnit (tests de fonctionnalités et tests unitaires) |
 | Organisation | GitHub, Trello, Slack, Balsamiq, Lucidchart |
 
 ## 🚀 Installation
@@ -243,16 +236,24 @@ Mot de passe commun : `password1234`
 
 ### Tâche quotidienne
 
-Chaque nuit à 1 h, la commande `sharemony:quotidienne` termine les locations passées, refuse les demandes restées sans réponse, désactive les options premium finies et publie les avis en attente. En local, on peut la lancer à la main :
+Chaque nuit à 1 h, la commande `sharemony:quotidienne` termine les locations passées, refuse les demandes restées sans réponse, désactive les options premium finies, envoie les relances pour les avis et publie les avis en attente. En local, on peut la lancer à la main :
 
 ```bash
 php artisan sharemony:quotidienne
 ```
 
-Sur le serveur, une seule tâche planifiée suffit :
+Sur le serveur, une tâche planifiée la lance chaque jour à 01:00 :
 
 ```
-* * * * * cd /chemin/vers/sharemony && php artisan schedule:run >> /dev/null 2>&1
+cd $HOME/www/sharemony && php artisan sharemony:quotidienne
+```
+
+### Mise en ligne
+
+En ligne (`APP_ENV=production`), `php artisan migrate --seed` ne crée que les familles d'instruments et leurs critères d'évaluation : aucun compte de démonstration. Le compte administrateur est créé avec une vraie adresse email, demandée au clavier :
+
+```bash
+php artisan sharemony:creer-admin
 ```
 
 ## 🧪 Tests
@@ -263,35 +264,40 @@ Créer une base vide `sharemony_test` dans phpMyAdmin, puis :
 php artisan test
 ```
 
-**154 tests** répartis en 20 fichiers :
+**269 tests** répartis en 31 fichiers :
 
 | Fichier | Ce qui est vérifié |
 |---|---|
 | `InscriptionConnexionTest`, `DoubleAuthentificationTest` | inscription, mot de passe haché, compte désactivé, code à six chiffres (bon, mauvais, expiré, déjà utilisé, renvoyé) |
+| `MotDePasseTest`, `ProfilTest`, `CreerAdminTest` | lien de réinitialisation et sa durée, modification du profil et du mot de passe, création du compte administrateur |
 | `CompteUniqueTest`, `GabaritTest`, `PagesErreurTest` | un même compte publie et réserve, menu commun, pages 403 et 404 |
-| `RechercheTest`, `CarteTest` | disponibilité sur toute la période, filtres, pagination, carte et position arrondie |
+| `RechercheTest`, `CarteTest`, `AbonnementTest` | disponibilité sur toute la période, filtres, pagination, carte et position arrondie, alertes |
 | `ObjetTest`, `PremiumTest`, `FicheTest`, `ProfilMembreTest` | publication et photos, modification, archivage, option premium, fiche annonce, profil public sans données personnelles |
 | `ReservationTest`, `AnnulationTest`, `DecisionTest` | chevauchement de dates, prix, acceptation et refus, annulation, emails de décision |
-| `NotificationTest`, `MessageTest`, `AvisTest` | notifications, messagerie privée, avis croisés et leur publication |
-| `AdminTest` | accès réservé à l'administrateur, familles, comptes, retrait d'annonces |
-| `TacheQuotidienneTest`, `ParcoursCompletTest` | tâche quotidienne et parcours complet d'une location |
+| `NotificationTest`, `MessageTest`, `AvisTest`, `AvisCriteresTest` | notifications, messagerie privée, avis croisés, notes par critère |
+| `EmailEnPanneTest`, `EmailsRobustesTest` | l'application continue de fonctionner quand l'envoi d'un email échoue |
+| `AdminTest` | accès réservé à l'administrateur, familles, comptes, validation et retrait d'annonces, demandes premium |
+| `SecuriteTest`, `CritereSeederTest` | essais limités, fichiers déguisés, HTML échappé, injection SQL, données créées en ligne |
+| `TacheQuotidienneTest`, `ParcoursCompletTest` | tâche quotidienne, relances, parcours complet d'une location |
+| `tests/Unit` | textes des notifications et règles des alertes |
 
 ## 📁 Organisation du code
 
 ```
 app/
-├── Console/Commands/    TacheQuotidienne (sharemony:quotidienne)
+├── Console/Commands/    TacheQuotidienne (sharemony:quotidienne), CreerAdmin (sharemony:creer-admin)
 ├── Http/Controllers/    Objets, Premium, Recherche, Reservations, Avis,
-│                        Messages, Notifications, Membres, Admin...
+│                        Messages, Notifications, Abonnements, Profil, Admin...
 ├── Http/Requests/       validation des formulaires
 ├── Http/Middleware/     VerifierRole (membre, admin)
 ├── Mail/                emails : code de connexion, nouvelle demande, décision...
-├── Models/              Objet, Photo, Premium, Reservation, Avis, Message...
+├── Models/              Objet, Photo, Premium, DemandePremium, Reservation,
+│                        Avis, Critere, Abonnement, Message...
 ├── Policies/            règles d'accès (réservations, avis)
 └── Services/Agent.php   notifications et emails automatiques
 database/
 ├── migrations/          création des tables
-└── seeders/             familles, comptes et annonces de démonstration
+└── seeders/             familles, critères, comptes et annonces de démonstration
 resources/views/         vues Blade par module
 public/css, public/js    styles et scripts de chaque module
 routes/web.php           routes de l'application
@@ -304,7 +310,7 @@ tests/Feature/           tests de fonctionnalités
 flowchart LR
     F1["feature/module"] -->|"pull request"| D["develop"]
     F2["fix/sujet"] -->|"pull request"| D
-    D -->|"version présentée"| M["main<br>v0.1 alpha · v0.2 bêta"]
+    D -->|"version présentée"| M["main<br>v0.1 alpha · v0.2 bêta · v1.0 finale"]
 ```
 
 - `main` : versions présentées (alpha, bêta, finale)
@@ -315,10 +321,10 @@ flowchart LR
 
 | | Membre | Rôle | Modules |
 |:---:|---|---|---|
-| 🎼 | **Farah Bel Aali** ([@farahbelaali03](https://github.com/farahbelaali03)) | Cheffe de projet, développeuse full-stack | annonces, photos, option premium, administration, profil public, tâche quotidienne, revue et fusion des pull requests |
-| 🗄️ | **Amal Mnahaj** ([@amalmnahaj06-cell](https://github.com/amalmnahaj06-cell)) | Back-end | base de données, comptes, double authentification, réservations, annulation, emails de décision |
-| 🎨 | **Souraya Lazaar** ([@Lazaar200](https://github.com/Lazaar200)) | Front-end | gabarit, accueil, recherche, fiches, carte, affichage sur téléphone |
-| 🔒 | **Chaimaa Racile** ([@sheymaa2](https://github.com/sheymaa2)) | Tests et sécurité | données de démonstration, notifications, avis, messagerie, sécurité, tests |
+| 🎼 | **Farah Bel Aali** ([@farahbelaali03](https://github.com/farahbelaali03)) | Cheffe de projet, développeuse full-stack | annonces, photos, option premium, administration, validation des annonces et des demandes premium, profil public, tâche quotidienne, revue et fusion des pull requests |
+| 🗄️ | **Amal Mnahaj** ([@amalmnahaj06-cell](https://github.com/amalmnahaj06-cell)) | Back-end | base de données, comptes, double authentification, mot de passe oublié, réservations, annulation, emails |
+| 🎨 | **Souraya Lazaar** ([@Lazaar200](https://github.com/Lazaar200)) | Front-end | gabarit, accueil, recherche, fiches, carte, Mon profil, affichage sur téléphone |
+| 🔒 | **Chaimaa Racile** ([@sheymaa2](https://github.com/sheymaa2)) | Tests et sécurité | données de démonstration, notifications, avis et critères, relances, alertes, messagerie, sécurité, tests |
 
 ## 📷 Crédits
 
