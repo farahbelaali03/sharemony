@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Mail\AnnonceIndisponible;
 use App\Mail\AnnonceRetiree;
+use App\Mail\DecisionAnnonce;
 use App\Mail\EtatCompte;
 use App\Models\Categorie;
 use App\Models\Objet;
@@ -215,6 +216,79 @@ class AdminTest extends TestCase
             ->assertOk()
             ->assertSee('Violon Stentor')
             ->assertSee('Retirée par l\'administration', false);
+    }
+
+    public function test_valider_une_annonce_en_attente(): void
+    {
+        Mail::fake();
+        $objet = Objet::factory()->create(['titre' => 'Violon Stentor', 'statut' => 'en_attente']);
+        $admin = $this->admin();
+
+        // pas visible pour les visiteurs, mais l'admin peut l'ouvrir pour la vérifier
+        $this->get('/Annonces/'.$objet->id)->assertNotFound();
+        $this->actingAs($admin)->get('/Annonces/'.$objet->id)->assertOk()->assertSee('Violon Stentor');
+        $this->actingAs($admin)->get('/Admin')->assertSee('annonce à valider');
+        $this->actingAs($admin)->get('/Admin/objets?statut=en_attente')->assertSee('Violon Stentor')->assertSee('Valider');
+
+        $this->actingAs($admin)->post('/Admin/objets/valider/'.$objet->id)->assertSessionHas('succes');
+
+        $this->assertSame('active', $objet->fresh()->statut);
+        $this->assertDatabaseHas('notification', [
+            'id_utilisateur' => $objet->id_partenaire,
+            'message' => 'Annonce validée : « Violon Stentor » est maintenant en ligne.',
+            'lien' => '/Annonces/'.$objet->id,
+        ]);
+        Mail::assertSent(DecisionAnnonce::class, fn ($mail) => $mail->hasTo($objet->partenaire->email));
+    }
+
+    public function test_refuser_une_annonce_avec_une_raison(): void
+    {
+        Mail::fake();
+        $objet = Objet::factory()->create(['titre' => 'Violon Stentor', 'statut' => 'en_attente']);
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->post('/Admin/objets/refuser/'.$objet->id, ['raison' => ''])
+            ->assertSessionHasErrors('raison');
+        $this->assertSame('en_attente', $objet->fresh()->statut);
+
+        $this->actingAs($admin)->post('/Admin/objets/refuser/'.$objet->id, ['raison' => 'Photos floues'])
+            ->assertSessionHas('succes');
+
+        $this->assertSame('refusee', $objet->fresh()->statut);
+        $this->assertDatabaseHas('notification', [
+            'id_utilisateur' => $objet->id_partenaire,
+            'message' => 'Annonce refusée : « Violon Stentor » n\'est pas validée. Raison : Photos floues',
+            'lien' => '/Objets/modifier/'.$objet->id,
+        ]);
+        Mail::assertSent(DecisionAnnonce::class);
+    }
+
+    public function test_seule_une_annonce_en_attente_se_valide_ou_se_refuse(): void
+    {
+        $objet = Objet::factory()->create();
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->post('/Admin/objets/valider/'.$objet->id)->assertSessionHas('erreur');
+        $this->actingAs($admin)->post('/Admin/objets/refuser/'.$objet->id, ['raison' => 'Test'])->assertSessionHas('erreur');
+        $this->assertSame('active', $objet->fresh()->statut);
+    }
+
+    public function test_un_membre_ne_valide_pas_une_annonce(): void
+    {
+        $objet = Objet::factory()->create(['statut' => 'en_attente']);
+
+        $this->actingAs(Utilisateur::factory()->create())->post('/Admin/objets/valider/'.$objet->id)->assertForbidden();
+        $this->assertSame('en_attente', $objet->fresh()->statut);
+    }
+
+    public function test_la_liste_des_annonces_est_paginee(): void
+    {
+        Objet::factory()->count(21)->create();
+
+        $this->actingAs($this->admin())->get('/Admin/objets')
+            ->assertOk()
+            ->assertSee('Page 1 sur 2')
+            ->assertSee('Suivant »', false);
     }
 
     public function test_retirer_sans_raison_est_refuse(): void

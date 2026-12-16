@@ -90,7 +90,7 @@ Route::middleware(['auth', 'role:membre'])->group(function () {
     Route::post('/Objets/archiver/{objet}', [ObjetsController::class, 'archiver'])->name('objets.archiver');
     Route::post('/Objets/republier/{objet}', [ObjetsController::class, 'republier'])->name('objets.republier');
     Route::get('/Objets/premium/{objet}', [PremiumController::class, 'afficher'])->name('objets.premium');
-    Route::post('/Objets/premium/{objet}', [PremiumController::class, 'activer']);
+    Route::post('/Objets/premium/{objet}', [PremiumController::class, 'demander']);
 });
 
 Route::get('/Photos/{photo}', [PhotosController::class, 'afficher'])->name('photos.afficher');
@@ -108,7 +108,13 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/Admin/utilisateurs/activer/{utilisateur}', [AdminController::class, 'activer']);
 
     Route::get('/Admin/objets', [AdminController::class, 'objets'])->name('admin.objets');
+    Route::post('/Admin/objets/valider/{objet}', [AdminController::class, 'validerObjet']);
+    Route::post('/Admin/objets/refuser/{objet}', [AdminController::class, 'refuserObjet']);
     Route::post('/Admin/objets/retirer/{objet}', [AdminController::class, 'retirer']);
+
+    Route::get('/Admin/premium', [AdminController::class, 'premium'])->name('admin.premium');
+    Route::post('/Admin/premium/accepter/{demande}', [AdminController::class, 'accepterPremium']);
+    Route::post('/Admin/premium/refuser/{demande}', [AdminController::class, 'refuserPremium']);
 });
 
 // --- Notifications (Chaimaa) ---

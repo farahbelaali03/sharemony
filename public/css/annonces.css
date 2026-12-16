@@ -146,3 +146,4 @@ label.case-photo { cursor: pointer; }
 
 /* annonce retirée par l administration (onglet Archivées) */
 .carte-annonce .statut-retiree { color: #A8452F; font-weight: 600; margin: 4px 0 0; }
+.carte-annonce .statut-attente { color: var(--or); font-weight: 600; margin: 4px 0 0; }

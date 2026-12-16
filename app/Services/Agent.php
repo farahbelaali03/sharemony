@@ -6,6 +6,8 @@ use App\Mail\AlerteAnnonce;
 use App\Mail\AnnonceIndisponible;
 use App\Mail\AnnonceRetiree;
 use App\Mail\CodeConnexion;
+use App\Mail\DecisionAnnonce;
+use App\Mail\DecisionPremium;
 use App\Mail\DecisionReservation;
 use App\Mail\EtatCompte;
 use App\Mail\LienMotDePasse;
@@ -14,9 +16,11 @@ use App\Mail\NouvelleDemande;
 use App\Mail\RelanceAvis;
 use App\Mail\ReservationAnnulee;
 use App\Models\Abonnement;
+use App\Models\DemandePremium;
 use App\Models\Message;
 use App\Models\Notification;
 use App\Models\Objet;
+use App\Models\Premium;
 use App\Models\Reservation;
 use App\Models\Utilisateur;
 use Illuminate\Mail\Mailable;
@@ -126,6 +130,37 @@ class Agent
             );
             $this->envoyerSansBloquer($reservation->client, new AnnonceIndisponible($reservation, url($similaires)));
         }
+    }
+
+    // Nouvelle annonce validée ou refusée par l'admin : le propriétaire reçoit la raison du refus
+    public function notifierDecisionAnnonce(Objet $objet, ?string $raison = null): void
+    {
+        $validee = $objet->statut === 'active';
+
+        $this->notifier(
+            $objet->partenaire,
+            $validee
+                ? 'Annonce validée : « '.$objet->titre.' » est maintenant en ligne.'
+                : 'Annonce refusée : « '.$objet->titre.' » n\'est pas validée. Raison : '.$raison,
+            $validee ? '/Annonces/'.$objet->id : '/Objets/modifier/'.$objet->id,
+            new DecisionAnnonce($objet, $raison),
+        );
+    }
+
+    // Demande premium acceptée (avec le premium activé) ou refusée (avec la raison) par l'admin (EF-08)
+    public function notifierDecisionPremium(DemandePremium $demande, ?Premium $premium = null, ?string $raison = null): void
+    {
+        $objet = $demande->objet;
+        $fin = $premium?->date_fin->format('d/m/Y');
+
+        $this->notifier(
+            $objet->partenaire,
+            $fin
+                ? 'Premium activé : « '.$objet->titre.' » est en première page jusqu\'au '.$fin.'.'
+                : 'Demande premium refusée : « '.$objet->titre.' ». Raison : '.$raison,
+            '/Objets/mesAnnonces',
+            new DecisionPremium($demande, $fin, $raison),
+        );
     }
 
     // un email qui ne part pas ne doit pas bloquer l'action de l'admin ni faire planter la page

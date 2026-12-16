@@ -57,6 +57,9 @@ img { max-width: 100%; display: block; }
 .prix { color: var(--charbon); font-weight: 600; }
 .card, .fiche-prix, .chiffre, .famille { border-radius: var(--rayon); }
 
+/* pagination des listes (vue resources/views/pagination/simple.blade.php) */
+.pagination-pages { display: flex; justify-content: center; align-items: center; gap: 24px; margin: 24px 0 0; font-weight: 600; }
+
 /* ---------- En-tête ---------- */
 .entete { position: sticky; top: 0; z-index: 50; background: var(--fond); border-bottom: 1px solid var(--lin); }
 .entete-interieur { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; min-height: var(--entete); gap: var(--espace-4); }
