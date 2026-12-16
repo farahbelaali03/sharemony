@@ -111,4 +111,22 @@ class ProfilTest extends TestCase
         $utilisateur->refresh();
         $this->assertTrue(Hash::check('ancien1234', $utilisateur->mot_de_passe));
     }
+
+    public function test_le_membre_voit_le_lien_vers_son_profil_public(): void
+    {
+        $membre = Utilisateur::factory()->create();
+
+        $this->actingAs($membre)->get('/Utilisateurs/profil')
+            ->assertOk()
+            ->assertSee('Voir mon profil public');
+    }
+
+    public function test_ladmin_ne_voit_pas_le_lien_vers_un_profil_public(): void
+    {
+        $admin = Utilisateur::factory()->admin()->create();
+
+        $this->actingAs($admin)->get('/Utilisateurs/profil')
+            ->assertOk()
+            ->assertDontSee('Voir mon profil public');
+    }
 }
