@@ -11,9 +11,12 @@
     <div class="col g20">
         <div class="row sb g16">
             <h1 style="margin:0">Mon profil</h1>
-            <a class="btn g s" href="{{ route('membres.profil', $utilisateur->id) }}">
-                Voir mon profil public
-            </a>
+            {{-- l'administrateur n'a pas de profil public (EF-09) --}}
+            @if ($utilisateur->estMembre())
+                <a class="btn g s" href="{{ route('membres.profil', $utilisateur->id) }}">
+                    Voir mon profil public
+                </a>
+            @endif
         </div>
 
         {{-- Bloc 1 : Mes informations --}}
