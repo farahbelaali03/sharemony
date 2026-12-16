@@ -1,31 +1,72 @@
 # Contrôle de sécurité de Sharemony
 
-Contrôle fait le 9 décembre 2026 par Chaimaa sur le site en ligne **https://sharemony.alwaysdata.net** (version bêta v0.2.0), puis vérifié par les tests automatiques (`php artisan test`, 188 tests au vert).
-À refaire sur la version finale v1.0.0 après la mise en ligne du 16 décembre.
+| | |
+|---|---|
+| **Application** | Sharemony, location d'instruments de musique entre particuliers |
+| **Version contrôlée** | Version finale |
+| **Adresse** | https://sharemony.alwaysdata.net |
+| **Date** | 16 décembre 2026 |
+| **Responsable** | Chaimaa RACILE (tests et sécurité) |
 
-Légende : ✅ conforme · 🔧 corrigé pendant le contrôle
+## Résultat
 
-| # | Point contrôlé | Comment | Résultat | Test automatique |
-|---|---|---|---|---|
-| 1 | `APP_DEBUG=false` : une erreur affiche une page Sharemony, jamais le code | Adresse inconnue, méthode refusée (DELETE sur `/Recherche`), adresse `/_ignition/health-check` | ✅ 404 « Fausse note. », aucune trace de code. 🔧 La 405 affichait une page anglaise sans le gabarit : ajout de `errors/4xx.blade.php` | `PagesErreurTest`, `SecuriteTest::test_une_methode_refusee_affiche_la_page_d_erreur_de_sharemony` |
-| 2 | `.env` inaccessible (le site pointe sur `public`) | `/.env`, `/../.env`, `/%2e%2e/.env`, `/.git/config`, `/composer.json`, `/storage/logs/laravel.log` | ✅ 404 partout | — (configuration du serveur) |
-| 3 | HTTPS partout, cookie de session `Secure` et `HttpOnly` | `http://` puis en-têtes `Set-Cookie` | ✅ `http` redirige en 301 vers `https` ; `sharemony-session` : `secure; httponly; samesite=lax` ; `XSRF-TOKEN` : `secure` (lisible par JavaScript, c'est voulu) | — (configuration du serveur) |
-| 4 | Formulaire sans jeton CSRF → 419 | POST sur `/Utilisateurs/connexion` sans `_token` | ✅ 419, page « Page expirée » de Sharemony | `ParcoursCompletTest::test_pages_d_erreur_en_francais` |
-| 5 | Connexion : 5 essais par minute ; code 2FA : 5 essais puis 429 | 6 mauvais mots de passe d'affilée ; 6 mauvais codes | ✅ Au 6e essai : « Trop de tentatives de connexion. Réessayez dans une minute. » (redirection avec message plutôt qu'une page 429, pour rester sur le formulaire) ; code : 429 au 6e essai | `SecuriteTest::test_la_connexion_est_bloquee_apres_cinq_essais`, `SecuriteTest::test_le_code_a_six_chiffres_est_bloque_apres_cinq_essais` |
-| 6 | Pages d'une autre personne → 403 | Réservation, message, notification, modifier une annonce, fiche client, avis | ✅ 403 | `AnnulationTest`, `DecisionTest`, `MessageTest`, `NotificationTest`, `ObjetTest`, `FicheTest`, `AvisTest` |
-| 7 | Pages admin avec un compte membre → 403 | `/Admin`, `/Admin/categories` | ✅ 403 | `AdminTest` |
-| 8 | Photo : un `.php` renommé en `.jpg` refusé ; plus de 2 Mo refusé | Envoi d'un fichier PHP nommé `photo.jpg`, d'une image de 3 Mo, d'un GIF | ✅ Refusés : le type est lu dans le contenu du fichier (`image`, `mimes:jpg,jpeg,png,webp`, `max:2048`) | `SecuriteTest::test_un_fichier_php_deguise_en_photo_est_refuse`, `ObjetTest` |
-| 9 | `<script>alert(1)</script>` dans une annonce, un message, un avis → affiché comme texte | Titre, description, message, commentaire d'avis | ✅ Échappé par Blade `{{ }}` ; dans la messagerie automatique, le texte est ajouté avec `textContent` | `SecuriteTest::test_le_html_d_une_annonce_et_d_un_avis_est_affiche_comme_du_texte`, `MessageTest`, `CarteTest` |
-| 10 | Recherche avec `' OR 1=1 --` → aucun effet | Champ ville, catégorie et tri sur le site en ligne | ✅ Aucun résultat en plus, aucune erreur SQL ; catégorie et tri invalides refusés par la validation | `SecuriteTest::test_une_injection_sql_dans_la_recherche_n_a_aucun_effet` |
-| 11 | Un compte désactivé ne peut plus se connecter | Connexion avec un compte `actif = 0` | ✅ Connexion refusée, aucun code envoyé | `InscriptionConnexionTest`, `AdminTest`, `DoubleAuthentificationTest` |
-| 12 | Photos inaccessibles par une adresse directe dans `storage` | `/storage/...`, `/storage/app/private/photos` | ✅ 403 ou 404 ; les photos sont dans `storage/app/private` et passent par `/Photos/{id}` | `SecuriteTest::test_les_photos_ne_sont_pas_dans_le_dossier_public` |
+- Les 13 points de contrôle sont conformes.
+- `php artisan test` : **269 tests au vert** (961 vérifications, aucun échec).
+- Une limite est connue : des bibliothèques sont à mettre à jour (voir [Limite connue](#limite-connue)).
 
-## Correction faite
+## Comment les points ont été vérifiés
 
-- **Page d'erreur 4xx** : les erreurs rares (405 méthode refusée, 413 fichier trop gros…) affichaient la page anglaise par défaut, sans le gabarit de Sharemony. Ajout de `resources/views/errors/4xx.blade.php` (même présentation que les pages 403, 404, 419, 429 et 500), avec un test.
+| Moyen | Ce que cela veut dire |
+|---|---|
+| **En ligne, 16/12** | Vérifié sur la version finale, sur le site public |
+| **En ligne, 09/12** | Vérifié à la main sur le site public, en version bêta v0.2.0 |
+| **Test automatique** | Le comportement est rejoué par `php artisan test` sur le code de la version finale |
 
-## À refaire après la mise en ligne de la v1.0.0 (16 décembre)
+## 1. Le serveur
 
-- Refaire les points 1 à 5, 10 et 12 sur le site en ligne, et vérifier que la page 405 affiche bien « Hors tempo. ».
-- Vérifier que la tâche planifiée de 01:00 tourne (journal de la tâche dans alwaysdata).
-- Changer les mots de passe partagés pendant le projet (base MySQL, compte alwaysdata, mot de passe d'application Gmail) après la soutenance.
+| # | Le risque | La protection constatée | Vérifié |
+|---|---|---|---|
+| 1 | Un message d'erreur montre le code ou la configuration | Une erreur affiche une page Sharemony (404 « Fausse note. », 405 « Hors tempo. ») sans aucune trace du code | En ligne, 16/12 ; test automatique |
+| 2 | Quelqu'un télécharge le fichier des mots de passe | `.env`, `.git`, `composer.json`, `vendor` et les journaux ne sont pas accessibles (400 ou 404) | En ligne, 16/12 |
+| 3 | Un tiers lit les échanges ou vole la session | `http` redirige vers `https` ; cookie de session `Secure`, `HttpOnly` et `SameSite` | En ligne, 16/12 |
+| | Le site est piégé dans une autre page ou un fichier est mal interprété | En-têtes `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options` et `Referrer-Policy` | En ligne, 16/12 |
+
+## 2. La connexion et les formulaires
+
+| # | Le risque | La protection constatée | Vérifié |
+|---|---|---|---|
+| 4 | Un autre site envoie un formulaire à la place du membre (CSRF) | Un formulaire sans jeton est refusé (419, « Page expirée ») | En ligne, 09/12 |
+| 5 | Quelqu'un essaie des mots de passe ou des codes à la chaîne | 5 essais de connexion par minute et par email ; le code à 6 chiffres est bloqué après 5 essais | En ligne, 09/12 ; test automatique |
+| 11 | Un compte désactivé continue d'entrer | La connexion est refusée et aucun code n'est envoyé | En ligne, 09/12 ; test automatique |
+
+## 3. Les droits d'accès
+
+| # | Le risque | La protection constatée | Vérifié |
+|---|---|---|---|
+| 6 | Un membre ouvre ou modifie ce qui appartient à un autre | Réservation, message, notification, annonce, fiche client et avis d'autrui : refusés (403) | En ligne, 09/12 ; test automatique |
+| 7 | Un membre entre dans l'administration | `/Admin` répond 403 à un membre et renvoie un visiteur vers la connexion | Visiteur : en ligne, 16/12 ; membre : test automatique |
+| 13 | Une annonce non validée est visible de tous | Une annonce en attente répond 404, sauf à l'administrateur ; un membre ne peut pas la valider (403) | Test automatique |
+
+## 4. Ce que les utilisateurs envoient
+
+| # | Le risque | La protection constatée | Vérifié |
+|---|---|---|---|
+| 8 | Un programme est envoyé à la place d'une photo | Le contenu du fichier est lu : un `.php` renommé en `.jpg` est refusé, comme une photo de plus de 2 Mo | En ligne, 09/12 ; test automatique |
+| 9 | Du code est glissé dans une annonce, un message ou un avis (XSS) | `<script>` s'affiche comme du texte et ne s'exécute pas | En ligne, 09/12 ; test automatique |
+| 10 | La recherche est détournée pour lire la base (injection SQL) | `' OR 1=1 --` ne donne aucun résultat en plus ; les valeurs invalides sont refusées (422) | En ligne, 16/12 ; test automatique |
+| 12 | Les photos sont lues directement sur le disque | `storage` n'est pas accessible (403 ou 404) ; les photos passent par `/Photos/{id}` | En ligne, 16/12 ; test automatique |
+
+## Corrections faites pendant le contrôle
+
+- **Page d'erreur 405 et 413** : elles affichaient la page anglaise par défaut. Elles ont maintenant la présentation de Sharemony.
+- **En-têtes de sécurité** : ajoutés dans `public/.htaccess` avant la version finale.
+
+## Tâche automatique
+
+La tâche quotidienne de 01:00 a tourné le 16 décembre sur le serveur : code de sortie 0, les cinq étapes affichées (locations, demandes, premium, relances, avis).
+
+## Limite connue
+
+Des alertes de sécurité ont été publiées récemment sur des bibliothèques utilisées par l'application (composants Laravel et Symfony, commande `composer audit`). La mise à jour n'a pas été faite avant le rendu, car elle demande des tests et un redéploiement.
+
+**Première action à mener ensuite :** mettre à jour sur une branche, lancer les tests, vérifier le site, puis redéployer.
