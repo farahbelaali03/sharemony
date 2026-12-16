@@ -15,7 +15,12 @@
     var erreurRecherche = document.getElementById('erreur-recherche');
     var erreurDates = document.getElementById('erreur-dates');
     var champPage = document.getElementById('champ-page');
+    var boutonFiltres = document.getElementById('bouton-filtres');
+    var panneauFiltres = document.getElementById('panneau-filtres');
+    var fermerFiltres = document.getElementById('fermer-filtres');
+    var badgeFiltres = document.getElementById('badge-filtres');
     var minuteur = null;
+    var requeteEnCours = null;
 
     function el(balise, classe, texte) {
         var noeud = document.createElement(balise);
@@ -32,11 +37,55 @@
         return Number(nombre).toLocaleString('fr-FR', { maximumFractionDigits: 0 });
     }
 
-    function noteTexte(note) {
-        return note === null ? 'Pas encore noté' : '★ ' + Number(note).toFixed(1).replace('.', ',');
+    function noteCourte(note) {
+        return note === null ? null : '★ ' + Number(note).toFixed(1).replace('.', ',');
     }
 
-    // Contrôle côté navigateur (confort) : la validation du serveur reste la référence (RG-04).
+    // Squelettes de chargement animés à la place de « Chargement… »
+    function afficherSquelettes() {
+        liste.textContent = '';
+        for (var i = 0; i < 4; i++) {
+            var carte = el('div', 'resultat resultat-squelette');
+            carte.appendChild(el('div', 'squelette-bloc squelette-photo'));
+            var corps = el('div', 'resultat-corps');
+            corps.appendChild(el('div', 'squelette-bloc squelette-ligne-grande'));
+            corps.appendChild(el('div', 'squelette-bloc squelette-ligne-moyenne'));
+            corps.appendChild(el('div', 'squelette-bloc squelette-ligne-petite'));
+            carte.appendChild(corps);
+            liste.appendChild(carte);
+        }
+    }
+
+    // Met à jour le compteur sur le bouton « Filtres (n) » sur téléphone
+    function majCompteurFiltres() {
+        if (!badgeFiltres) {
+            return;
+        }
+        var nb = 0;
+        if (formulaire.elements.prixMin && formulaire.elements.prixMin.value !== '') nb++;
+        if (formulaire.elements.prixMax && formulaire.elements.prixMax.value !== '') nb++;
+        if (formulaire.elements.notePartenaireMin && formulaire.elements.notePartenaireMin.value !== '') nb++;
+        if (formulaire.elements.noteObjetMin && formulaire.elements.noteObjetMin.value !== '') nb++;
+        if (formulaire.elements.livraison && formulaire.elements.livraison.checked) nb++;
+        if (formulaire.elements.tri && formulaire.elements.tri.value !== 'prix_asc') nb++;
+
+        badgeFiltres.textContent = nb > 0 ? '(' + nb + ')' : '';
+    }
+
+    // Tiroir de filtres sur téléphone
+    if (boutonFiltres && panneauFiltres) {
+        boutonFiltres.addEventListener('click', function () {
+            var ouvert = panneauFiltres.classList.toggle('ouvert');
+            boutonFiltres.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+        });
+        if (fermerFiltres) {
+            fermerFiltres.addEventListener('click', function () {
+                panneauFiltres.classList.remove('ouvert');
+                boutonFiltres.setAttribute('aria-expanded', 'false');
+            });
+        }
+    }
+
     function validerDates() {
         var debut = formulaire.elements.debut.value;
         var fin = formulaire.elements.fin.value;
@@ -65,8 +114,9 @@
         return recherche;
     }
 
+    // Ligne de résultat condensée : Premium, Titre, « Ville · Propriétaire ★ 5,0 · Livraison », Prix.
     function carte(objet) {
-        var lien = el('a', 'resultat');
+        var lien = el('a', 'resultat carte-objet');
         lien.href = objet.lien;
 
         var photo = el('div', 'resultat-photo');
@@ -81,19 +131,25 @@
         }
         lien.appendChild(photo);
 
-        // Colonne centrale : premium, titre, état de l'objet, ville, propriétaire (maquette 02).
         var corps = el('div', 'resultat-corps');
         if (objet.premium) {
             corps.appendChild(el('span', 'resultat-meta', '★ Premium'));
         }
         corps.appendChild(el('h3', 'resultat-titre', objet.titre));
-        corps.appendChild(el('p', 'resultat-ligne',
-            noteTexte(objet.noteObjet) + (objet.noteObjet !== null ? ' état de l\u2019objet' : '')));
-        corps.appendChild(el('p', 'resultat-ligne muet', objet.ville));
-        corps.appendChild(el('p', 'resultat-ligne', objet.surnom + ' ' + noteTexte(objet.notePartenaire)));
-        if (objet.livraison) {
-            corps.appendChild(el('p', 'resultat-ligne muet', 'Livraison possible'));
+
+        var infos = [objet.ville];
+        if (objet.surnom) {
+            var notePart = noteCourte(objet.notePartenaire);
+            infos.push(objet.surnom + (notePart ? ' ' + notePart : ''));
         }
+        var noteObj = noteCourte(objet.noteObjet);
+        if (noteObj) {
+            infos.push('Objet ' + noteObj);
+        }
+        if (objet.livraison) {
+            infos.push('Livraison');
+        }
+        corps.appendChild(el('p', 'resultat-ligne muet', infos.join(' · ')));
         lien.appendChild(corps);
 
         var prix = el('div', 'resultat-prix');
@@ -142,8 +198,21 @@
         erreurRecherche.textContent = '';
 
         if (donnees.total === 0) {
-            compteur.textContent = '';
-            liste.appendChild(el('p', 'muet', 'Aucun objet disponible sur cette période.'));
+            compteur.textContent = '0 instrument trouvé';
+            var vide = el('div', 'etat-vide');
+            vide.appendChild(el('p', 'muet', 'Aucun instrument ne correspond à ces critères pour le moment.'));
+            var reset = el('button', 'bouton bouton-petit', 'Réinitialiser les filtres');
+            reset.type = 'button';
+            reset.addEventListener('click', function () {
+                formulaire.reset();
+                if (formulaire.elements.ville) {
+                    formulaire.elements.ville.value = '';
+                }
+                champPage.value = 1;
+                charger();
+            });
+            vide.appendChild(reset);
+            liste.appendChild(vide);
         } else {
             compteur.textContent = donnees.total + (donnees.total > 1 ? ' instruments disponibles' : ' instrument disponible')
                 + (formulaire.elements.debut.value ? ' sur toute la période' : '');
@@ -157,30 +226,48 @@
     }
 
     function charger() {
+        majCompteurFiltres();
+
         if (!validerDates()) {
             return;
         }
+
+        // Annule toute requête encore en cours pour éviter l'empilement et les erreurs 429
+        if (requeteEnCours) {
+            requeteEnCours.abort();
+        }
+
+        afficherSquelettes();
 
         var recherche = parametres();
         window.history.replaceState(null, '', formulaire.getAttribute('action') + '?' + recherche.toString());
 
         var requete = new XMLHttpRequest();
+        requeteEnCours = requete;
         requete.open('GET', formulaire.dataset.urlFiltrer + '?' + recherche.toString());
         requete.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
         requete.setRequestHeader('Accept', 'application/json');
 
         requete.onload = function () {
+            requeteEnCours = null;
             if (requete.status === 200) {
                 afficher(JSON.parse(requete.responseText));
             } else if (requete.status === 422) {
+                liste.textContent = '';
                 var reponse = JSON.parse(requete.responseText);
                 var premiere = Object.keys(reponse.errors || {})[0];
                 erreurDates.textContent = premiere ? reponse.errors[premiere][0] : 'Recherche invalide.';
+            } else if (requete.status === 429) {
+                liste.textContent = '';
+                erreurRecherche.textContent = 'Trop de recherches rapides. Patientez quelques secondes avant de réessayer.';
             } else {
+                liste.textContent = '';
                 erreurRecherche.textContent = 'Une erreur est survenue. Réessayez dans un instant.';
             }
         };
         requete.onerror = function () {
+            requeteEnCours = null;
+            liste.textContent = '';
             erreurRecherche.textContent = 'Connexion impossible. Réessayez dans un instant.';
         };
         requete.send();
@@ -189,6 +276,9 @@
     formulaire.addEventListener('submit', function (evenement) {
         evenement.preventDefault();
         champPage.value = 1;
+        if (panneauFiltres) {
+            panneauFiltres.classList.remove('ouvert');
+        }
         charger();
     });
 
@@ -196,12 +286,13 @@
         champPage.value = 1;
         charger();
     });
+
     formulaire.elements.ville.addEventListener('input', function () {
         window.clearTimeout(minuteur);
         minuteur = window.setTimeout(function () {
             champPage.value = 1;
             charger();
-        }, 400);
+        }, 550);
     });
 
     charger();

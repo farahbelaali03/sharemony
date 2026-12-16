@@ -9,9 +9,6 @@
 @php
     // « Votre violoncelle en première page. » : premier mot du titre de l'annonce
     $instrument = mb_strtolower(explode(' ', trim($objet->titre))[0]);
-
-    // RG-12 : on compte à partir d'aujourd'hui, ou de la fin du premium en cours
-    $depart = $enCours ? $enCours->date_fin : today();
 @endphp
 
 @section('contenu')
@@ -37,6 +34,9 @@
                 <p class="muet petit">Déjà premium jusqu'au {{ $enCours->date_fin->format('d/m/Y') }} : la durée choisie s'ajoute à cette date.</p>
             @endif
 
+            @if ($demande)
+                <p class="offre-lancement">Votre demande de {{ $demande->duree_jours }} jours, envoyée le {{ $demande->date_demande->format('d/m/Y') }}, est en attente de validation par l'administration.</p>
+            @else
             <form method="POST" action="{{ url('/Objets/premium/'.$objet->id) }}">
                 @csrf
 
@@ -44,15 +44,18 @@
                     @foreach ([7, 15, 30] as $jours)
                         <label class="duree">
                             <span class="duree-jours">{{ $jours }} jours</span>
-                            <span class="muet petit">jusqu'au {{ $depart->copy()->addDays($jours)->format('d/m/Y') }}</span>
+                            {{-- prix prévu (business model), offert pendant le lancement --}}
+                            <span class="duree-prix"><s>{{ [7 => 29, 15 => 49, 30 => 89][$jours] }} DH</s> Offert</span>
                             <input type="radio" name="duree" value="{{ $jours }}" @checked(old('duree', 15) == $jours)>
                         </label>
                     @endforeach
                 </div>
                 @error('duree') <p class="message-erreur">{{ $message }}</p> @enderror
+                <p class="offre-lancement">Offre de lancement : le premium est gratuit et aucun paiement n'est demandé (le paiement en ligne arrive bientôt). Votre demande est validée par l'administration et le premium démarre à sa validation.</p>
 
-                <button type="submit" class="btn btn-or btn-large" id="bouton-activer">Activer le premium</button>
+                <button type="submit" class="btn btn-or btn-large" id="bouton-activer">Envoyer la demande</button>
             </form>
+            @endif
         </div>
     </div>
 </div>

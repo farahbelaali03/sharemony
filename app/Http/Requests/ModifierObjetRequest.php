@@ -5,20 +5,24 @@ namespace App\Http\Requests;
 // mêmes règles que l'ajout, avec deux différences pour la modification
 class ModifierObjetRequest extends AjouterObjetRequest
 {
-    // seul le propriétaire de l'annonce peut la modifier
+    // seulement le propriétaire, et pas si l'annonce est retirée par l'administration
     public function authorize(): bool
     {
-        // seulement le propriétaire, et pas si l'annonce est retirée par l'administration
-        return $this->user() !== null && $this->route('objet')->id_partenaire == $this->user()->id
-            && $this->route('objet')->statut !== 'retiree';
+        $objet = $this->route('objet');
+
+        return $this->user() !== null && $objet->id_partenaire == $this->user()->id
+            && $objet->statut !== 'retiree';
     }
 
     public function rules(): array
     {
         $regles = parent::rules();
 
-        // les photos sont facultatives : sans nouvelle photo, on garde les anciennes
+        // les photos sont facultatives : les nouvelles s'ajoutent aux anciennes
         $regles['photos'] = ['nullable', 'array', 'max:5'];
+        // numéros des anciennes photos retirées avec le bouton ×
+        $regles['photos_supprimees'] = ['nullable', 'array'];
+        $regles['photos_supprimees.*'] = ['integer'];
 
         // la date de début peut déjà être passée pour une annonce en ligne
         $regles['date_debut_dispo'] = ['required', 'date'];
@@ -26,9 +30,27 @@ class ModifierObjetRequest extends AjouterObjetRequest
         return $regles;
     }
 
-    // la nouvelle période doit contenir les réservations en attente ou confirmées (RG-03)
     public function withValidator($validateur): void
     {
+        // RG-02 : après la modification, l'annonce garde entre 1 et 5 photos
+        $validateur->after(function ($v) {
+            if ($v->errors()->isNotEmpty()) {
+                return;
+            }
+
+            $objet = $this->route('objet');
+            $retirees = $objet->photos()->whereIn('id', $this->input('photos_supprimees', []))->count();
+            $total = $objet->photos()->count() - $retirees + count($this->file('photos', []));
+
+            // (on vérifie le minimum seulement si des photos ont été retirées)
+            if ($total < 1 && $retirees > 0) {
+                $v->errors()->add('photos', 'Gardez ou ajoutez au moins une photo.');
+            } elseif ($total > 5) {
+                $v->errors()->add('photos', 'Vous pouvez avoir 5 photos au maximum.');
+            }
+        });
+
+        // la nouvelle période doit contenir les réservations en attente ou confirmées (RG-03)
         $validateur->after(function ($v) {
             if ($v->errors()->isNotEmpty()) {
                 return;

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AbonnementsController;
 use App\Http\Controllers\AccueilController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AvisController;
@@ -11,11 +12,11 @@ use App\Http\Controllers\NotificationsController;
 use App\Http\Controllers\ObjetsController;
 use App\Http\Controllers\PhotosController;
 use App\Http\Controllers\PremiumController;
+use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\RechercheController;
 use App\Http\Controllers\ReservationsController;
 use App\Http\Controllers\UtilisateursController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ProfilController;
 
 // --- Consultation et recherche (Souraya) ---
 Route::get('/', [AccueilController::class, 'index'])->name('accueil');
@@ -54,7 +55,7 @@ Route::middleware('guest')->group(function () {
 Route::post('/Utilisateurs/deconnexion', [UtilisateursController::class, 'deconnexion'])
     ->middleware('auth')
     ->name('logout');
-    
+
 // --- Profil (Souraya, EF-05) ---
 Route::middleware('auth')->group(function () {
     Route::get('/Utilisateurs/profil', [ProfilController::class, 'afficher'])->name('profil');
@@ -89,7 +90,7 @@ Route::middleware(['auth', 'role:membre'])->group(function () {
     Route::post('/Objets/archiver/{objet}', [ObjetsController::class, 'archiver'])->name('objets.archiver');
     Route::post('/Objets/republier/{objet}', [ObjetsController::class, 'republier'])->name('objets.republier');
     Route::get('/Objets/premium/{objet}', [PremiumController::class, 'afficher'])->name('objets.premium');
-    Route::post('/Objets/premium/{objet}', [PremiumController::class, 'activer']);
+    Route::post('/Objets/premium/{objet}', [PremiumController::class, 'demander']);
 });
 
 Route::get('/Photos/{photo}', [PhotosController::class, 'afficher'])->name('photos.afficher');
@@ -107,7 +108,13 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/Admin/utilisateurs/activer/{utilisateur}', [AdminController::class, 'activer']);
 
     Route::get('/Admin/objets', [AdminController::class, 'objets'])->name('admin.objets');
+    Route::post('/Admin/objets/valider/{objet}', [AdminController::class, 'validerObjet']);
+    Route::post('/Admin/objets/refuser/{objet}', [AdminController::class, 'refuserObjet']);
     Route::post('/Admin/objets/retirer/{objet}', [AdminController::class, 'retirer']);
+
+    Route::get('/Admin/premium', [AdminController::class, 'premium'])->name('admin.premium');
+    Route::post('/Admin/premium/accepter/{demande}', [AdminController::class, 'accepterPremium']);
+    Route::post('/Admin/premium/refuser/{demande}', [AdminController::class, 'refuserPremium']);
 });
 
 // --- Notifications (Chaimaa) ---
@@ -125,6 +132,14 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'role:membre'])->group(function () {
     Route::get('/Avis/evaluer/{reservation}', [AvisController::class, 'afficher'])->name('avis.evaluer');
     Route::post('/Avis/evaluer/{reservation}', [AvisController::class, 'enregistrer']);
+});
+
+// --- Alertes (Chaimaa, EF-19) ---
+Route::middleware(['auth', 'role:membre'])->group(function () {
+    Route::get('/Abonnements', [AbonnementsController::class, 'index'])->name('abonnements.index');
+    Route::post('/Abonnements', [AbonnementsController::class, 'ajouter']);
+    Route::post('/Abonnements/supprimer/{abonnement}', [AbonnementsController::class, 'supprimer'])
+        ->name('abonnements.supprimer');
 });
 
 // --- Messagerie (Chaimaa) ---

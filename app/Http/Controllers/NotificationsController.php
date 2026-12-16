@@ -27,7 +27,7 @@ class NotificationsController extends Controller
         return view('notifications.index', compact('notifications', 'nonLues', 'nbNonLues', 'dernierId'));
     }
 
-    // Appel AJAX toutes les 20 s (public/js/notifications.js) : nombre de non lues pour la cloche.
+    // Appel AJAX toutes les 10 s (public/js/notifications.js) : nombre de non lues pour la cloche.
     public function nonLues(Request $request)
     {
         return response()->json([

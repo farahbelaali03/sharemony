@@ -101,6 +101,7 @@ class TacheQuotidienne extends Command
         $reservations = Reservation::with('objet.partenaire', 'client', 'avis')
             ->where('statut', 'terminee')
             ->where('nb_relances', '<', 2)
+            ->whereDate('date_fin', '>', today()->subDays(Avis::DELAI_JOURS)) // après 7 jours on ne relance plus
             ->get();
 
         $envoyees = 0;
@@ -124,7 +125,9 @@ class TacheQuotidienne extends Command
                 }
             }
 
-            $reservation->nb_relances = $reservation->nb_relances + 1;
+            // nombre de relances dues à ce jour (1 à J+3, 2 à J+6), et non +1 : si la tâche a manqué
+            // des nuits et repart à J+6, un second lancement le même jour ne relance pas encore (B-09)
+            $reservation->nb_relances = $jours >= 6 ? 2 : 1;
             $reservation->save();
         }
 

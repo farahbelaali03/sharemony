@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AjouterObjetRequest;
 use App\Http\Requests\ModifierObjetRequest;
-use App\Models\Avis;
 use App\Models\Categorie;
 use App\Models\Objet;
+use App\Services\Agent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -22,11 +22,13 @@ class ObjetsController extends Controller
     }
 
     // EF-06, RG-02 : enregistrer l'annonce et ses photos (1 à 5) dans une transaction
+    // (elle reste en attente jusqu'à la validation par l'administration)
     public function ajouter(AjouterObjetRequest $request)
     {
         $objet = DB::transaction(function () use ($request) {
             $objet = new Objet;
             $objet->id_partenaire = $request->user()->id;
+            $objet->statut = 'en_attente';
             $this->remplir($objet, $request);
             $objet->save();
 
@@ -36,7 +38,7 @@ class ObjetsController extends Controller
         });
 
         return redirect('/Objets/mesAnnonces')
-            ->with('succes', 'Votre annonce « '.$objet->titre.' » est publiée.');
+            ->with('succes', 'Votre annonce « '.$objet->titre.' » est envoyée. Elle sera en ligne dès sa validation par l\'administration.');
     }
 
     // EF-07 : même formulaire que l'ajout, déjà rempli avec l'annonce
@@ -51,56 +53,69 @@ class ObjetsController extends Controller
         return view('objets.ajouter', ['categories' => $categories, 'objet' => $objet->load('photos')]);
     }
 
-    // EF-07 : enregistrer les modifications (les photos changent seulement si on en choisit de nouvelles)
+    // EF-07 : enregistrer les modifications (on retire ou on ajoute les photos une par une)
     public function modifier(ModifierObjetRequest $request, Objet $objet)
     {
-        abort_if($objet->statut === 'retiree', 403);
+        $modifiee = false;
 
-        DB::transaction(function () use ($request, $objet) {
+        // une annonce refusée et corrigée repasse en validation
+        $renvoyee = $objet->statut === 'refusee';
+        if ($renvoyee) {
+            $objet->statut = 'en_attente';
+        }
+
+        DB::transaction(function () use ($request, $objet, &$modifiee) {
             $this->remplir($objet, $request);
+            $modifiee = $objet->isDirty();
             $objet->save();
 
+            // photos retirées avec × (seulement celles de cette annonce)
+            $retirees = $objet->photos()->whereIn('id', $request->input('photos_supprimees', []))->get();
+            $modifiee = $modifiee || $retirees->isNotEmpty() || $request->hasFile('photos');
+            foreach ($retirees as $photo) {
+                Storage::delete($photo->chemin);
+                $photo->delete();
+            }
+
+            // les nouvelles photos s'ajoutent à la suite des anciennes
             if ($request->hasFile('photos')) {
-                // les nouvelles photos remplacent les anciennes
-                foreach ($objet->photos as $photo) {
-                    Storage::delete($photo->chemin);
-                    $photo->delete();
-                }
-                $this->enregistrerPhotos($objet, $request->file('photos'));
+                $this->enregistrerPhotos($objet, $request->file('photos'), (int) $objet->photos()->max('ordre'));
             }
         });
 
+        // alertes (EF-23) : seulement si l'annonce a vraiment changé (champ, photo ajoutée ou retirée)
+        if ($modifiee) {
+            app(Agent::class)->notifierAbonnes($objet, nouvelle: false);
+        }
+
         return redirect('/Objets/mesAnnonces')
-            ->with('succes', 'Votre annonce « '.$objet->titre.' » est modifiée.');
+            ->with('succes', 'Votre annonce « '.$objet->titre.' » est '.($renvoyee ? 'corrigée et renvoyée en validation.' : 'modifiée.'));
     }
 
     // EF-07 : annonces du partenaire connecté, onglets « Actives » et « Archivées » (RG-11)
     public function mesAnnonces(Request $request)
     {
         $onglet = $request->query('onglet') === 'archivees' ? 'archivees' : 'actives';
+        // une annonce en attente de validation est rangée avec les actives
+        $actives = ['active', 'en_attente'];
 
         $mesObjets = Objet::where('id_partenaire', auth()->id());
-        $nbActives = (clone $mesObjets)->where('statut', 'active')->count();
-        $nbArchivees = (clone $mesObjets)->where('statut', '!=', 'active')->count();
+        $nbActives = (clone $mesObjets)->whereIn('statut', $actives)->count();
+        $nbArchivees = (clone $mesObjets)->whereNotIn('statut', $actives)->count();
 
         if ($onglet === 'actives') {
-            $mesObjets->where('statut', 'active');
+            $mesObjets->whereIn('statut', $actives);
         } else {
-            $mesObjets->where('statut', '!=', 'active');
+            $mesObjets->whereNotIn('statut', $actives);
         }
 
-        $objets = $mesObjets->with(['photos', 'premiums'])
+        // avecNotes() : même calcul de note que la recherche (note_objet), en une seule requête
+        $objets = $mesObjets->avecNotes()
+            ->with(['photos', 'premiums', 'demandePremiumEnAttente'])
             ->orderByDesc('date_creation')
             ->get();
 
-        // note de chaque objet : moyenne des notes « état » des avis publiés des clients
-        $notes = [];
-        foreach ($objets as $objet) {
-            $notes[$objet->id] = Avis::where('publie', true)
-                ->where('type', 'client_vers_partenaire')
-                ->whereHas('reservation', fn ($q) => $q->where('id_objet', $objet->id))
-                ->avg('note_etat');
-        }
+        $notes = $objets->pluck('note_objet', 'id');
 
         return view('objets.mes-annonces', [
             'objets' => $objets,
@@ -115,6 +130,13 @@ class ObjetsController extends Controller
     public function archiver(Objet $objet)
     {
         abort_if($objet->id_partenaire != auth()->id(), 403);
+
+        // seule une annonce en ligne s'archive (sinon une annonce en attente ou retirée
+        // pourrait revenir en ligne avec « Republier » sans passer par l'administration)
+        if ($objet->statut !== 'active') {
+            return redirect('/Objets/mesAnnonces')
+                ->with('erreur', 'L\'annonce « '.$objet->titre.' » ne peut pas être archivée.');
+        }
 
         // une location confirmée pas encore terminée : on ne peut pas archiver
         $locationEnCours = $objet->reservations()
@@ -162,7 +184,7 @@ class ObjetsController extends Controller
     // champs du formulaire, communs à l'ajout et à la modification
     private function remplir(Objet $objet, AjouterObjetRequest $request): void
     {
-        $donnees = $request->safe()->except(['photos', 'quartier']);
+        $donnees = $request->safe()->except(['photos', 'photos_supprimees', 'quartier']);
         $donnees['livraison_possible'] = $request->boolean('livraison_possible');
         $donnees['frais_livraison'] = $donnees['livraison_possible'] ? ($request->frais_livraison ?? 0) : 0;
 
@@ -173,11 +195,12 @@ class ObjetsController extends Controller
     }
 
     // chaque photo va dans storage/app/private/photos/<id de l'objet>/ avec un nom aléatoire
-    private function enregistrerPhotos(Objet $objet, array $fichiers): void
+    // ($depart = ordre de la dernière photo déjà enregistrée, 0 pour une nouvelle annonce)
+    private function enregistrerPhotos(Objet $objet, array $fichiers, int $depart = 0): void
     {
         foreach (array_values($fichiers) as $numero => $fichier) {
             $chemin = $fichier->store('photos/'.$objet->id);
-            $objet->photos()->create(['chemin' => $chemin, 'ordre' => $numero + 1]);
+            $objet->photos()->create(['chemin' => $chemin, 'ordre' => $depart + $numero + 1]);
         }
     }
 }

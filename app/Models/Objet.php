@@ -53,6 +53,12 @@ class Objet extends Model
         return $this->hasMany(Premium::class, 'id_objet');
     }
 
+    // demande premium pas encore traitée par l'administration (une seule à la fois)
+    public function demandePremiumEnAttente()
+    {
+        return $this->hasOne(DemandePremium::class, 'id_objet')->where('statut', 'en_attente');
+    }
+
     public function reservations()
     {
         return $this->hasMany(Reservation::class, 'id_objet');

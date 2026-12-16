@@ -1,7 +1,8 @@
 /* Messagerie (maquette 17) */
 .messagerie-page { padding-top: 40px; padding-bottom: 40px; }
 .messagerie-page h1 { margin-bottom: 28px; }
-.messagerie { display: grid; grid-template-columns: 384px 1fr; gap: 24px; align-items: start; }
+.messagerie { display: grid; grid-template-columns: 384px minmax(0, 1fr); gap: 24px; align-items: start; }
+.messagerie > * { min-width: 0; } /* sinon un long aperçu élargit la colonne et sort de l'écran (B-04) */
 .petit { font-size: 13px; }
 
 .conversations { display: flex; flex-direction: column; gap: 8px; }
@@ -33,12 +34,15 @@
 .visuellement-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 @media (max-width: 860px) {
-    .messagerie { grid-template-columns: 1fr; }
+    .messagerie { grid-template-columns: minmax(0, 1fr); }
     /* sur téléphone : la liste, ou la conversation ouverte (retour par le menu Messagerie) */
     .messagerie.avec-conversation .conversations { display: none; }
     .messagerie:not(.avec-conversation) .fil { display: none; }
     .fil { max-height: none; min-height: 60vh; }
     .fil-entete { flex-wrap: wrap; padding: 16px; }
+    /* le titre prend la ligne à côté de la photo, le bouton Réserver passe dessous (B-04) */
+    .fil-titre { flex: 1 1 calc(100% - 72px); }
+    .fil-entete .btn { width: 100%; justify-content: center; text-align: center; }
     .fil-messages { padding: 16px; }
     .fil-saisie { padding: 12px 16px; }
     .bulle { max-width: 88%; }

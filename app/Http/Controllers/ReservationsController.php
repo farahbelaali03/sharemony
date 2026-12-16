@@ -43,11 +43,9 @@ class ReservationsController extends Controller
         }
 
         $reservation = DB::transaction(function () use ($request, $objet, $debut, $fin, $livraison, $donnees) {
-
             Objet::whereKey($objet->id)->lockForUpdate()->firstOrFail();
 
             if (Reservation::chevauche($objet->id, $debut, $fin)) {
-
                 throw ValidationException::withMessages([
                     'debut' => 'Objet indisponible sur ces dates.',
                 ]);
@@ -74,7 +72,7 @@ class ReservationsController extends Controller
 
     public function mesReservations(Request $request)
     {
-        $reservations = Reservation::with('objet.partenaire')
+        $reservations = Reservation::with(['objet.partenaire', 'avis'])
             ->where('id_client', $request->user()->id)
             ->orderByDesc('date_debut')
             ->paginate(10);
@@ -84,7 +82,7 @@ class ReservationsController extends Controller
 
     public function demandes(Request $request)
     {
-        $demandes = Reservation::with(['objet', 'client'])
+        $demandes = Reservation::with(['objet', 'client', 'avis'])
             ->whereHas('objet', fn ($q) => $q->where('id_partenaire', $request->user()->id))
             ->orderByRaw("statut = 'en_attente' desc") // les demandes à traiter en premier
             ->orderByDesc('date_debut')
@@ -93,7 +91,7 @@ class ReservationsController extends Controller
         return view('reservations.demandes', compact('demandes'));
     }
 
-        // POST /Reservations/accepter/{reservation} : EF-10, EF-24
+    // POST /Reservations/accepter/{reservation} : EF-10, EF-24
     public function accepter(Reservation $reservation, Agent $agent)
     {
         Gate::authorize('repondre', $reservation);

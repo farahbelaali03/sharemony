@@ -1,5 +1,5 @@
 // Messagerie : la conversation s'ouvre sur le dernier message, puis on demande au serveur
-// les nouveaux messages toutes les 5 secondes (AJAX, même méthode que la cloche, qui reste à 20 s).
+// les nouveaux messages toutes les 5 secondes (AJAX, même méthode que la cloche, qui est à 10 s).
 document.addEventListener('DOMContentLoaded', function () {
     var fil = document.getElementById('fil-messages');
     if (!fil) {

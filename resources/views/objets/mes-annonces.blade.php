@@ -39,12 +39,25 @@
                 <article class="carte-annonce">
                     <div class="photo">
                         @if ($objet->photos->isNotEmpty())
-                            <img src="{{ url('/Photos/'.$objet->photos->first()->id) }}" alt="{{ $objet->titre }}">
+                            {{-- une annonce en ligne s'ouvre au clic (archivée ou retirée : pas de page) --}}
+                            @if ($objet->statut === 'active')
+                                <a href="{{ route('annonces.voir', $objet) }}" style="display: block; height: 100%;">
+                                    <img src="{{ url('/Photos/'.$objet->photos->first()->id) }}" alt="{{ $objet->titre }}">
+                                </a>
+                            @else
+                                <img src="{{ url('/Photos/'.$objet->photos->first()->id) }}" alt="{{ $objet->titre }}">
+                            @endif
                         @endif
                     </div>
                     <div class="infos">
                         <div class="ligne-titre">
-                            <h3>{{ $objet->titre }}</h3>
+                            <h3>
+                                @if ($objet->statut === 'active')
+                                    <a href="{{ route('annonces.voir', $objet) }}" style="color: inherit; text-decoration: none;">{{ $objet->titre }}</a>
+                                @else
+                                    {{ $objet->titre }}
+                                @endif
+                            </h3>
                             @if ($note)
                                 <span class="note"><span class="etoile">★</span> {{ number_format($note, 1, ',', '') }}</span>
                             @endif
@@ -53,6 +66,8 @@
                         <p class="ligne-premium">
                             @if ($premium)
                                 <span class="texte-premium">★ Premium jusqu'au {{ $premium->date_fin->format('d/m/Y') }}</span>
+                            @elseif ($objet->demandePremiumEnAttente)
+                                <span class="muet petit">Demande premium en attente</span>
                             @else
                                 <span class="muet petit">Sans option premium</span>
                             @endif
@@ -60,6 +75,20 @@
 
                         @if ($objet->statut === 'retiree')
                             <p class="petit statut-retiree">Retirée par l'administration</p>
+                        @endif
+
+                        @if ($objet->statut === 'en_attente')
+                            <p class="petit statut-attente">En attente de validation</p>
+                            <div class="boutons">
+                                <a href="{{ url('/Objets/modifier/'.$objet->id) }}" class="btn btn-petit btn-blanc">Modifier</a>
+                            </div>
+                        @endif
+
+                        @if ($objet->statut === 'refusee')
+                            <p class="petit statut-retiree">Refusée par l'administration</p>
+                            <div class="boutons">
+                                <a href="{{ url('/Objets/modifier/'.$objet->id) }}" class="btn btn-petit">Corriger</a>
+                            </div>
                         @endif
 
                         @if ($objet->statut === 'archivee')

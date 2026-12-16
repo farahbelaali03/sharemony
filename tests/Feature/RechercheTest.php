@@ -188,4 +188,64 @@ class RechercheTest extends TestCase
             ->assertRedirect('/')
             ->assertSessionHasErrors('fin');
     }
+
+    // Navigation rapide sur la page d'accueil (ancres #barre-recherche, #familles, #a-la-une) et suggestions de villes.
+    public function test_l_accueil_affiche_les_ancres_de_navigation_rapide(): void
+    {
+        $premium = Objet::factory()->create();
+        DB::table('premium')->insert([
+            'id_objet' => $premium->id,
+            'duree_jours' => 7,
+            'date_debut' => now()->toDateString(),
+            'date_fin' => now()->addDays(7)->toDateString(),
+            'actif' => true,
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('href="#barre-recherche"', false)
+            ->assertSee('href="#familles"', false)
+            ->assertSee('href="#a-la-une"', false)
+            ->assertSee('id="a-la-une"', false)
+            ->assertSee('id="villes-maroc"', false);
+    }
+
+    // Les ancres de l'accueil ne polluent pas le menu des autres pages.
+    public function test_les_ancres_d_accueil_sont_absentes_sur_la_recherche(): void
+    {
+        $this->get('/Recherche')
+            ->assertOk()
+            ->assertDontSee('href="#familles"', false)
+            ->assertDontSee('href="#a-la-une"', false);
+    }
+
+    // Membre connecté : le menu regroupe les liens personnels dans « Mon espace » et masque les ancres d'accueil.
+    public function test_un_membre_connecte_voit_le_menu_espace_sans_ancres_d_accueil(): void
+    {
+        $membre = Utilisateur::factory()->create(['role' => 'membre']);
+
+        $this->actingAs($membre)
+            ->get('/')
+            ->assertOk()
+            ->assertSee('id="bouton-espace"', false)
+            ->assertSee('href="'.url('/Abonnements').'"', false)
+            ->assertDontSee('href="#barre-recherche"', false)
+            ->assertDontSee('href="#familles"', false)
+            ->assertDontSee('href="#a-la-une"', false);
+    }
+
+    // Administrateur connecté : conserve le lien direct vers son profil dans le menu du haut.
+    public function test_un_admin_connecte_voit_le_lien_mon_profil(): void
+    {
+        $admin = Utilisateur::factory()->create(['role' => 'admin']);
+
+        $html = $this->actingAs($admin)
+            ->get('/')
+            ->assertOk()
+            ->getContent();
+
+        $entete = strstr($html, '</header>', true) ?: '';
+        $this->assertStringContainsString('href="'.url('/Admin').'"', $entete);
+        $this->assertStringContainsString('href="'.url('/Utilisateurs/profil').'"', $entete);
+    }
 }

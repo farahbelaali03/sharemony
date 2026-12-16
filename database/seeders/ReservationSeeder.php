@@ -45,8 +45,9 @@ class ReservationSeeder extends Seeder
             [$chaimaa, $annonceA, 5, 7, 'en_attente'],
             [$farah, $annonceSouraya, 3, 4, 'en_attente'],
             [$studio, $annonceA, 14, 15, 'refusee'],
-            // location terminée il y a 2 jours, encore sans avis : formulaire d'évaluation (EF-22)
-            [$chaimaa, $annonceSouraya, -4, -2, 'terminee', false],
+            // location terminée il y a 3 jours, encore sans avis : formulaire d'évaluation (EF-22)
+            // et première relance « Donnez votre avis » à la prochaine tâche quotidienne (EF-25, J+3)
+            [$chaimaa, $annonceSouraya, -5, -3, 'terminee', false],
         ];
 
         foreach ($liste as $ligne) {
@@ -73,7 +74,7 @@ class ReservationSeeder extends Seeder
     // Les deux avis d'une location terminée, publiés (RG-08, RG-09).
     private function ajouterAvis(Reservation $reservation, Utilisateur $client, int $idProprietaire): void
     {
-        Avis::create([
+        $avisClient = Avis::create([
             'id_reservation' => $reservation->id,
             'id_auteur' => $client->id,
             'type' => 'client_vers_partenaire',
@@ -82,6 +83,11 @@ class ReservationSeeder extends Seeder
             'commentaire' => 'Instrument bien réglé et propriétaire très arrangeant.',
             'publie' => true,
         ]);
+
+        // notes par critère de la famille de l'instrument, pour que la fiche annonce affiche des moyennes
+        foreach ($reservation->objet->categorie->criteres as $position => $critere) {
+            $avisClient->notesCriteres()->create(['id_critere' => $critere->id, 'note' => 5 - ($position % 2)]);
+        }
 
         Avis::create([
             'id_reservation' => $reservation->id,

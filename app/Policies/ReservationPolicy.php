@@ -15,7 +15,8 @@ class ReservationPolicy
             && $reservation->statut === 'en_attente'
             && $reservation->date_debut->gte(today());
     }
-        // B3 (RG-07) : seul le client annule, avant la date de début, si la demande n'est pas refusée ou annulée
+
+    // RG-07 : seul le client annule, avant la date de début, si la demande n'est pas refusée ou annulée
     public function annuler(Utilisateur $utilisateur, Reservation $reservation): bool
     {
         return (int) $reservation->id_client === (int) $utilisateur->id

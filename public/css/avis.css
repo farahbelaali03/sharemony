@@ -15,7 +15,7 @@
 /* Étoiles cliquables : boutons radio de 5 à 1, affichés de droite à gauche */
 .etoiles-saisie { display: inline-flex; flex-direction: row-reverse; gap: 4px; }
 .etoiles-saisie input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.etoiles-saisie label { font-size: 30px; line-height: 1; color: var(--lin); cursor: pointer; }
+.etoiles-saisie label { font-size: 30px; line-height: 1; color: var(--taupe); cursor: pointer; } /* étoile vide : contraste 3,5 (B-05) */
 .etoiles-saisie label:hover,
 .etoiles-saisie label:hover ~ label,
 .etoiles-saisie input:checked ~ label { color: var(--laiton); }

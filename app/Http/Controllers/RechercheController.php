@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\RechercheRequest;
 use App\Models\Avis;
 use App\Models\Categorie;
+use App\Models\Critere;
 use App\Models\Objet;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -52,8 +53,9 @@ class RechercheController extends Controller
      */
     public function voir(Request $request, Objet $objet)
     {
-        // RG-11 : une annonce archivée ou retirée n'est plus consultable.
-        abort_unless($objet->statut === 'active', 404);
+        // RG-11 : une annonce archivée ou retirée n'est plus consultable
+        // (une annonce en attente : seulement par l'administrateur, pour la vérifier).
+        abort_unless($objet->statut === 'active' || ($objet->statut === 'en_attente' && $request->user()?->estAdmin()), 404);
         // annonce d'un compte désactivé : plus consultable
         abort_unless($objet->partenaire?->actif, 404);
 
@@ -81,7 +83,10 @@ class RechercheController extends Controller
             ->limit(10)
             ->get();
 
-        return view('recherche.voir', compact('objet', 'periode', 'jours', 'avis'));
+        // Moyenne de chaque critère de la famille, sur les avis publiés.
+        $criteres = Critere::moyennesPourObjet($objet->id);
+
+        return view('recherche.voir', compact('objet', 'periode', 'jours', 'avis', 'criteres'));
     }
 
     private function chercher(array $filtres): LengthAwarePaginator

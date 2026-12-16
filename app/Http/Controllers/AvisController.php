@@ -18,11 +18,13 @@ class AvisController extends Controller
     {
         Gate::authorize('evaluer', [Avis::class, $reservation]);
 
-        $reservation->load(['objet.photos', 'objet.partenaire', 'client']);
+        $reservation->load(['objet.photos', 'objet.partenaire', 'objet.categorie.criteres', 'client']);
         $estClient = (int) $reservation->id_client === (int) $request->user()->id;
         $autre = $estClient ? $reservation->objet->partenaire : $reservation->client;
+        // seul le client note les critères de la famille de l'instrument
+        $criteres = $estClient ? $reservation->objet->categorie->criteres : collect();
 
-        return view('avis.evaluer', compact('reservation', 'estClient', 'autre'));
+        return view('avis.evaluer', compact('reservation', 'estClient', 'autre', 'criteres'));
     }
 
     public function enregistrer(AvisRequest $request, Reservation $reservation, Agent $agent)
@@ -35,7 +37,7 @@ class AvisController extends Controller
 
         try {
             $publies = DB::transaction(function () use ($reservation, $moi, $estClient, $donnees) {
-                Avis::create([
+                $nouvelAvis = Avis::create([
                     'id_reservation' => $reservation->id,
                     'id_auteur' => $moi->id,
                     'type' => $estClient ? 'client_vers_partenaire' : 'partenaire_vers_client',
@@ -44,6 +46,10 @@ class AvisController extends Controller
                     'commentaire' => $donnees['commentaire'] ?? null,
                     'publie' => false,
                 ]);
+
+                foreach ($donnees['criteres'] ?? [] as $idCritere => $note) {
+                    $nouvelAvis->notesCriteres()->create(['id_critere' => $idCritere, 'note' => $note]);
+                }
 
                 // RG-09 : les deux avis deviennent visibles quand le client et le partenaire ont répondu.
                 $avis = Avis::where('id_reservation', $reservation->id)->lockForUpdate()->get();
