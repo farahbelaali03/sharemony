@@ -60,6 +60,7 @@ class ObjetTest extends TestCase
         $reponse->assertRedirect('/Objets/mesAnnonces');
         $objet = Objet::first();
         $this->assertSame($partenaire->id, $objet->id_partenaire);
+        $this->assertSame('en_attente', $objet->statut); // en ligne après validation par l'admin
         $this->assertCount(3, $objet->photos);
         Storage::disk('local')->assertExists($objet->photos->first()->chemin);
     }
@@ -131,14 +132,42 @@ class ObjetTest extends TestCase
         Storage::fake('local');
         $moi = $this->creerUtilisateur('membre');
         $autre = $this->creerUtilisateur('membre');
-        $this->actingAs($moi)->post('/Objets/ajouter', $this->donneesAnnonce(1));
-        $objet = Objet::first();
+        $objet = Objet::factory()->create(['id_partenaire' => $moi->id, 'titre' => 'Guitare acoustique Yamaha']);
 
         $this->actingAs($autre)->post('/Objets/archiver/'.$objet->id)->assertForbidden();
         $this->actingAs($moi)->post('/Objets/archiver/'.$objet->id)->assertRedirect('/Objets/mesAnnonces');
 
         $this->assertSame('archivee', $objet->fresh()->statut);
         $this->actingAs($moi)->get('/Objets/mesAnnonces?onglet=archivees')->assertSee('Guitare acoustique Yamaha');
+    }
+
+    // une annonce en attente (ou retirée) ne s'archive pas : sinon « Republier » la mettrait en ligne sans validation
+    public function test_annonce_en_attente_ne_s_archive_pas(): void
+    {
+        $moi = $this->creerUtilisateur('membre');
+        $objet = Objet::factory()->create(['id_partenaire' => $moi->id, 'statut' => 'en_attente']);
+
+        $this->actingAs($moi)->post('/Objets/archiver/'.$objet->id)->assertSessionHas('erreur');
+
+        $this->assertSame('en_attente', $objet->fresh()->statut);
+    }
+
+    public function test_annonce_refusee_corrigee_repasse_en_validation(): void
+    {
+        $moi = $this->creerUtilisateur('membre');
+        $objet = Objet::factory()->create(['id_partenaire' => $moi->id, 'statut' => 'refusee']);
+        $donnees = $this->donneesAnnonce(0);
+        unset($donnees['photos']);
+
+        $this->actingAs($moi)->get('/Objets/mesAnnonces?onglet=archivees')
+            ->assertSee('Refusée par l\'administration', false)
+            ->assertSee('Corriger');
+        $this->actingAs($moi)->post('/Objets/modifier/'.$objet->id, $donnees)
+            ->assertRedirect('/Objets/mesAnnonces')
+            ->assertSessionHas('succes');
+
+        $this->assertSame('en_attente', $objet->fresh()->statut);
+        $this->actingAs($moi)->get('/Objets/mesAnnonces')->assertSee('En attente de validation');
     }
 
     public function test_modifier_mon_annonce_sans_changer_les_photos(): void

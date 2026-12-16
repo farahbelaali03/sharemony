@@ -1,10 +1,10 @@
-// Le texte du bouton suit la durée choisie : « Activer le premium pour 15 jours »
+// Le texte du bouton suit la durée choisie : « Envoyer la demande pour 15 jours »
 const bouton = document.getElementById('bouton-activer');
 
 function majBouton() {
     const coche = document.querySelector('input[name="duree"]:checked');
     if (coche) {
-        bouton.textContent = 'Activer le premium pour ' + coche.value + ' jours';
+        bouton.textContent = 'Envoyer la demande pour ' + coche.value + ' jours';
     }
 }
 

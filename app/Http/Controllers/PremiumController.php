@@ -21,12 +21,13 @@ class PremiumController extends Controller
 
         return view('objets.premium', [
             'objet' => $objet->load('photos'),
-            'enCours' => $this->premiumEnCours($objet),
+            'enCours' => Premium::enCours($objet),
+            'demande' => $objet->demandePremiumEnAttente,
         ]);
     }
 
-    // EF-08, RG-12 : activer ou prolonger l'option premium
-    public function activer(Request $request, Objet $objet)
+    // EF-08, RG-12 : demander l'option premium (activée ou prolongée quand l'administration l'accepte)
+    public function demander(Request $request, Objet $objet)
     {
         abort_if($objet->id_partenaire != auth()->id(), 403);
 
@@ -42,36 +43,15 @@ class PremiumController extends Controller
             'duree.in' => 'La durée doit être de 7, 15 ou 30 jours.',
         ]);
 
-        $duree = (int) $request->duree;
-        $premium = $this->premiumEnCours($objet);
-
-        if ($premium) {
-            // déjà premium : on ajoute la durée à la date de fin actuelle
-            $premium->date_fin = $premium->date_fin->copy()->addDays($duree);
-            $premium->duree_jours = min(255, $premium->duree_jours + $duree);
-            $premium->save();
-        } else {
-            // pas encore premium : à partir d'aujourd'hui
-            $premium = Premium::create([
-                'id_objet' => $objet->id,
-                'duree_jours' => $duree,
-                'date_debut' => today(),
-                'date_fin' => today()->addDays($duree),
-                'actif' => true,
-            ]);
+        // une seule demande en attente par annonce
+        if ($objet->demandePremiumEnAttente) {
+            return redirect('/Objets/mesAnnonces')
+                ->with('erreur', 'Une demande premium est déjà en attente pour « '.$objet->titre.' ».');
         }
 
-        return redirect('/Objets/mesAnnonces')
-            ->with('succes', 'Premium activé pour « '.$objet->titre.' » jusqu\'au '.$premium->date_fin->format('d/m/Y').'.');
-    }
+        $objet->demandePremiumEnAttente()->create(['duree_jours' => (int) $request->duree]);
 
-    // option premium en cours (date de fin pas encore passée), ou null
-    private function premiumEnCours(Objet $objet): ?Premium
-    {
-        return Premium::where('id_objet', $objet->id)
-            ->where('actif', true)
-            ->whereDate('date_fin', '>=', today())
-            ->orderByDesc('date_fin')
-            ->first();
+        return redirect('/Objets/mesAnnonces')
+            ->with('succes', 'Demande premium envoyée pour « '.$objet->titre.' ». Elle sera activée dès sa validation par l\'administration.');
     }
 }

@@ -27,6 +27,9 @@
 .statut-active { color: var(--vert); }
 .statut-archivee { color: var(--muet); }
 .statut-retiree { color: var(--rouge); }
+.admin-tableau th, .admin-tableau .statut, .admin-tableau .court { white-space: nowrap; }
+.statut-en_attente { color: var(--laiton-fonce); font-weight: 600; }
+.statut-refusee { color: var(--rouge); }
 
 .bouton-danger { border-color: var(--rouge); color: var(--rouge); }
 .bouton-danger:hover { background: #F6E4E0; }

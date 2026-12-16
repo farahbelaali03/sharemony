@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Mail\AlerteAnnonce;
 use App\Models\Abonnement;
 use App\Models\Categorie;
+use App\Models\Notification;
 use App\Models\Objet;
 use App\Models\Utilisateur;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -54,6 +55,15 @@ class AbonnementTest extends TestCase
             'date_fin_dispo' => today()->addMonth()->format('Y-m-d'),
             'ville' => $ville,
         ];
+    }
+
+    // publication par le membre puis validation par l'administrateur (les alertes partent à la validation)
+    private function publierEtValider(Utilisateur $proprietaire, array $annonce): void
+    {
+        $this->actingAs($proprietaire)->post('/Objets/ajouter', $annonce)->assertRedirect('/Objets/mesAnnonces');
+
+        $admin = Utilisateur::factory()->admin()->create();
+        $this->actingAs($admin)->post('/Admin/objets/valider/'.Objet::latest('id')->first()->id);
     }
 
     // --- EF-19 : s'abonner et se désabonner ---
@@ -189,8 +199,7 @@ class AbonnementTest extends TestCase
         $this->abonner($familleSeule, $this->cordes, null);
         $this->abonner($villeSeule, null, 'tétouan');
 
-        $this->actingAs($proprietaire)->post('/Objets/ajouter', $this->annonce($this->cordes, 'Tétouan'))
-            ->assertRedirect('/Objets/mesAnnonces');
+        $this->publierEtValider($proprietaire, $this->annonce($this->cordes, 'Tétouan'));
 
         $objet = Objet::first();
         foreach ([$familleEtVille, $familleSeule, $villeSeule] as $abonne) {
@@ -209,7 +218,7 @@ class AbonnementTest extends TestCase
         $abonne = Utilisateur::factory()->create();
         $this->abonner($abonne, $this->cordes, 'Tetouan');
 
-        $this->actingAs($proprietaire)->post('/Objets/ajouter', $this->annonce($this->cordes, 'Tétouan'));
+        $this->publierEtValider($proprietaire, $this->annonce($this->cordes, 'Tétouan'));
 
         $this->assertDatabaseHas('notification', ['id_utilisateur' => $abonne->id]);
         Mail::assertSent(AlerteAnnonce::class, 1);
@@ -234,10 +243,10 @@ class AbonnementTest extends TestCase
         $this->abonner($autreFamille, $this->percussions, 'Tétouan');
         $this->abonner($autreVille, $this->cordes, 'Martil');
 
-        $this->actingAs($proprietaire)->post('/Objets/ajouter', $this->annonce($this->cordes, 'Tétouan'));
+        $this->publierEtValider($proprietaire, $this->annonce($this->cordes, 'Tétouan'));
 
-        $this->assertDatabaseCount('notification', 0);
-        Mail::assertNothingSent();
+        $this->assertDatabaseCount('notification', 1); // « Annonce validée » pour le propriétaire
+        Mail::assertNotSent(AlerteAnnonce::class);
     }
 
     public function test_modifier_une_annonce_previent_les_abonnes(): void
@@ -301,9 +310,9 @@ class AbonnementTest extends TestCase
         $this->abonner($abonne, $this->cordes, null);
         $this->abonner($abonne, null, 'Tétouan');
 
-        $this->actingAs($proprietaire)->post('/Objets/ajouter', $this->annonce($this->cordes, 'Tétouan'));
+        $this->publierEtValider($proprietaire, $this->annonce($this->cordes, 'Tétouan'));
 
-        $this->assertDatabaseCount('notification', 1);
+        $this->assertSame(1, Notification::where('id_utilisateur', $abonne->id)->count());
         Mail::assertSent(AlerteAnnonce::class, 1);
     }
 
@@ -314,8 +323,21 @@ class AbonnementTest extends TestCase
         $this->abonner($proprietaire, $this->cordes, 'Tétouan');
         $this->abonner($desactive, $this->cordes, 'Tétouan');
 
+        $this->publierEtValider($proprietaire, $this->annonce($this->cordes, 'Tétouan'));
+
+        $this->assertDatabaseCount('notification', 1); // « Annonce validée » pour le propriétaire
+        Mail::assertNotSent(AlerteAnnonce::class);
+    }
+
+    public function test_une_annonce_en_attente_de_validation_ne_previent_personne(): void
+    {
+        $proprietaire = Utilisateur::factory()->create();
+        $abonne = Utilisateur::factory()->create();
+        $this->abonner($abonne, $this->cordes, 'Tétouan');
+
         $this->actingAs($proprietaire)->post('/Objets/ajouter', $this->annonce($this->cordes, 'Tétouan'));
 
+        $this->assertSame('en_attente', Objet::first()->statut);
         $this->assertDatabaseCount('notification', 0);
         Mail::assertNothingSent();
     }
