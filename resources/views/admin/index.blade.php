@@ -22,10 +22,6 @@
             <strong>{{ $nbInactifs }}</strong>
             <span class="muet">{{ $nbInactifs > 1 ? 'comptes désactivés' : 'compte désactivé' }}</span>
         </a>
-        <a href="{{ url('/Admin/objets?statut=en_attente') }}">
-            <strong>{{ $nbEnAttente }}</strong>
-            <span class="muet">{{ $nbEnAttente > 1 ? 'annonces à valider' : 'annonce à valider' }}</span>
-        </a>
         <a href="{{ url('/Admin/premium') }}">
             <strong>{{ $nbDemandesPremium }}</strong>
             <span class="muet">{{ $nbDemandesPremium > 1 ? 'demandes premium' : 'demande premium' }}</span>

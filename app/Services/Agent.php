@@ -4,9 +4,9 @@ namespace App\Services;
 
 use App\Mail\AlerteAnnonce;
 use App\Mail\AnnonceIndisponible;
+use App\Mail\AnnonceRemise;
 use App\Mail\AnnonceRetiree;
 use App\Mail\CodeConnexion;
-use App\Mail\DecisionAnnonce;
 use App\Mail\DecisionPremium;
 use App\Mail\DecisionReservation;
 use App\Mail\EtatCompte;
@@ -132,18 +132,14 @@ class Agent
         }
     }
 
-    // Nouvelle annonce validée ou refusée par l'admin : le propriétaire reçoit la raison du refus
-    public function notifierDecisionAnnonce(Objet $objet, ?string $raison = null): void
+    // Retrait annulé par l'admin : le propriétaire sait que son annonce est de nouveau en ligne
+    public function notifierRemise(Objet $objet): void
     {
-        $validee = $objet->statut === 'active';
-
         $this->notifier(
             $objet->partenaire,
-            $validee
-                ? 'Annonce validée : « '.$objet->titre.' » est maintenant en ligne.'
-                : 'Annonce refusée : « '.$objet->titre.' » n\'est pas validée. Raison : '.$raison,
-            $validee ? '/Annonces/'.$objet->id : '/Objets/modifier/'.$objet->id,
-            new DecisionAnnonce($objet, $raison),
+            'Annonce remise en ligne : « '.$objet->titre.' » est de nouveau visible dans la recherche.',
+            '/Annonces/'.$objet->id,
+            new AnnonceRemise($objet),
         );
     }
 

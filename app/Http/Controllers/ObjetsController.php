@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
 
 class ObjetsController extends Controller
 {
-    // EF-06 : afficher le formulaire « Ajouter une annonce »
+    // EF-06 : afficher le formulaire vide de publication « Ajouter une annonce »
     public function afficherAjout()
     {
         $categories = Categorie::orderBy('nom')->get();
@@ -22,13 +22,13 @@ class ObjetsController extends Controller
     }
 
     // EF-06, RG-02 : enregistrer l'annonce et ses photos (1 à 5) dans une transaction
-    // (elle reste en attente jusqu'à la validation par l'administration)
+    // (elle est en ligne tout de suite)
     public function ajouter(AjouterObjetRequest $request)
     {
         $objet = DB::transaction(function () use ($request) {
             $objet = new Objet;
             $objet->id_partenaire = $request->user()->id;
-            $objet->statut = 'en_attente';
+            $objet->statut = 'active';
             $this->remplir($objet, $request);
             $objet->save();
 
@@ -37,8 +37,11 @@ class ObjetsController extends Controller
             return $objet;
         });
 
+        // alertes (EF-23) : on prévient les membres abonnés à cette famille ou à cette ville
+        app(Agent::class)->notifierAbonnes($objet, nouvelle: true);
+
         return redirect('/Objets/mesAnnonces')
-            ->with('succes', 'Votre annonce « '.$objet->titre.' » est envoyée. Elle sera en ligne dès sa validation par l\'administration.');
+            ->with('succes', 'Votre annonce « '.$objet->titre.' » est en ligne.');
     }
 
     // EF-07 : même formulaire que l'ajout, déjà rempli avec l'annonce
@@ -57,12 +60,6 @@ class ObjetsController extends Controller
     public function modifier(ModifierObjetRequest $request, Objet $objet)
     {
         $modifiee = false;
-
-        // une annonce refusée et corrigée repasse en validation
-        $renvoyee = $objet->statut === 'refusee';
-        if ($renvoyee) {
-            $objet->statut = 'en_attente';
-        }
 
         DB::transaction(function () use ($request, $objet, &$modifiee) {
             $this->remplir($objet, $request);
@@ -89,24 +86,22 @@ class ObjetsController extends Controller
         }
 
         return redirect('/Objets/mesAnnonces')
-            ->with('succes', 'Votre annonce « '.$objet->titre.' » est '.($renvoyee ? 'corrigée et renvoyée en validation.' : 'modifiée.'));
+            ->with('succes', 'Votre annonce « '.$objet->titre.' » est modifiée.');
     }
 
     // EF-07 : annonces du partenaire connecté, onglets « Actives » et « Archivées » (RG-11)
     public function mesAnnonces(Request $request)
     {
         $onglet = $request->query('onglet') === 'archivees' ? 'archivees' : 'actives';
-        // une annonce en attente de validation est rangée avec les actives
-        $actives = ['active', 'en_attente'];
 
         $mesObjets = Objet::where('id_partenaire', auth()->id());
-        $nbActives = (clone $mesObjets)->whereIn('statut', $actives)->count();
-        $nbArchivees = (clone $mesObjets)->whereNotIn('statut', $actives)->count();
+        $nbActives = (clone $mesObjets)->where('statut', 'active')->count();
+        $nbArchivees = (clone $mesObjets)->where('statut', '!=', 'active')->count();
 
         if ($onglet === 'actives') {
-            $mesObjets->whereIn('statut', $actives);
+            $mesObjets->where('statut', 'active');
         } else {
-            $mesObjets->whereNotIn('statut', $actives);
+            $mesObjets->where('statut', '!=', 'active');
         }
 
         // avecNotes() : même calcul de note que la recherche (note_objet), en une seule requête
@@ -131,8 +126,8 @@ class ObjetsController extends Controller
     {
         abort_if($objet->id_partenaire != auth()->id(), 403);
 
-        // seule une annonce en ligne s'archive (sinon une annonce en attente ou retirée
-        // pourrait revenir en ligne avec « Republier » sans passer par l'administration)
+        // seule une annonce en ligne s'archive (sinon une annonce retirée par
+        // l'administration pourrait revenir en ligne avec « Republier »)
         if ($objet->statut !== 'active') {
             return redirect('/Objets/mesAnnonces')
                 ->with('erreur', 'L\'annonce « '.$objet->titre.' » ne peut pas être archivée.');
