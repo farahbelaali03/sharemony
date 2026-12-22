@@ -23,7 +23,6 @@ class AdminController extends Controller
             'nbAnnonces' => Objet::where('statut', 'active')->count(),
             'nbRetirees' => Objet::where('statut', 'retiree')->count(),
             'nbCategories' => Categorie::count(),
-            'nbEnAttente' => Objet::where('statut', 'en_attente')->count(),
             'nbDemandesPremium' => DemandePremium::where('statut', 'en_attente')->count(),
         ]);
     }
@@ -109,14 +108,13 @@ class AdminController extends Controller
     public function objets(Request $request)
     {
         $titre = trim((string) $request->query('titre'));
-        $statut = in_array($request->query('statut'), ['en_attente', 'active', 'refusee', 'archivee', 'retiree'], true)
+        $statut = in_array($request->query('statut'), ['active', 'archivee', 'retiree'], true)
             ? $request->query('statut')
             : null;
 
         $objets = Objet::with(['partenaire', 'categorie'])
             ->when($titre !== '', fn ($q) => $q->where('titre', 'like', '%'.$titre.'%'))
             ->when($statut, fn ($q) => $q->where('statut', $statut))
-            ->orderByRaw("statut = 'en_attente' desc") // les annonces à valider en premier
             ->orderByDesc('date_creation')
             ->paginate(20)
             ->withQueryString();
@@ -124,47 +122,13 @@ class AdminController extends Controller
         return view('admin.objets', ['objets' => $objets, 'titre' => $titre, 'statut' => $statut]);
     }
 
-    // valider une nouvelle annonce : elle passe en ligne et les abonnés sont prévenus (EF-23)
-    public function validerObjet(Objet $objet)
-    {
-        if ($objet->statut !== 'en_attente') {
-            return back()->with('erreur', 'Cette annonce n\'est pas en attente de validation.');
-        }
-
-        $objet->statut = 'active';
-        $objet->save();
-
-        $agent = app(Agent::class);
-        $agent->notifierDecisionAnnonce($objet);
-        $agent->notifierAbonnes($objet, nouvelle: true);
-
-        return back()->with('succes', 'Annonce « '.$objet->titre.' » validée et mise en ligne.');
-    }
-
-    // refuser une nouvelle annonce : le propriétaire reçoit la raison et peut la corriger
-    public function refuserObjet(Request $request, Objet $objet)
-    {
-        $this->exigerRaison($request, 'du refus');
-
-        if ($objet->statut !== 'en_attente') {
-            return back()->with('erreur', 'Cette annonce n\'est pas en attente de validation.');
-        }
-
-        $objet->statut = 'refusee';
-        $objet->save();
-
-        app(Agent::class)->notifierDecisionAnnonce($objet, $request->raison);
-
-        return back()->with('succes', 'Annonce « '.$objet->titre.' » refusée.');
-    }
-
     // retirer une annonce qui ne respecte pas les règles du site
     public function retirer(Request $request, Objet $objet)
     {
         $this->exigerRaison($request, 'du retrait');
 
-        if ($objet->statut === 'retiree') {
-            return back()->with('erreur', 'Cette annonce est déjà retirée.');
+        if ($objet->statut !== 'active') {
+            return back()->with('erreur', 'Cette annonce n\'est pas en ligne.');
         }
 
         // clients à prévenir, lus avant de changer les statuts
@@ -189,6 +153,27 @@ class AdminController extends Controller
         app(Agent::class)->notifierRetrait($objet, $request->raison, $demandes, $aVenir);
 
         return back()->with('succes', 'Annonce « '.$objet->titre.' » retirée.');
+    }
+
+    // annuler un retrait : l'annonce revient en ligne et le propriétaire est prévenu
+    // (les réservations déjà annulées et le premium arrêté ne reviennent pas)
+    public function remettre(Objet $objet)
+    {
+        if ($objet->statut !== 'retiree') {
+            return back()->with('erreur', 'Cette annonce n\'est pas retirée.');
+        }
+
+        // les annonces d'un compte désactivé ne sont pas visibles
+        if (! $objet->partenaire->actif) {
+            return back()->with('erreur', 'Le compte du propriétaire est désactivé : réactivez-le d\'abord.');
+        }
+
+        $objet->statut = 'active';
+        $objet->save();
+
+        app(Agent::class)->notifierRemise($objet);
+
+        return back()->with('succes', 'Annonce « '.$objet->titre.' » remise en ligne.');
     }
 
     // ---------- Demandes premium ----------
