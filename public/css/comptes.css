@@ -39,3 +39,113 @@
     .p32 { padding: 20px; }
     .p24 { padding: 18px; }
 }
+
+/* ===== ÉDITION ROYALE — Comptes (Connexion, Inscription, Mot de passe) ===== */
+
+/* Tout tient sur 1 seul écran (header + carte + footer) */
+main:has(form[action*="/Utilisateurs/connexion"]),
+main:has(form[action*="/Utilisateurs/inscription"]),
+main:has(form[action*="/Utilisateurs/motDePasseOublie"]) {
+    min-height: calc(100vh - var(--entete) - 110px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 16px;
+}
+
+/* Carte parchemin & or, plus compacte */
+.card {
+    background: #FFFBF6 !important;
+    border: 1px solid rgba(197, 160, 89, 0.5) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 16px 40px rgba(44, 15, 18, 0.10) !important;
+    padding: 20px 30px !important;
+    margin: 0 auto !important;
+    width: 100%;
+}
+
+.card h1 {
+    font-family: var(--police-logo) !important;
+    color: #2C0F12 !important;
+    font-size: 2.1rem !important;
+    text-align: center;
+    margin: 0 0 16px !important;
+}
+
+/* Champs de saisie plus compacts et dorés au focus */
+.card .f {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+.card .f label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #6F5D4B;
+}
+
+.card .in {
+    height: 42px;
+    padding: 8px 14px;
+    border: 1px solid #C4B199;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #2C0F12;
+    font-size: 0.95rem;
+    transition: border-color 200ms, box-shadow 200ms;
+}
+
+.card .in:focus {
+    outline: none;
+    border-color: #C5A059;
+    box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.22);
+}
+
+/* Bouton principal Bordeaux Velours & Or */
+.card .btn.w {
+    width: 100%;
+    height: 44px;
+    margin-top: 6px;
+    border-radius: 999px !important;
+    background: linear-gradient(135deg, #54181F 0%, #2C0F12 100%) !important;
+    color: #F4EBE1 !important;
+    border: 1px solid rgba(197, 160, 89, 0.65) !important;
+    font-weight: 600;
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 200ms, box-shadow 200ms, border-color 200ms;
+}
+
+.card .btn.w:hover {
+    background: linear-gradient(135deg, #6B1E23 0%, #3D1216 100%) !important;
+    border-color: #DFC385 !important;
+    box-shadow: 0 8px 20px rgba(44, 15, 18, 0.22);
+    transform: translateY(-1px);
+}
+
+/* Liens "Mot de passe oublié ?" et "S'inscrire" */
+.card p {
+    text-align: center;
+    font-size: 0.88rem;
+    margin: 8px 0 0 !important;
+    color: #6F5D4B;
+}
+
+.card .lk {
+    color: #4A141A;
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(197, 160, 89, 0.6);
+    padding-bottom: 1px;
+}
+
+.card .lk:hover {
+    color: #9A7634;
+    border-bottom-color: #9A7634;
+}
