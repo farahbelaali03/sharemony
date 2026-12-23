@@ -23,4 +23,13 @@ class ReservationPolicy
             && in_array($reservation->statut, ['en_attente', 'confirmee'], true)
             && $reservation->date_debut->gt(today());
     }
+
+    // le client paie une location acceptée, pas encore payée et pas encore finie
+    public function payer(Utilisateur $utilisateur, Reservation $reservation): bool
+    {
+        return (int) $reservation->id_client === (int) $utilisateur->id
+            && $reservation->statut === 'confirmee'
+            && $reservation->date_fin->gte(today())
+            && $reservation->paiement === null;
+    }
 }

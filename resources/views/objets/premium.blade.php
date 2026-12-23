@@ -34,28 +34,23 @@
                 <p class="muet petit">Déjà premium jusqu'au {{ $enCours->date_fin->format('d/m/Y') }} : la durée choisie s'ajoute à cette date.</p>
             @endif
 
-            @if ($demande)
-                <p class="offre-lancement">Votre demande de {{ $demande->duree_jours }} jours, envoyée le {{ $demande->date_demande->format('d/m/Y') }}, est en attente de validation par l'administration.</p>
-            @else
             <form method="POST" action="{{ url('/Objets/premium/'.$objet->id) }}">
                 @csrf
 
                 <div class="durees">
-                    @foreach ([7, 15, 30] as $jours)
+                    @foreach ($prix as $jours => $montant)
                         <label class="duree">
                             <span class="duree-jours">{{ $jours }} jours</span>
-                            {{-- prix prévu (business model), offert pendant le lancement --}}
-                            <span class="duree-prix"><s>{{ [7 => 29, 15 => 49, 30 => 89][$jours] }} DH</s> Offert</span>
-                            <input type="radio" name="duree" value="{{ $jours }}" @checked(old('duree', 15) == $jours)>
+                            <span class="duree-prix">{{ $montant }} DH</span>
+                            <input type="radio" name="duree" value="{{ $jours }}" data-prix="{{ $montant }}" @checked(old('duree', 15) == $jours)>
                         </label>
                     @endforeach
                 </div>
                 @error('duree') <p class="message-erreur">{{ $message }}</p> @enderror
-                <p class="offre-lancement">Offre de lancement : le premium est gratuit et aucun paiement n'est demandé (le paiement en ligne arrive bientôt). Votre demande est validée par l'administration et le premium démarre à sa validation.</p>
+                <p class="offre-lancement">Paiement sécurisé par carte sur la page de Stripe. Le premium démarre dès que le paiement est confirmé.</p>
 
-                <button type="submit" class="btn btn-or btn-large" id="bouton-activer">Envoyer la demande</button>
+                <button type="submit" class="btn btn-or btn-large" id="bouton-activer">Payer</button>
             </form>
-            @endif
         </div>
     </div>
 </div>

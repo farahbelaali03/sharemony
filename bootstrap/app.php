@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => VerifierRole::class,
         ]);
+
+        // Stripe n'a pas notre jeton CSRF : son message est vérifié par sa signature
+        $middleware->preventRequestForgery(except: ['Stripe/webhook']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

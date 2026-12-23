@@ -7,19 +7,19 @@ use App\Mail\AnnonceIndisponible;
 use App\Mail\AnnonceRemise;
 use App\Mail\AnnonceRetiree;
 use App\Mail\CodeConnexion;
-use App\Mail\DecisionPremium;
 use App\Mail\DecisionReservation;
 use App\Mail\EtatCompte;
+use App\Mail\InfoPaiement;
 use App\Mail\LienMotDePasse;
 use App\Mail\NouveauMessage;
 use App\Mail\NouvelleDemande;
 use App\Mail\RelanceAvis;
 use App\Mail\ReservationAnnulee;
 use App\Models\Abonnement;
-use App\Models\DemandePremium;
 use App\Models\Message;
 use App\Models\Notification;
 use App\Models\Objet;
+use App\Models\Paiement;
 use App\Models\Premium;
 use App\Models\Reservation;
 use App\Models\Utilisateur;
@@ -143,20 +143,40 @@ class Agent
         );
     }
 
-    // Demande premium acceptée (avec le premium activé) ou refusée (avec la raison) par l'admin (EF-08)
-    public function notifierDecisionPremium(DemandePremium $demande, ?Premium $premium = null, ?string $raison = null): void
+    // Paiement confirmé : reçu pour celui qui paie, et le propriétaire est prévenu pour une location
+    public function notifierPaiement(Paiement $paiement, ?Premium $premium = null): void
     {
-        $objet = $demande->objet;
-        $fin = $premium?->date_fin->format('d/m/Y');
+        $titre = $paiement->objet->titre;
+        $montant = number_format((float) $paiement->montant, 2, ',', ' ').' DH';
 
-        $this->notifier(
-            $objet->partenaire,
-            $fin
-                ? 'Premium activé : « '.$objet->titre.' » est en première page jusqu\'au '.$fin.'.'
-                : 'Demande premium refusée : « '.$objet->titre.' ». Raison : '.$raison,
-            '/Objets/mesAnnonces',
-            new DecisionPremium($demande, $fin, $raison),
-        );
+        if ($premium) {
+            $message = 'Premium activé : « '.$titre.' » est en première page jusqu\'au '
+                .$premium->date_fin->format('d/m/Y').' ('.$montant.' payés).';
+            $this->notifier($paiement->utilisateur, $message, '/Objets/mesAnnonces',
+                new InfoPaiement($paiement->utilisateur, 'votre option premium est activée', $message));
+
+            return;
+        }
+
+        $dates = 'du '.$paiement->reservation->date_debut->format('d/m').' au '.$paiement->reservation->date_fin->format('d/m');
+
+        $message = 'Paiement reçu : '.$montant.' pour la location de « '.$titre.' » '.$dates.'.';
+        $this->notifier($paiement->utilisateur, $message, '/Reservations/mesReservations',
+            new InfoPaiement($paiement->utilisateur, 'votre paiement est reçu', $message));
+
+        $proprietaire = $paiement->objet->partenaire;
+        $message = 'Location payée : '.$paiement->utilisateur->surnom.' a payé '.$montant.' pour « '.$titre.' » '.$dates.'.';
+        $this->notifier($proprietaire, $message, '/Reservations/demandes',
+            new InfoPaiement($proprietaire, 'une location est payée', $message));
+    }
+
+    public function notifierRemboursement(Paiement $paiement): void
+    {
+        $message = 'Paiement remboursé : '.number_format((float) $paiement->montant, 2, ',', ' ').' DH pour « '.$paiement->objet->titre.' ».';
+
+        $this->notifier($paiement->utilisateur, $message,
+            $paiement->type === 'premium' ? '/Objets/mesAnnonces' : '/Reservations/mesReservations',
+            new InfoPaiement($paiement->utilisateur, 'votre paiement est remboursé', $message));
     }
 
     // un email qui ne part pas ne doit pas bloquer l'action de l'admin ni faire planter la page

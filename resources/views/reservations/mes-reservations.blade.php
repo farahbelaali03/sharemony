@@ -55,6 +55,18 @@
                     </p>
                 @endif
 
+                {{-- paiement en ligne d'une location acceptée --}}
+                @if ($reservation->paiement)
+                    <p class="muet">Payée en ligne le {{ $reservation->paiement->date_paiement->format('d/m/Y') }}</p>
+                @endif
+                @can('payer', $reservation)
+                    <form method="POST" action="{{ url('/Reservations/payer/'.$reservation->id) }}">
+                        @csrf
+                        <button type="submit" class="btn s">Payer {{ number_format($reservation->prix_total, 0, ',', ' ') }} DH en ligne</button>
+                    </form>
+                    <p class="muet" style="font-size:14px">La caution se règle avec le propriétaire, à la remise de l'instrument.</p>
+                @endcan
+
                 {{-- B3 : annulation par le client avant la date de début (RG-07) --}}
                 @if (in_array($reservation->statut, ['en_attente', 'confirmee'], true) && $reservation->date_debut->gt(today()))
                     <form method="POST" action="{{ url('/Reservations/annuler/'.$reservation->id) }}"

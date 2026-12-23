@@ -38,7 +38,7 @@ class Premium extends Model
             ->first();
     }
 
-    // EF-08, RG-12 : activer l'option premium, ou la prolonger si elle est déjà en cours quand l'admin accepte
+    // EF-08, RG-12 : activer l'option premium, ou la prolonger si elle est déjà en cours quand le paiement est confirmé
     public static function activer(Objet $objet, int $duree): self
     {
         $premium = self::enCours($objet);

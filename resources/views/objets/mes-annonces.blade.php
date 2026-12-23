@@ -66,8 +66,6 @@
                         <p class="ligne-premium">
                             @if ($premium)
                                 <span class="texte-premium">★ Premium jusqu'au {{ $premium->date_fin->format('d/m/Y') }}</span>
-                            @elseif ($objet->demandePremiumEnAttente)
-                                <span class="muet petit">Demande premium en attente</span>
                             @else
                                 <span class="muet petit">Sans option premium</span>
                             @endif
