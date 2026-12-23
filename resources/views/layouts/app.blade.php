@@ -7,31 +7,27 @@
     <title>@hasSection('titre')@yield('titre') · @endif{{ config('app.name', 'Sharemony') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap">
-    <link rel="icon" href="{{ asset('images/logo.svg') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+    <link rel="icon" href="{{ asset('images/logo-royal.webp') }}" type="image/webp">
     <link rel="stylesheet" href="{{ asset('css/sharemony.css') }}">
     @stack('styles')
 </head>
 <body>
 @php
-    // Gabarit commun (maquette D00) : menu allégé pour éviter tout débordement à 100 % / 125 %.
     $utilisateur = auth()->user();
     $role = $utilisateur?->role;
 
-    // Les raccourcis d'ancres d'accueil sont affichés uniquement aux visiteurs non connectés.
     $liensAccueil = (! $utilisateur && request()->is('/')) ? [
-        ['Rechercher vite', '#barre-recherche', ''],
         ['Familles', '#familles', ''],
         ['À la une', '#a-la-une', ''],
     ] : [];
 
-    // Liens regroupés dans le menu déroulant « Mon espace » pour les membres connectés.
     $liensEspaceMembre = [
         ['Mes réservations', '/Reservations/mesReservations', 'Reservations/mes*'],
         ['Mes annonces', '/Objets/mesAnnonces', 'Objets/mesAnnonces*'],
         ['Demandes reçues', '/Reservations/demandes', 'Reservations/demandes*'],
-        ['Messagerie', '/Messages', 'Messages*'], // Chaimaa, EF-20
-        ['Alertes', '/Abonnements', 'Abonnements*'], // Chaimaa, EF-22
+        ['Messagerie', '/Messages', 'Messages*'],
+        ['Alertes', '/Abonnements', 'Abonnements*'],
         ['Mon profil', '/Utilisateurs/profil', 'Utilisateurs/profil*'],
     ];
 
@@ -60,8 +56,8 @@
 <header class="entete">
     <div class="conteneur entete-interieur">
         <a class="logo" href="{{ url('/') }}" aria-label="Sharemony, accueil">
-            <img src="{{ asset('images/logo.svg') }}" alt="" width="25" height="40">
-            <span class="logo-texte">share<span>mony</span></span>
+            <img src="{{ asset('images/logo-royal.webp') }}" alt="Sharemony" width="38" height="38" style="object-fit: contain;">
+            <span class="logo-texte">SHARE<span>MONY</span></span>
         </a>
 
         <button type="button" class="menu-bouton" id="menu-bouton" aria-controls="menu-principal"
@@ -104,12 +100,11 @@
                     <a href="{{ url('/Utilisateurs/connexion') }}">Se connecter</a>
                     <a class="bouton bouton-plein bouton-petit" href="{{ url('/Utilisateurs/inscription') }}">S'inscrire</a>
                 @else
-                    {{-- Cloche des notifications (Chaimaa, EF-21, BA-04) : nombre de notifications non lues --}}
                     @php($nbNonLues = $utilisateur->notifications()->where('lue', false)->count())
                     <a class="icone-lien" id="cloche-notifs" href="{{ url('/Notifications') }}"
                        data-url-non-lues="{{ url('/Notifications/nonLues') }}"
                        aria-label="Notifications{{ $nbNonLues ? ', '.$nbNonLues.' non lue'.($nbNonLues > 1 ? 's' : '') : '' }}">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
                         @if ($nbNonLues)<span class="pastille" aria-hidden="true">{{ $nbNonLues > 9 ? '9+' : $nbNonLues }}</span>@endif
                     </a>
                     @if ($peutPublier)
@@ -141,8 +136,9 @@
 </main>
 
 <footer class="pied">
+    <div class="conteneur pied-ornement" aria-hidden="true"><span></span><small>◆</small><span></span></div>
     <div class="conteneur pied-interieur">
-        <span>Chaque instrument mérite d'être joué.</span>
+        <span class="pied-devise">Chaque instrument mérite d'être joué.</span>
         <span class="pied-liens">
             <a href="{{ url('/Recherche') }}">Rechercher</a>
             @if ($utilisateur?->estAdmin())
@@ -150,9 +146,9 @@
             @else
                 <a href="{{ url('/Objets/ajouter') }}">Proposer un instrument</a>
             @endif
-            <a href="{{ asset('CREDITS-PHOTOS.txt') }}">Crédits photos</a>
+            <a href="{{ url('/credits') }}">Guide & mentions</a>
         </span>
-        <span>© 2026 · Sharemony</span>
+        <span class="pied-copy">© 2026 · SHAREMONY</span>
     </div>
 </footer>
 
