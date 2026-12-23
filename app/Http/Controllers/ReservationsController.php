@@ -75,7 +75,7 @@ class ReservationsController extends Controller
     {
         $reservations = Reservation::with(['objet.partenaire', 'avis', 'paiement'])
             ->where('id_client', $request->user()->id)
-            ->orderByDesc('date_debut')
+            ->orderByDesc('id') // la dernière réservation faite en premier
             ->paginate(10);
 
         return view('reservations.mes-reservations', compact('reservations'));
@@ -86,7 +86,7 @@ class ReservationsController extends Controller
         $demandes = Reservation::with(['objet', 'client', 'avis', 'paiement'])
             ->whereHas('objet', fn ($q) => $q->where('id_partenaire', $request->user()->id))
             ->orderByRaw("statut = 'en_attente' desc") // les demandes à traiter en premier
-            ->orderByDesc('date_debut')
+            ->orderByDesc('id') // puis la plus récente
             ->paginate(10);
 
         return view('reservations.demandes', compact('demandes'));
