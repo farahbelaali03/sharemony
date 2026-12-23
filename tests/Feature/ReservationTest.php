@@ -188,4 +188,34 @@ class ReservationTest extends TestCase
 
         $this->assertDatabaseCount('reservation', 1);
     }
+
+    public function test_mes_reservations_affiche_la_derniere_faite_en_premier(): void
+    {
+        // la dernière demande faite commence avant l'ancienne
+        $ancienne = $this->reservationExistante($this->jour(20), $this->jour(22), 'confirmee');
+        $derniere = $this->reservationExistante($this->jour(5), $this->jour(6), 'en_attente');
+
+        $reservations = $this->actingAs($this->client)
+            ->get('/Reservations/mesReservations')
+            ->viewData('reservations');
+
+        $this->assertEquals([$derniere->id, $ancienne->id], $reservations->pluck('id')->all());
+    }
+
+    public function test_demandes_recues_en_attente_puis_les_plus_recentes(): void
+    {
+        $attente1 = $this->reservationExistante($this->jour(30), $this->jour(31), 'en_attente');
+        $attente2 = $this->reservationExistante($this->jour(5), $this->jour(6), 'en_attente');
+        $refusee1 = $this->reservationExistante($this->jour(20), $this->jour(22), 'refusee');
+        $refusee2 = $this->reservationExistante($this->jour(10), $this->jour(12), 'refusee');
+
+        $demandes = $this->actingAs($this->objet->partenaire)
+            ->get('/Reservations/demandes')
+            ->viewData('demandes');
+
+        $this->assertEquals(
+            [$attente2->id, $attente1->id, $refusee2->id, $refusee1->id],
+            $demandes->pluck('id')->all()
+        );
+    }
 }
