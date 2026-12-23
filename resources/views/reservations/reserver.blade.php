@@ -72,7 +72,7 @@
             <p id="total-reservation" class="muet"></p>
 
             <button type="submit" class="btn w">Envoyer la demande</button>
-            <p class="muet" style="font-size:14px">Vous ne payez rien maintenant : le propriétaire doit d'abord accepter votre demande.</p>
+            <p class="muet" style="font-size:14px">Vous ne payez rien maintenant : le propriétaire doit d'abord accepter votre demande. Vous pourrez ensuite payer en ligne.</p>
         </form>
     </div>
 @endsection

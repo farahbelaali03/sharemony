@@ -106,7 +106,7 @@ class ObjetsController extends Controller
 
         // avecNotes() : même calcul de note que la recherche (note_objet), en une seule requête
         $objets = $mesObjets->avecNotes()
-            ->with(['photos', 'premiums', 'demandePremiumEnAttente'])
+            ->with(['photos', 'premiums'])
             ->orderByDesc('date_creation')
             ->get();
 

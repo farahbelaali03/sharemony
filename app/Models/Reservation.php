@@ -45,6 +45,12 @@ class Reservation extends Model
         return $this->hasMany(Avis::class, 'id_reservation');
     }
 
+    // paiement en ligne reçu pour cette location (null si elle n'est pas payée)
+    public function paiement()
+    {
+        return $this->hasOne(Paiement::class, 'id_reservation')->where('statut', 'paye');
+    }
+
     public static function chevauche(int $idObjet, CarbonInterface $debut, CarbonInterface $fin): bool
     {
         return self::where('id_objet', $idObjet)
