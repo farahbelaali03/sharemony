@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-    <link rel="icon" href="{{ asset('images/logo.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('images/logo-royal.webp') }}" type="image/webp">
     <link rel="stylesheet" href="{{ asset('css/sharemony.css') }}">
     @stack('styles')
 </head>
@@ -56,7 +56,7 @@
 <header class="entete">
     <div class="conteneur entete-interieur">
         <a class="logo" href="{{ url('/') }}" aria-label="Sharemony, accueil">
-            <img src="{{ asset('images/logo-royal.png') }}" alt="Sharemony" width="38" height="38" style="object-fit: contain;">
+            <img src="{{ asset('images/logo-royal.webp') }}" alt="Sharemony" width="38" height="38" style="object-fit: contain;">
             <span class="logo-texte">SHARE<span>MONY</span></span>
         </a>
 
@@ -146,6 +146,7 @@
             @else
                 <a href="{{ url('/Objets/ajouter') }}">Proposer un instrument</a>
             @endif
+            <a href="{{ url('/credits') }}">Guide & mentions</a>
         </span>
         <span class="pied-copy">© 2026 · SHAREMONY</span>
     </div>

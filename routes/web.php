@@ -152,3 +152,5 @@ Route::middleware(['auth', 'role:membre'])->group(function () {
     Route::get('/Messages/{objet}/{utilisateur}/nouveaux', [MessagesController::class, 'nouveaux'])
         ->whereNumber(['objet', 'utilisateur'])->name('messages.nouveaux'); // AJAX de messages.js
 });
+
+Route::view('/credits', 'credits')->name('credits');

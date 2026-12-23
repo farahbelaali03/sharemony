@@ -59,6 +59,62 @@
                         </a>
                     @endif
                 </div>
+
+                {{-- Barre de recherche royale (en pilule) --}}
+                <form id="barre-recherche" class="palais-recherche" method="GET" action="{{ url('/Recherche') }}" role="search">
+                    <div class="palais-champ">
+                        <label for="accueil-categorie">Famille</label>
+                        <select id="accueil-categorie" name="categorie">
+                            <option value="">Toutes</option>
+                            @foreach ($categories as $categorie)
+                                <option value="{{ $categorie->id }}">{{ $categorie->nom }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <span class="palais-sep" aria-hidden="true"></span>
+
+                    <div class="palais-champ">
+                        <label for="accueil-ville">Ville</label>
+                        <input id="accueil-ville" name="ville" type="text" list="villes-maroc" placeholder="Ex. Tétouan, Tanger...">
+                        <datalist id="villes-maroc">
+                            <option value="Tétouan">
+                            <option value="Tanger">
+                            <option value="Casablanca">
+                            <option value="Rabat">
+                            <option value="Marrakech">
+                            <option value="Fès">
+                            <option value="Agadir">
+                            <option value="Meknès">
+                            <option value="Oujda">
+                            <option value="Chefchaouen">
+                        </datalist>
+                    </div>
+
+                    <span class="palais-sep" aria-hidden="true"></span>
+
+                    <div class="palais-champ">
+                        <label for="accueil-debut">Du</label>
+                        <input id="accueil-debut" name="date_debut" type="date">
+                    </div>
+
+                    <span class="palais-sep" aria-hidden="true"></span>
+
+                    <div class="palais-champ">
+                        <label for="accueil-fin">Au</label>
+                        <input id="accueil-fin" name="date_fin" type="date">
+                    </div>
+
+                    <button type="submit" class="palais-recherche-btn">
+                        Rechercher
+                    </button>
+                </form>
+
+                @guest
+                    <div class="palais-recherche-lien">
+                        <a href="#barre-recherche">Rechercher vite</a>
+                    </div>
+                @endguest
             </div>
         </div>
     </section>
