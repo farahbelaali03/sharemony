@@ -110,6 +110,8 @@
                     @if ($peutPublier)
                         <a class="bouton bouton-plein bouton-petit" href="{{ url('/Objets/ajouter') }}">+ Publier</a>
                     @endif
+                    {{-- Nom du membre connecté : on voit tout de suite avec quel compte on est connecté --}}
+                    <span class="nom-connecte" title="Connecté en tant que {{ $utilisateur->surnom }}">{{ $utilisateur->surnom }}</span>
                     <form method="POST" action="{{ url('/Utilisateurs/deconnexion') }}" class="form-deconnexion">
                         @csrf
                         <button type="submit" class="lien-bouton">Déconnexion</button>
