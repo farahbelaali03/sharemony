@@ -61,6 +61,7 @@
                 </div>
 
                 {{-- Barre de recherche royale (en pilule) --}}
+                @if ($errors->any()) <p class="message-erreur" role="alert">{{ $errors->first() }}</p> @endif
                 <form id="barre-recherche" class="palais-recherche" method="GET" action="{{ url('/Recherche') }}" role="search">
                     <div class="palais-champ">
                         <label for="accueil-categorie">Famille</label>
@@ -95,14 +96,14 @@
 
                     <div class="palais-champ">
                         <label for="accueil-debut">Du</label>
-                        <input id="accueil-debut" name="date_debut" type="date">
+                        <input id="accueil-debut" name="debut" type="date">
                     </div>
 
                     <span class="palais-sep" aria-hidden="true"></span>
 
                     <div class="palais-champ">
                         <label for="accueil-fin">Au</label>
-                        <input id="accueil-fin" name="date_fin" type="date">
+                        <input id="accueil-fin" name="fin" type="date">
                     </div>
 
                     <button type="submit" class="palais-recherche-btn">
