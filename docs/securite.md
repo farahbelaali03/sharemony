@@ -11,7 +11,7 @@
 ## Résultat
 
 - Les 13 points de contrôle sont conformes.
-- `php artisan test` : **269 tests au vert** (961 vérifications, aucun échec).
+- `php artisan test` : **282 tests au vert** (993 vérifications, aucun échec).
 - Une limite est connue : des bibliothèques sont à mettre à jour (voir [Limite connue](#limite-connue)).
 - Depuis ce contrôle, le paiement en ligne (mode test) a été ajouté : voir la [section 5](#5-le-paiement-en-ligne-ajouté-après-le-contrôle-du-16-décembre), vérifiée par des tests automatiques.
 
