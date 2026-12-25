@@ -53,6 +53,12 @@
                     @endif
                 @endif
 
+                @if ($demande->paiement)
+                    <p><strong>Payée en ligne</strong> le {{ $demande->paiement->date_paiement->format('d/m/Y') }}</p>
+                @elseif ($demande->statut === 'confirmee')
+                    <p class="muet">Pas encore payée en ligne.</p>
+                @endif
+
                 @if ($demande->statut === 'en_attente' && $demande->date_debut->lt(today()))
                     <p class="muet">La date de début est passée : cette demande ne peut plus être acceptée.</p>
                 @elseif ($demande->statut === 'en_attente')

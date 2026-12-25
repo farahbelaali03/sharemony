@@ -8,11 +8,11 @@
 
 @section('contenu')
 @php
-    $libelles = ['en_attente' => 'En attente', 'active' => 'En ligne', 'refusee' => 'Refusée', 'archivee' => 'Archivée', 'retiree' => 'Retirée'];
+    $libelles = ['active' => 'En ligne', 'archivee' => 'Archivée', 'retiree' => 'Retirée'];
 @endphp
 <div class="conteneur page-admin">
     <h1>Annonces</h1>
-    <p class="muet">Une nouvelle annonce est en attente jusqu'à votre validation. Une annonce refusée ou retirée n'apparaît pas dans la recherche ; son propriétaire la retrouve dans ses annonces archivées.</p>
+    <p class="muet">Les membres publient directement leurs annonces. Une annonce retirée n'apparaît plus dans la recherche ; vous pouvez la remettre en ligne.</p>
 
     @include('admin._onglets')
 
@@ -48,7 +48,7 @@
                 @forelse ($objets as $objet)
                     <tr>
                         <td>
-                            @if (in_array($objet->statut, ['active', 'en_attente']))
+                            @if ($objet->statut === 'active')
                                 <a href="{{ url('/Annonces/'.$objet->id) }}">{{ $objet->titre }}</a>
                             @else
                                 {{ $objet->titre }}
@@ -59,19 +59,7 @@
                         <td>{{ $objet->ville }}</td>
                         <td><span class="statut statut-{{ $objet->statut }}">{{ $libelles[$objet->statut] ?? $objet->statut }}</span></td>
                         <td>
-                            @if ($objet->statut === 'en_attente')
-                                {{-- un seul formulaire : « Refuser » envoie la raison, « Valider » va vers une autre adresse --}}
-                                <form method="POST" action="{{ url('/Admin/objets/refuser/'.$objet->id) }}">
-                                    @csrf
-                                    <input type="text" name="raison" class="entree" maxlength="255"
-                                           placeholder="Raison du refus" aria-label="Raison du refus" required>
-                                    <button type="submit" class="bouton bouton-petit bouton-danger">Refuser</button>
-                                    <button type="submit" class="bouton bouton-petit bouton-plein" formnovalidate
-                                            formaction="{{ url('/Admin/objets/valider/'.$objet->id) }}">Valider</button>
-                                </form>
-                            @elseif ($objet->statut === 'refusee')
-                                <span class="muet petit">En attente de correction</span>
-                            @elseif ($objet->statut !== 'retiree')
+                            @if ($objet->statut === 'active')
                                 <form method="POST" action="{{ url('/Admin/objets/retirer/'.$objet->id) }}"
                                       onsubmit="return confirm('Retirer cette annonce ?')">
                                     @csrf
@@ -79,8 +67,14 @@
                                            placeholder="Raison du retrait" aria-label="Raison du retrait" required>
                                     <button type="submit" class="bouton bouton-petit bouton-danger">Retirer</button>
                                 </form>
+                            @elseif ($objet->statut === 'retiree')
+                                <form method="POST" action="{{ url('/Admin/objets/remettre/'.$objet->id) }}"
+                                      onsubmit="return confirm('Remettre cette annonce en ligne ?')">
+                                    @csrf
+                                    <button type="submit" class="bouton bouton-petit">Remettre en ligne</button>
+                                </form>
                             @else
-                                <span class="muet petit">Déjà retirée</span>
+                                <span class="muet petit">Archivée par son propriétaire</span>
                             @endif
                         </td>
                     </tr>

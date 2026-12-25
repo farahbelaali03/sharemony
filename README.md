@@ -20,7 +20,7 @@
   <img src="https://img.shields.io/badge/Laravel-13-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 13">
   <img src="https://img.shields.io/badge/PHP-8.4-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.4">
   <img src="https://img.shields.io/badge/MySQL-XAMPP-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL">
-  <img src="https://img.shields.io/badge/tests-269-2E7D32?style=for-the-badge" alt="269 tests">
+  <img src="https://img.shields.io/badge/tests-282-2E7D32?style=for-the-badge" alt="282 tests">
 </p>
 
 <p align="center">
@@ -264,7 +264,7 @@ Créer une base vide `sharemony_test` dans phpMyAdmin, puis :
 php artisan test
 ```
 
-**269 tests** répartis en 31 fichiers :
+**282 tests** répartis en 32 fichiers :
 
 | Fichier | Ce qui est vérifié |
 |---|---|

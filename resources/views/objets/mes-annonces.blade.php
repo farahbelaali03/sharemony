@@ -66,8 +66,6 @@
                         <p class="ligne-premium">
                             @if ($premium)
                                 <span class="texte-premium">★ Premium jusqu'au {{ $premium->date_fin->format('d/m/Y') }}</span>
-                            @elseif ($objet->demandePremiumEnAttente)
-                                <span class="muet petit">Demande premium en attente</span>
                             @else
                                 <span class="muet petit">Sans option premium</span>
                             @endif
@@ -75,20 +73,6 @@
 
                         @if ($objet->statut === 'retiree')
                             <p class="petit statut-retiree">Retirée par l'administration</p>
-                        @endif
-
-                        @if ($objet->statut === 'en_attente')
-                            <p class="petit statut-attente">En attente de validation</p>
-                            <div class="boutons">
-                                <a href="{{ url('/Objets/modifier/'.$objet->id) }}" class="btn btn-petit btn-blanc">Modifier</a>
-                            </div>
-                        @endif
-
-                        @if ($objet->statut === 'refusee')
-                            <p class="petit statut-retiree">Refusée par l'administration</p>
-                            <div class="boutons">
-                                <a href="{{ url('/Objets/modifier/'.$objet->id) }}" class="btn btn-petit">Corriger</a>
-                            </div>
                         @endif
 
                         @if ($objet->statut === 'archivee')

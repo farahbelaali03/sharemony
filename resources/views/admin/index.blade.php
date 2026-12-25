@@ -9,7 +9,7 @@
 @section('contenu')
 <div class="conteneur page-admin">
     <h1>Administration</h1>
-    <p class="muet">Gestion des catégories, des comptes, des annonces et des demandes premium.</p>
+    <p class="muet">Gestion des catégories, des comptes, des annonces et des paiements.</p>
 
     @include('admin._onglets')
 
@@ -22,13 +22,9 @@
             <strong>{{ $nbInactifs }}</strong>
             <span class="muet">{{ $nbInactifs > 1 ? 'comptes désactivés' : 'compte désactivé' }}</span>
         </a>
-        <a href="{{ url('/Admin/objets?statut=en_attente') }}">
-            <strong>{{ $nbEnAttente }}</strong>
-            <span class="muet">{{ $nbEnAttente > 1 ? 'annonces à valider' : 'annonce à valider' }}</span>
-        </a>
-        <a href="{{ url('/Admin/premium') }}">
-            <strong>{{ $nbDemandesPremium }}</strong>
-            <span class="muet">{{ $nbDemandesPremium > 1 ? 'demandes premium' : 'demande premium' }}</span>
+        <a href="{{ url('/Admin/paiements') }}">
+            <strong>{{ $nbPaiements }}</strong>
+            <span class="muet">{{ $nbPaiements > 1 ? 'paiements reçus' : 'paiement reçu' }}</span>
         </a>
         <a href="{{ url('/Admin/objets?statut=active') }}">
             <strong>{{ $nbAnnonces }}</strong>

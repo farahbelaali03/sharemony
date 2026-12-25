@@ -6,6 +6,7 @@ use App\Http\Requests\ReserverRequest;
 use App\Models\Objet;
 use App\Models\Reservation;
 use App\Services\Agent;
+use App\Services\Caisse;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -72,9 +73,9 @@ class ReservationsController extends Controller
 
     public function mesReservations(Request $request)
     {
-        $reservations = Reservation::with(['objet.partenaire', 'avis'])
+        $reservations = Reservation::with(['objet.partenaire', 'avis', 'paiement'])
             ->where('id_client', $request->user()->id)
-            ->orderByDesc('date_debut')
+            ->orderByDesc('id') // la dernière réservation faite en premier
             ->paginate(10);
 
         return view('reservations.mes-reservations', compact('reservations'));
@@ -82,10 +83,10 @@ class ReservationsController extends Controller
 
     public function demandes(Request $request)
     {
-        $demandes = Reservation::with(['objet', 'client', 'avis'])
+        $demandes = Reservation::with(['objet', 'client', 'avis', 'paiement'])
             ->whereHas('objet', fn ($q) => $q->where('id_partenaire', $request->user()->id))
             ->orderByRaw("statut = 'en_attente' desc") // les demandes à traiter en premier
-            ->orderByDesc('date_debut')
+            ->orderByDesc('id') // puis la plus récente
             ->paginate(10);
 
         return view('reservations.demandes', compact('demandes'));
@@ -118,7 +119,7 @@ class ReservationsController extends Controller
     }
 
     // POST /Reservations/annuler/{reservation} : RG-07
-    public function annuler(Reservation $reservation, Agent $agent)
+    public function annuler(Reservation $reservation, Agent $agent, Caisse $caisse)
     {
         Gate::authorize('annuler', $reservation);
 
@@ -127,7 +128,14 @@ class ReservationsController extends Controller
 
         $agent->notifierAnnulation($reservation);
 
+        // une location déjà payée est remboursée
+        $remboursement = match ($caisse->rembourserReservation($reservation)) {
+            true => ' Votre paiement est remboursé.',
+            false => ' Votre remboursement sera traité par l\'administration.',
+            null => '',
+        };
+
         return redirect()->route('reservations.mes')
-            ->with('succes', 'Réservation annulée. Les dates sont de nouveau libres.');
+            ->with('succes', 'Réservation annulée. Les dates sont de nouveau libres.'.$remboursement);
     }
 }

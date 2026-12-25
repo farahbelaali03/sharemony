@@ -4,14 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CategorieRequest;
 use App\Models\Categorie;
-use App\Models\DemandePremium;
 use App\Models\Objet;
+use App\Models\Paiement;
 use App\Models\Premium;
 use App\Models\Utilisateur;
 use App\Services\Agent;
+use App\Services\Caisse;
 use Illuminate\Http\Request;
 
-// EF-26 : espace administrateur (catégories, comptes, annonces, demandes premium)
+// EF-26 : espace administrateur (catégories, comptes, annonces, paiements)
 class AdminController extends Controller
 {
     // tableau de bord : quelques chiffres et les liens vers les 3 pages
@@ -23,8 +24,7 @@ class AdminController extends Controller
             'nbAnnonces' => Objet::where('statut', 'active')->count(),
             'nbRetirees' => Objet::where('statut', 'retiree')->count(),
             'nbCategories' => Categorie::count(),
-            'nbEnAttente' => Objet::where('statut', 'en_attente')->count(),
-            'nbDemandesPremium' => DemandePremium::where('statut', 'en_attente')->count(),
+            'nbPaiements' => Paiement::where('statut', 'paye')->count(),
         ]);
     }
 
@@ -109,14 +109,13 @@ class AdminController extends Controller
     public function objets(Request $request)
     {
         $titre = trim((string) $request->query('titre'));
-        $statut = in_array($request->query('statut'), ['en_attente', 'active', 'refusee', 'archivee', 'retiree'], true)
+        $statut = in_array($request->query('statut'), ['active', 'archivee', 'retiree'], true)
             ? $request->query('statut')
             : null;
 
         $objets = Objet::with(['partenaire', 'categorie'])
             ->when($titre !== '', fn ($q) => $q->where('titre', 'like', '%'.$titre.'%'))
             ->when($statut, fn ($q) => $q->where('statut', $statut))
-            ->orderByRaw("statut = 'en_attente' desc") // les annonces à valider en premier
             ->orderByDesc('date_creation')
             ->paginate(20)
             ->withQueryString();
@@ -124,47 +123,13 @@ class AdminController extends Controller
         return view('admin.objets', ['objets' => $objets, 'titre' => $titre, 'statut' => $statut]);
     }
 
-    // valider une nouvelle annonce : elle passe en ligne et les abonnés sont prévenus (EF-23)
-    public function validerObjet(Objet $objet)
-    {
-        if ($objet->statut !== 'en_attente') {
-            return back()->with('erreur', 'Cette annonce n\'est pas en attente de validation.');
-        }
-
-        $objet->statut = 'active';
-        $objet->save();
-
-        $agent = app(Agent::class);
-        $agent->notifierDecisionAnnonce($objet);
-        $agent->notifierAbonnes($objet, nouvelle: true);
-
-        return back()->with('succes', 'Annonce « '.$objet->titre.' » validée et mise en ligne.');
-    }
-
-    // refuser une nouvelle annonce : le propriétaire reçoit la raison et peut la corriger
-    public function refuserObjet(Request $request, Objet $objet)
-    {
-        $this->exigerRaison($request, 'du refus');
-
-        if ($objet->statut !== 'en_attente') {
-            return back()->with('erreur', 'Cette annonce n\'est pas en attente de validation.');
-        }
-
-        $objet->statut = 'refusee';
-        $objet->save();
-
-        app(Agent::class)->notifierDecisionAnnonce($objet, $request->raison);
-
-        return back()->with('succes', 'Annonce « '.$objet->titre.' » refusée.');
-    }
-
     // retirer une annonce qui ne respecte pas les règles du site
     public function retirer(Request $request, Objet $objet)
     {
         $this->exigerRaison($request, 'du retrait');
 
-        if ($objet->statut === 'retiree') {
-            return back()->with('erreur', 'Cette annonce est déjà retirée.');
+        if ($objet->statut !== 'active') {
+            return back()->with('erreur', 'Cette annonce n\'est pas en ligne.');
         }
 
         // clients à prévenir, lus avant de changer les statuts
@@ -188,56 +153,62 @@ class AdminController extends Controller
         // on prévient le propriétaire (avec la raison) et les clients touchés (EF-21)
         app(Agent::class)->notifierRetrait($objet, $request->raison, $demandes, $aVenir);
 
+        // les locations annulées déjà payées sont remboursées
+        foreach ($aVenir as $reservation) {
+            app(Caisse::class)->rembourserReservation($reservation);
+        }
+
         return back()->with('succes', 'Annonce « '.$objet->titre.' » retirée.');
     }
 
-    // ---------- Demandes premium ----------
-
-    public function premium()
+    // annuler un retrait : l'annonce revient en ligne et le propriétaire est prévenu
+    // (les réservations déjà annulées et le premium arrêté ne reviennent pas)
+    public function remettre(Objet $objet)
     {
-        $demandes = DemandePremium::with('objet.partenaire')
-            ->where('statut', 'en_attente')
-            ->orderBy('date_demande')
+        if ($objet->statut !== 'retiree') {
+            return back()->with('erreur', 'Cette annonce n\'est pas retirée.');
+        }
+
+        // les annonces d'un compte désactivé ne sont pas visibles
+        if (! $objet->partenaire->actif) {
+            return back()->with('erreur', 'Le compte du propriétaire est désactivé : réactivez-le d\'abord.');
+        }
+
+        $objet->statut = 'active';
+        $objet->save();
+
+        app(Agent::class)->notifierRemise($objet);
+
+        return back()->with('succes', 'Annonce « '.$objet->titre.' » remise en ligne.');
+    }
+
+    // ---------- Paiements ----------
+
+    public function paiements()
+    {
+        // les paiements abandonnés ne sont pas affichés ; ceux à rembourser passent en premier
+        $paiements = Paiement::with(['utilisateur', 'objet', 'reservation'])
+            ->where('statut', '!=', 'en_attente')
+            ->orderByRaw("statut = 'a_rembourser' desc")
+            ->orderByDesc('date_paiement')
             ->paginate(20);
 
-        return view('admin.premium', ['demandes' => $demandes]);
+        return view('admin.paiements', [
+            'paiements' => $paiements,
+            'total' => Paiement::where('statut', 'paye')->sum('montant'),
+        ]);
     }
 
-    // accepter une demande : le premium démarre maintenant (ou prolonge celui en cours)
-    public function accepterPremium(DemandePremium $demande)
+    // réessayer un remboursement qui n'est pas passé
+    public function rembourser(Paiement $paiement, Caisse $caisse)
     {
-        if ($demande->statut !== 'en_attente') {
-            return back()->with('erreur', 'Cette demande est déjà traitée.');
+        if ($paiement->statut !== 'a_rembourser') {
+            return back()->with('erreur', 'Ce paiement n\'est pas à rembourser.');
         }
 
-        // RG-12 : pas de premium sur une annonce qui n'est plus en ligne
-        if ($demande->objet->statut !== 'active') {
-            return back()->with('erreur', 'L\'annonce « '.$demande->objet->titre.' » n\'est plus en ligne : refusez la demande.');
-        }
-
-        $premium = Premium::activer($demande->objet, $demande->duree_jours);
-        $demande->statut = 'acceptee';
-        $demande->save();
-
-        app(Agent::class)->notifierDecisionPremium($demande, $premium);
-
-        return back()->with('succes', 'Premium activé pour « '.$demande->objet->titre.' » jusqu\'au '.$premium->date_fin->format('d/m/Y').'.');
-    }
-
-    public function refuserPremium(Request $request, DemandePremium $demande)
-    {
-        $this->exigerRaison($request, 'du refus');
-
-        if ($demande->statut !== 'en_attente') {
-            return back()->with('erreur', 'Cette demande est déjà traitée.');
-        }
-
-        $demande->statut = 'refusee';
-        $demande->save();
-
-        app(Agent::class)->notifierDecisionPremium($demande, raison: $request->raison);
-
-        return back()->with('succes', 'Demande premium pour « '.$demande->objet->titre.' » refusée.');
+        return $caisse->rembourser($paiement)
+            ? back()->with('succes', 'Paiement remboursé à '.$paiement->utilisateur->surnom.'.')
+            : back()->with('erreur', 'Stripe n\'a pas répondu : réessayez plus tard.');
     }
 
     // raison obligatoire pour une décision négative (désactivation, retrait, refus)

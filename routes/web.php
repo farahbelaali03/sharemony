@@ -10,6 +10,7 @@ use App\Http\Controllers\MessagesController;
 use App\Http\Controllers\MotDePasseController;
 use App\Http\Controllers\NotificationsController;
 use App\Http\Controllers\ObjetsController;
+use App\Http\Controllers\PaiementsController;
 use App\Http\Controllers\PhotosController;
 use App\Http\Controllers\PremiumController;
 use App\Http\Controllers\ProfilController;
@@ -81,6 +82,11 @@ Route::middleware(['auth', 'role:membre'])->group(function () {
     Route::post('/Reservations/refuser/{reservation}', [ReservationsController::class, 'refuser']);
 });
 
+
+
+
+
+// ------ --- ---  (Farah) ---
 Route::middleware(['auth', 'role:membre'])->group(function () {
     Route::get('/Objets/ajouter', [ObjetsController::class, 'afficherAjout'])->name('objets.ajouter');
     Route::post('/Objets/ajouter', [ObjetsController::class, 'ajouter']);
@@ -90,8 +96,16 @@ Route::middleware(['auth', 'role:membre'])->group(function () {
     Route::post('/Objets/archiver/{objet}', [ObjetsController::class, 'archiver'])->name('objets.archiver');
     Route::post('/Objets/republier/{objet}', [ObjetsController::class, 'republier'])->name('objets.republier');
     Route::get('/Objets/premium/{objet}', [PremiumController::class, 'afficher'])->name('objets.premium');
-    Route::post('/Objets/premium/{objet}', [PremiumController::class, 'demander']);
+    Route::post('/Objets/premium/{objet}', [PremiumController::class, 'payer']);
 });
+
+// --- Paiement en ligne (Farah) ---
+Route::middleware(['auth', 'role:membre'])->group(function () {
+    Route::post('/Reservations/payer/{reservation}', [PaiementsController::class, 'payerReservation']);
+    Route::get('/Paiements/retour', [PaiementsController::class, 'retour'])->name('paiements.retour');
+    Route::get('/Paiements/annule/{paiement}', [PaiementsController::class, 'annule'])->name('paiements.annule');
+});
+Route::post('/Stripe/webhook', [PaiementsController::class, 'webhook'])->name('stripe.webhook'); // appelé par Stripe
 
 Route::get('/Photos/{photo}', [PhotosController::class, 'afficher'])->name('photos.afficher');
 
@@ -108,14 +122,17 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/Admin/utilisateurs/activer/{utilisateur}', [AdminController::class, 'activer']);
 
     Route::get('/Admin/objets', [AdminController::class, 'objets'])->name('admin.objets');
-    Route::post('/Admin/objets/valider/{objet}', [AdminController::class, 'validerObjet']);
-    Route::post('/Admin/objets/refuser/{objet}', [AdminController::class, 'refuserObjet']);
     Route::post('/Admin/objets/retirer/{objet}', [AdminController::class, 'retirer']);
+    Route::post('/Admin/objets/remettre/{objet}', [AdminController::class, 'remettre']);
 
-    Route::get('/Admin/premium', [AdminController::class, 'premium'])->name('admin.premium');
-    Route::post('/Admin/premium/accepter/{demande}', [AdminController::class, 'accepterPremium']);
-    Route::post('/Admin/premium/refuser/{demande}', [AdminController::class, 'refuserPremium']);
+    Route::get('/Admin/paiements', [AdminController::class, 'paiements'])->name('admin.paiements');
+    Route::post('/Admin/paiements/rembourser/{paiement}', [AdminController::class, 'rembourser']);
 });
+
+
+
+
+
 
 // --- Notifications (Chaimaa) ---
 Route::middleware('auth')->group(function () {
@@ -152,3 +169,5 @@ Route::middleware(['auth', 'role:membre'])->group(function () {
     Route::get('/Messages/{objet}/{utilisateur}/nouveaux', [MessagesController::class, 'nouveaux'])
         ->whereNumber(['objet', 'utilisateur'])->name('messages.nouveaux'); // AJAX de messages.js
 });
+
+Route::view('/credits', 'credits')->name('credits');

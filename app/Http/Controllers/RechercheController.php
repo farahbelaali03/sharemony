@@ -53,9 +53,8 @@ class RechercheController extends Controller
      */
     public function voir(Request $request, Objet $objet)
     {
-        // RG-11 : une annonce archivée ou retirée n'est plus consultable
-        // (une annonce en attente : seulement par l'administrateur, pour la vérifier).
-        abort_unless($objet->statut === 'active' || ($objet->statut === 'en_attente' && $request->user()?->estAdmin()), 404);
+        // RG-11 : une annonce archivée ou retirée n'est plus consultable.
+        abort_unless($objet->statut === 'active', 404);
         // annonce d'un compte désactivé : plus consultable
         abort_unless($objet->partenaire?->actif, 404);
 

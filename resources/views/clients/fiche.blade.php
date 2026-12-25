@@ -28,8 +28,6 @@
             </div>
         </div>
 
-        <p class="alerte alerte-info">Le nom, le téléphone et l'adresse du client restent cachés jusqu'à la confirmation de la réservation.</p>
-
         <h2>Avis des partenaires</h2>
         @forelse ($avis as $unAvis)
             <article class="avis">

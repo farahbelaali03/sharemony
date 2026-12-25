@@ -11,7 +11,8 @@ class Premium extends Model
     public $timestamps = false;
 
     protected $fillable = ['id_objet', 'duree_jours', 'date_debut', 'date_fin', 'actif'];
-
+    
+    // Le type de certaines colonnes
     protected function casts(): array
     {
         return [
@@ -27,6 +28,7 @@ class Premium extends Model
     }
 
     // option premium en cours (date de fin pas encore passée), ou null
+    // cherche le premium actif d'une annonce
     public static function enCours(Objet $objet): ?self
     {
         return self::where('id_objet', $objet->id)
@@ -36,7 +38,7 @@ class Premium extends Model
             ->first();
     }
 
-    // EF-08, RG-12 : activer l'option premium, ou la prolonger si elle est déjà en cours
+    // EF-08, RG-12 : activer l'option premium, ou la prolonger si elle est déjà en cours quand le paiement est confirmé
     public static function activer(Objet $objet, int $duree): self
     {
         $premium = self::enCours($objet);
