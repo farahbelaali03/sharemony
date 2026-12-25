@@ -213,12 +213,24 @@ class Agent
     }
 
     // Nouveau message (EF-20) : aperçu dans la notification et email au destinataire.
+    // Une seule notification et un seul email par conversation non lue : tant que le
+    // destinataire n'a pas ouvert la conversation, les messages suivants n'ajoutent rien
+    // (sa boîte email n'est pas inondée). Quand il l'a lue, le message suivant le prévient de nouveau.
     public function notifierMessage(Message $message): void
     {
+        $lien = '/Messages/'.$message->id_objet.'/'.$message->id_expediteur;
+
+        $dejaPrevenu = $message->destinataire->notifications()
+            ->where('lien', $lien)->where('lue', false)->exists();
+
+        if ($dejaPrevenu) {
+            return;
+        }
+
         $this->notifier(
             $message->destinataire,
             'Nouveau message : '.$message->expediteur->surnom.' : « '.Str::limit($message->contenu, 80).' »',
-            '/Messages/'.$message->id_objet.'/'.$message->id_expediteur,
+            $lien,
             new NouveauMessage($message),
         );
     }

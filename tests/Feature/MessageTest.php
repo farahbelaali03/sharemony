@@ -78,6 +78,30 @@ class MessageTest extends TestCase
             ->assertSee('Réserver cet instrument');
     }
 
+    public function test_plusieurs_messages_d_affilee_ne_donnent_qu_une_notification_et_un_email(): void
+    {
+        $this->envoyer($this->membre, $this->proprietaire, 'Bonjour, le violon est-il libre ?');
+        $this->envoyer($this->membre, $this->proprietaire, 'Je peux passer demain.');
+        $this->envoyer($this->membre, $this->proprietaire, 'Répondez-moi quand vous pouvez.');
+
+        // les 3 messages sont bien enregistrés, mais le destinataire n'est prévenu qu'une fois
+        $this->assertSame(3, Message::count());
+        $this->assertSame(1, $this->proprietaire->notifications()->where('lien', $this->url($this->membre))->count());
+        Mail::assertSent(NouveauMessage::class, 1);
+    }
+
+    public function test_apres_lecture_de_la_conversation_le_message_suivant_previent_de_nouveau(): void
+    {
+        $this->envoyer($this->membre, $this->proprietaire, 'Premier message.');
+        $this->actingAs($this->proprietaire)->get($this->url($this->membre))->assertOk(); // lu
+
+        $this->envoyer($this->membre, $this->proprietaire, 'Deuxième message.');
+
+        $this->assertSame(2, $this->proprietaire->notifications()->where('lien', $this->url($this->membre))->count());
+        $this->assertSame(1, $this->proprietaire->notifications()->where('lue', false)->count());
+        Mail::assertSent(NouveauMessage::class, 2);
+    }
+
     public function test_ouvrir_la_conversation_marque_la_notification_comme_lue(): void
     {
         $this->envoyer($this->membre, $this->proprietaire);
